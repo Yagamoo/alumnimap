@@ -9,13 +9,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            UserSeeder::class,
             BusinessCategorySeeder::class,
+            UserSeeder::class,
             BusinessSeeder::class,
             ProductSeeder::class,
             B2bForumSeeder::class,
             PromoVoucherSeeder::class,
             OrderSeeder::class,
+            LandingDemoSeeder::class,
         ]);
     }
 }

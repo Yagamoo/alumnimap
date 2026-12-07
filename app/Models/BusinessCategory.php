@@ -8,11 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Table('business_categories')]
-#[Fillable(['nama_kategori', 'icon_marker'])]
+#[Fillable(['nama_kategori', 'slug', 'deskripsi', 'icon_marker'])]
 class BusinessCategory extends Model
 {
-    public function businesses(): HasMany
+    public function warna(): string
     {
-        return $this->hasMany(Business::class, 'category_id');
+        return config('amikom.warna_klaster.'.$this->slug, '#581C87');
     }
+
+    public function businesses(): HasMany { return $this->hasMany(Business::class, 'category_id'); }
 }

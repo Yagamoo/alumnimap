@@ -43,7 +43,9 @@ class UserSeeder extends Seeder
             [
                 'nim' => '26.22.2589',
                 'nama_lengkap' => 'Jihan Cindaga Dliyaul Haq',
+                'jenjang' => 'S1',
                 'prodi' => 'Sistem Informasi',
+                'tahun_masuk' => 2021,
                 'tahun_lulus' => 2025,
                 'file_ijazah' => 'private/ijazah/jihan-ijazah.pdf',
                 'no_wa' => '081234567890',
@@ -68,7 +70,9 @@ class UserSeeder extends Seeder
             [
                 'nim' => '26.22.2590',
                 'nama_lengkap' => 'Muh Iqbal Nur Pamungkas',
+                'jenjang' => 'S1',
                 'prodi' => 'Sistem Informasi',
+                'tahun_masuk' => 2022,
                 'tahun_lulus' => 2026,
                 'file_ijazah' => 'private/ijazah/iqbal-ijazah.pdf',
                 'no_wa' => '081298765432',

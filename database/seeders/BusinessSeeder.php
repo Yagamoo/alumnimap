@@ -19,8 +19,8 @@ class BusinessSeeder extends Seeder
     public function run(): void
     {
         $alumni = AlumniProfile::where('nim', '26.22.2589')->firstOrFail();
-        $kuliner = BusinessCategory::where('nama_kategori', 'Kuliner & Kopi')->firstOrFail();
-        $jasaIt = BusinessCategory::where('nama_kategori', 'Jasa IT & Kreatif')->firstOrFail();
+        $kuliner = BusinessCategory::where('nama_kategori', 'Kuliner & Kafe')->firstOrFail();
+        $jasaIt = BusinessCategory::where('nama_kategori', 'Teknologi & IT')->firstOrFail();
         $pembeli = User::where('email', 'budi@gmail.com')->firstOrFail();
 
         $business1 = Business::updateOrCreate(
@@ -29,6 +29,10 @@ class BusinessSeeder extends Seeder
                 'alumni_id' => $alumni->id,
                 'category_id' => $kuliner->id,
                 'deskripsi' => 'Kedai kopi dan coworking space milik alumni Amikom dengan biji kopi lokal pilihan.',
+                'provinsi' => 'DI Yogyakarta',
+                'kota_kabupaten' => 'Sleman',
+                'kecamatan' => 'Depok',
+                'tags' => ['Specialty Coffee', 'Coworking'],
                 'alamat_lengkap' => 'Jl. Ring Road Utara, Condongcatur, Depok, Sleman, DI Yogyakarta',
                 'latitude' => -7.75990490,
                 'longitude' => 110.40834240,
@@ -48,6 +52,10 @@ class BusinessSeeder extends Seeder
                 'alumni_id' => $alumni->id,
                 'category_id' => $jasaIt->id,
                 'deskripsi' => 'Layanan pembuatan website UMKM, branding visual, dan optimasi peta digital.',
+                'provinsi' => 'DI Yogyakarta',
+                'kota_kabupaten' => 'Sleman',
+                'kecamatan' => 'Depok',
+                'tags' => ['Website UMKM', 'Branding'],
                 'alamat_lengkap' => 'Jl. Kaliurang KM 7, Depok, Sleman, DI Yogyakarta',
                 'latitude' => -7.74712000,
                 'longitude' => 110.39125000,
@@ -77,12 +85,12 @@ class BusinessSeeder extends Seeder
             ]
         );
 
-        BusinessAnalytic::create([
+        BusinessAnalytic::firstOrCreate([
             'business_id' => $business1->id,
             'jenis_interaksi' => 'view_profile',
         ]);
 
-        BusinessAnalytic::create([
+        BusinessAnalytic::firstOrCreate([
             'business_id' => $business1->id,
             'jenis_interaksi' => 'click_route',
         ]);

@@ -11,6 +11,8 @@ return new class extends Migration
         Schema::create('business_categories', function (Blueprint $table) {
             $table->id();
             $table->string('nama_kategori', 100);
+            $table->string('slug', 120)->unique();
+            $table->text('deskripsi')->nullable();
             $table->string('icon_marker', 255)->nullable();
             $table->timestamps();
         });

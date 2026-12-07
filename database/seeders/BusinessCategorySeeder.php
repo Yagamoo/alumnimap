@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\BusinessCategory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class BusinessCategorySeeder extends Seeder
 {
@@ -12,17 +13,19 @@ class BusinessCategorySeeder extends Seeder
 
     public function run(): void
     {
-        $categories = [
-            ['nama_kategori' => 'Kuliner & Kopi', 'icon_marker' => 'markers/kuliner.png'],
-            ['nama_kategori' => 'Jasa IT & Kreatif', 'icon_marker' => 'markers/it.png'],
-            ['nama_kategori' => 'Fashion & Retail', 'icon_marker' => 'markers/fashion.png'],
-            ['nama_kategori' => 'Pendidikan & Kursus', 'icon_marker' => 'markers/edu.png'],
+        $data = [
+            ['Teknologi & IT', 'Software house, SaaS, game development, keamanan siber, AI solutions & IoT hardware.', 'markers/it.png'],
+            ['Kuliner & Kafe', 'Coffee shop kekinian, resto franchise, katering korporasi, kuliner khas & roastery artisan.', 'markers/kuliner.png'],
+            ['Industri Kreatif & Media', 'Studio animasi 2D/3D, rumah produksi video iklan, visual effects, game art & fotografi.', 'markers/kreatif.png'],
+            ['Konsultan & Bisnis', 'Konsultan perpajakan, legalitas PT/CV, audit keamanan IT, riset pasar & agensi branding.', 'markers/konsultan.png'],
+            ['Ritel & Percetakan', 'Distributor merchandise, offset percetakan cepat, packaging, apparel & hardware IT.', 'markers/ritel.png'],
+            ['Pendidikan & Pelatihan', 'Coding bootcamp, bimbingan belajar saintek, sertifikasi BNSP & pelatihan vokasi digital.', 'markers/edu.png'],
         ];
 
-        foreach ($categories as $category) {
+        foreach ($data as [$nama, $deskripsi, $icon]) {
             BusinessCategory::updateOrCreate(
-                ['nama_kategori' => $category['nama_kategori']],
-                ['icon_marker' => $category['icon_marker']]
+                ['slug' => Str::slug($nama)],
+                ['nama_kategori' => $nama, 'deskripsi' => $deskripsi, 'icon_marker' => $icon]
             );
         }
     }

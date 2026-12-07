@@ -13,12 +13,17 @@ return new class extends Migration
             $table->foreignId('user_id')->unique()->constrained('users')->cascadeOnDelete();
             $table->string('nim', 20)->unique();
             $table->string('nama_lengkap', 150);
+            $table->string('jenjang', 10);
             $table->string('prodi', 100);
+            $table->year('tahun_masuk');
             $table->year('tahun_lulus');
             $table->string('file_ijazah', 255);
             $table->string('no_wa', 20);
             $table->enum('status_verifikasi', ['pending', 'approved', 'rejected'])->default('pending');
             $table->text('alasan_penolakan')->nullable();
+            $table->timestamp('agreed_at')->nullable();
+            $table->timestamp('verified_at')->nullable();
+            $table->foreignId('verified_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }

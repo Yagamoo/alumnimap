@@ -15,6 +15,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'alumni_id',
     'category_id',
     'nama_usaha',
+    'provinsi',
+    'kota_kabupaten',
+    'kecamatan',
+    'tags',
     'deskripsi',
     'alamat_lengkap',
     'latitude',
@@ -36,6 +40,7 @@ class Business extends Model
             'latitude' => 'decimal:8',
             'longitude' => 'decimal:8',
             'is_featured' => 'boolean',
+            'tags' => 'array',
         ];
     }
 
@@ -48,6 +53,24 @@ class Business extends Model
     public function getDirectionsLink(): string
     {
         return "https://www.google.com/maps/dir/?api=1&destination={$this->latitude},{$this->longitude}";
+    }
+
+    /** Jarak garis lurus dari kampus (km). */
+    public function jarakDariKampus(): float
+    {
+        $k = config('amikom.kampus');
+        $r = 6371;
+        $dLat = deg2rad((float) $this->latitude - $k['lat']);
+        $dLng = deg2rad((float) $this->longitude - $k['lng']);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($k['lat'])) * cos(deg2rad((float) $this->latitude)) * sin($dLng / 2) ** 2;
+        return round($r * 2 * asin(sqrt($a)), 1);
+    }
+
+    /** URL foto sampul, atau null jika file belum ada. */
+    public function coverUrl(): ?string
+    {
+        return $this->foto_sampul && file_exists(public_path('storage/'.$this->foto_sampul))
+            ? asset('storage/'.$this->foto_sampul) : null;
     }
 
     public function alumniProfile(): BelongsTo

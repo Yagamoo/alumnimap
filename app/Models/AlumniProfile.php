@@ -4,43 +4,40 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Table('alumni_profiles')]
 #[Fillable([
-    'user_id',
-    'nim',
-    'nama_lengkap',
-    'prodi',
-    'tahun_lulus',
-    'file_ijazah',
-    'no_wa',
-    'status_verifikasi',
-    'alasan_penolakan',
+    'user_id', 'nim', 'nama_lengkap', 'jenjang', 'prodi', 'tahun_masuk', 'tahun_lulus',
+    'file_ijazah', 'no_wa', 'status_verifikasi', 'alasan_penolakan',
+    'agreed_at', 'verified_at', 'verified_by',
 ])]
 class AlumniProfile extends Model
 {
     protected function casts(): array
     {
         return [
+            'tahun_masuk' => 'integer',
             'tahun_lulus' => 'integer',
+            'agreed_at' => 'datetime',
+            'verified_at' => 'datetime',
         ];
     }
 
-    public function user(): BelongsTo
+    /** Contoh: "SI '18" */
+    protected function badge(): Attribute
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return Attribute::get(function () {
+            $kode = config('amikom.singkatan.'.$this->prodi, strtoupper(substr($this->prodi, 0, 2)));
+            return $kode." '".substr((string) $this->tahun_masuk, -2);
+        });
     }
 
-    public function businesses(): HasMany
-    {
-        return $this->hasMany(Business::class, 'alumni_id');
-    }
-
-    public function b2bForums(): HasMany
-    {
-        return $this->hasMany(B2bForum::class, 'alumni_id');
-    }
+    public function user(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }
+    public function verifier(): BelongsTo { return $this->belongsTo(User::class, 'verified_by'); }
+    public function businesses(): HasMany { return $this->hasMany(Business::class, 'alumni_id'); }
+    public function b2bForums(): HasMany { return $this->hasMany(B2bForum::class, 'alumni_id'); }
 }
