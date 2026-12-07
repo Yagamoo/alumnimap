@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+#[Table('orders')]
+#[Fillable([
+    'order_number',
+    'user_id',
+    'business_id',
+    'voucher_id',
+    'nama_pembeli',
+    'no_wa_pembeli',
+    'diskon_nominal',
+    'total_harga',
+    'total_bayar',
+    'status_pembayaran',
+])]
+class Order extends Model
+{
+    protected function casts(): array
+    {
+        return [
+            'diskon_nominal' => 'decimal:2',
+            'total_harga' => 'decimal:2',
+            'total_bayar' => 'decimal:2',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class, 'business_id');
+    }
+
+    public function promoVoucher(): BelongsTo
+    {
+        return $this->belongsTo(PromoVoucher::class, 'voucher_id');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class, 'order_id');
+    }
+
+    public function payment(): HasOne
+    {
+        return $this->hasOne(MidtransPayment::class, 'order_id');
+    }
+}
