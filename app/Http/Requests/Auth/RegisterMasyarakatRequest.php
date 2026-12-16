@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Support\Telepon;
+use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterMasyarakatRequest extends FormRequest
@@ -17,21 +17,40 @@ class RegisterMasyarakatRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'nama' => trim((string) $this->input('nama')),
+            'no_telp' => Phone::normalize($this->input('no_telp')),
             'email' => strtolower(trim((string) $this->input('email'))),
-            'no_telp' => Telepon::normalisasi($this->input('no_telp')),
         ]);
     }
 
+    /** Kolom mengikuti tabel masyarakat: nama, no_telp, gender (L/P). */
     public function rules(): array
     {
         return [
             'nama' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email:rfc', 'max:255', 'unique:users,email'],
-            'no_telp' => ['nullable', 'regex:/^628\d{7,12}$/'],
-            'gender' => ['nullable', 'in:L,P'],
-            'password' => ['required', 'string', 'min:8', 'regex:/[a-z]/', 'regex:/[A-Z]/', 'regex:/\d/', 'confirmed'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'no_telp' => ['required', 'regex:/^62\d{8,13}$/', 'max:20'],
+            'gender' => ['required', 'in:L,P'],
+            'password' => $this->aturanPassword(),
             'setuju' => ['accepted'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return array_merge($this->pesanUmum(), [
+            'no_telp.regex' => 'Nomor telepon tidak valid. Contoh: 0812 3456 7890.',
+            'email.unique' => 'Email ini sudah terdaftar. Silakan masuk.',
+            'gender.required' => 'Pilih jenis kelamin.',
+        ]);
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'nama' => 'nama lengkap',
+            'no_telp' => 'nomor telepon',
+            'gender' => 'jenis kelamin',
+            'password' => 'kata sandi',
         ];
     }
 }

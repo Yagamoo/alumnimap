@@ -1,0 +1,306 @@
+import { muatLeaflet, pin, OSM, csrf } from './leaflet-loader';
+
+const INDONESIA = { lat: [-11, 6], lng: [95, 141] };
+const dalamIndonesia = (lat, lng) => lat >= INDONESIA.lat[0] && lat <= INDONESIA.lat[1] && lng >= INDONESIA.lng[0] && lng <= INDONESIA.lng[1];
+
+/** Peta mini tampil-saja (halaman admin & detail usaha). */
+export function petaTampil({ lat, lng, warna = '#581C87', zoom = 15 }) {
+    return {
+        async init() {
+            const L = await muatLeaflet();
+            const peta = L.map(this.$refs.peta, { scrollWheelZoom: false, zoomControl: true }).setView([lat, lng], zoom);
+            L.tileLayer(OSM.url, OSM.opsi).addTo(peta);
+            L.marker([lat, lng], { icon: pin(L, warna) }).addTo(peta);
+            setTimeout(() => peta.invalidateSize(), 200);
+        },
+    };
+}
+
+/** Form usaha 4 langkah: tag, jadwal, peta pemilih titik, meter kelengkapan. */
+export function usahaForm(cfg) {
+    return {
+        langkah: cfg.langkah ?? 1,
+        nama: '',
+        deskripsi: cfg.deskripsi ?? '',
+        tags: cfg.tags ?? [],
+        tagBaru: '',
+        jadwal: cfg.jadwal,
+        lat: cfg.lat ?? '',
+        lng: cfg.lng ?? '',
+        radius: cfg.radius ?? 25,
+        gpsPesan: '',
+        persen: 0,
+        kurang: [],
+        _peta: null,
+        _marker: null,
+        _lingkaran: null,
+        _L: null,
+
+        init() {
+            this.hitung();
+            this.$el.addEventListener('input', () => this.hitung());
+            this.$el.addEventListener('change', () => this.hitung());
+            this.$watch('tags', () => this.hitung());
+            this.$watch('lat', () => this.hitung());
+            // Peta hanya dibuat saat langkah 2 terlihat (Leaflet butuh kontainer berukuran).
+            this.$watch('langkah', (v) => v === 2 && this.$nextTick(() => this.mulaiPeta()));
+            if (this.langkah === 2) this.$nextTick(() => this.mulaiPeta());
+            this.$watch('radius', () => this.gambarRadius());
+        },
+
+        tambahTag() {
+            const t = this.tagBaru.replace(/^#+/, '').replace(/,/g, '').trim().slice(0, 30);
+            if (t && !this.tags.includes(t) && this.tags.length < 8) this.tags.push(t);
+            this.tagBaru = '';
+        },
+
+        async mulaiPeta() {
+            if (this._peta) return this._peta.invalidateSize();
+            const L = (this._L = await muatLeaflet());
+            const awal = this.lat !== '' && this.lng !== '' ? [Number(this.lat), Number(this.lng)] : [cfg.kampus.lat, cfg.kampus.lng];
+            this._peta = L.map(this.$refs.peta).setView(awal, this.lat !== '' ? 16 : 12);
+            L.tileLayer(OSM.url, OSM.opsi).addTo(this._peta);
+            this._peta.on('click', (e) => this.taruh(e.latlng.lat, e.latlng.lng));
+            if (this.lat !== '' && this.lng !== '') this.taruh(awal[0], awal[1], false);
+            setTimeout(() => this._peta.invalidateSize(), 150);
+        },
+
+        taruh(lat, lng, pusat = true) {
+            if (!dalamIndonesia(lat, lng)) {
+                this.gpsPesan = 'Titik di luar wilayah Indonesia.';
+                return;
+            }
+            this.gpsPesan = '';
+            this.lat = lat.toFixed(7);
+            this.lng = lng.toFixed(7);
+            const L = this._L;
+            if (!L || !this._peta) return;
+            if (!this._marker) {
+                this._marker = L.marker([lat, lng], { icon: pin(L), draggable: true }).addTo(this._peta);
+                this._marker.on('dragend', () => {
+                    const p = this._marker.getLatLng();
+                    this.taruh(p.lat, p.lng, false);
+                });
+            } else {
+                this._marker.setLatLng([lat, lng]);
+            }
+            if (pusat) this._peta.setView([lat, lng], Math.max(this._peta.getZoom(), 16));
+            this.gambarRadius();
+        },
+
+        gambarRadius() {
+            const L = this._L;
+            if (!L || !this._peta || this.lat === '') return;
+            const pusat = [Number(this.lat), Number(this.lng)];
+            if (!this._lingkaran) {
+                this._lingkaran = L.circle(pusat, { radius: this.radius * 1000, color: '#581C87', weight: 1, fillOpacity: 0.06 }).addTo(this._peta);
+            } else {
+                this._lingkaran.setLatLng(pusat).setRadius(this.radius * 1000);
+            }
+        },
+
+        /** Setelah lat/lng diketik manual. */
+        geser() {
+            const lat = parseFloat(this.lat), lng = parseFloat(this.lng);
+            if (!isNaN(lat) && !isNaN(lng)) this.taruh(lat, lng);
+        },
+
+        gps() {
+            this.gpsPesan = '';
+            if (!navigator.geolocation) {
+                this.gpsPesan = 'Browser tidak mendukung GPS.';
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                async (p) => {
+                    await this.mulaiPeta();
+                    this.taruh(p.coords.latitude, p.coords.longitude);
+                },
+                () => (this.gpsPesan = 'Izin lokasi ditolak atau tidak tersedia.'),
+                { enableHighAccuracy: true, timeout: 10000 },
+            );
+        },
+
+        /** Perkiraan kelengkapan di sisi klien (angka final dihitung server). */
+        hitung() {
+            const f = this.$el;
+            const isi = (n) => (f.elements[n]?.value ?? '').toString().trim() !== '';
+            const cek = {
+                'Nama usaha': isi('nama_usaha'),
+                'Bentuk usaha': isi('bentuk_usaha'),
+                'Klaster industri': isi('category_id'),
+                'Tahun berdiri': isi('tahun_berdiri'),
+                'Jumlah karyawan': isi('jumlah_karyawan'),
+                'Deskripsi (minimal 100 karakter)': this.deskripsi.length >= 100,
+                'Alamat lengkap': isi('alamat_lengkap'),
+                'Provinsi': isi('provinsi'),
+                'Kota/Kabupaten': isi('kota_kabupaten'),
+                'Titik koordinat peta': this.lat !== '' && this.lng !== '',
+                'Nomor WhatsApp bisnis': isi('kontak_bisnis'),
+                'Email bisnis': isi('email_bisnis'),
+                'Nomor NIB': isi('nomor_nib'),
+            };
+            const kunci = Object.keys(cek);
+            this.kurang = kunci.filter((k) => !cek[k]);
+            this.persen = Math.round(((kunci.length - this.kurang.length) / kunci.length) * 100);
+        },
+    };
+}
+
+/** Halaman peta publik: filter, pencarian, jarak GPS, marker cluster. */
+export function petaPublik(cfg) {
+    return {
+        q: cfg.awal.q ?? '',
+        klaster: cfg.awal.klaster ?? '',
+        provinsi: cfg.awal.provinsi ?? '',
+        unggulan: false,
+        urut: 'relevan',
+        radius: 25,
+        lokasi: null,
+        hasil: [],
+        total: 0,
+        loading: false,
+        galat: '',
+        gpsPesan: '',
+        terpilih: null,
+        panel: true,
+        _peta: null,
+        _cluster: null,
+        _marker: {},
+        _L: null,
+        _tunda: null,
+
+        async init() {
+            const L = (this._L = await muatLeaflet());
+            this._peta = L.map(this.$refs.peta, { zoomControl: false }).setView([-2.5, 118], 5);
+            L.control.zoom({ position: 'bottomright' }).addTo(this._peta);
+            L.tileLayer(OSM.url, OSM.opsi).addTo(this._peta);
+            this._cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50 });
+            this._peta.addLayer(this._cluster);
+            for (const k of ['q', 'klaster', 'provinsi', 'unggulan', 'urut']) this.$watch(k, () => this.cariTunda());
+            this.$watch('radius', () => this.lokasi && this.cariTunda());
+            await this.cari(true);
+        },
+
+        cariTunda() {
+            clearTimeout(this._tunda);
+            this._tunda = setTimeout(() => this.cari(), 350);
+        },
+
+        params() {
+            const p = new URLSearchParams();
+            if (this.q) p.set('q', this.q);
+            if (this.klaster) p.set('klaster', this.klaster);
+            if (this.provinsi) p.set('provinsi', this.provinsi);
+            if (this.unggulan) p.set('unggulan', '1');
+            if (this.lokasi) {
+                p.set('lat', this.lokasi.lat);
+                p.set('lng', this.lokasi.lng);
+                p.set('radius', this.radius);
+            }
+            p.set('urut', this.lokasi || this.urut !== 'jarak' ? this.urut : 'relevan');
+            return p;
+        },
+
+        async cari(pertama = false) {
+            this.loading = true;
+            this.galat = '';
+            try {
+                const r = await fetch(`${cfg.url}?${this.params()}`, { headers: { Accept: 'application/json' } });
+                if (!r.ok) throw new Error();
+                const j = await r.json();
+                this.hasil = j.data;
+                this.total = j.total;
+                this.gambar(pertama);
+            } catch {
+                this.galat = 'Gagal memuat data usaha. Coba lagi.';
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        gambar(pertama) {
+            const L = this._L;
+            this._cluster.clearLayers();
+            this._marker = {};
+            const titik = [];
+            for (const b of this.hasil) {
+                const m = L.marker([b.lat, b.lng], { icon: pin(L, b.warna, this.terpilih?.id === b.id), title: b.nama });
+                m.on('click', () => this.pilih(b, false));
+                this._cluster.addLayer(m);
+                this._marker[b.id] = m;
+                titik.push([b.lat, b.lng]);
+            }
+            if (this.lokasi) {
+                this._lokasiMarker?.remove();
+                this._lokasiMarker = L.circleMarker([this.lokasi.lat, this.lokasi.lng], { radius: 8, color: '#2563EB', fillOpacity: 0.9 }).addTo(this._peta);
+                this._radiusLingkar?.remove();
+                this._radiusLingkar = L.circle([this.lokasi.lat, this.lokasi.lng], { radius: this.radius * 1000, color: '#2563EB', weight: 1, fillOpacity: 0.05 }).addTo(this._peta);
+            }
+            if (titik.length) this._peta.fitBounds(titik, { padding: [60, 60], maxZoom: pertama ? 12 : 15 });
+        },
+
+        pilih(b, terbang = true) {
+            this.terpilih = b;
+            if (terbang) this._peta.flyTo([b.lat, b.lng], 16, { duration: 0.8 });
+            this.gambar(false);
+            this.$nextTick(() => document.getElementById(`usaha-${b.id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+        },
+
+        gps() {
+            this.gpsPesan = '';
+            if (!navigator.geolocation) {
+                this.gpsPesan = 'Browser tidak mendukung GPS.';
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (p) => {
+                    this.lokasi = { lat: p.coords.latitude, lng: p.coords.longitude };
+                    this.urut = 'jarak';
+                    this.cari();
+                },
+                () => (this.gpsPesan = 'Izin lokasi ditolak. Aktifkan GPS atau cari manual.'),
+                { enableHighAccuracy: true, timeout: 10000 },
+            );
+        },
+
+        hapusLokasi() {
+            this.lokasi = null;
+            this._lokasiMarker?.remove();
+            this._radiusLingkar?.remove();
+            if (this.urut === 'jarak') this.urut = 'relevan';
+            this.cari();
+        },
+
+        resetFilter() {
+            this.q = this.klaster = this.provinsi = '';
+            this.unggulan = false;
+            this.hapusLokasi();
+        },
+
+        /** Catat klik rute lalu buka Google Maps (tanpa API key). */
+        rute(b) {
+            fetch(cfg.interaksi.replace('__ID__', b.id), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
+                body: JSON.stringify({ jenis: 'click_route' }),
+                keepalive: true,
+            }).catch(() => {});
+            window.open(b.rute, '_blank', 'noopener');
+        },
+    };
+}
+
+/** Catat klik kontak/rute dari halaman detail. */
+export function interaksi(url) {
+    return {
+        kirim(jenis) {
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
+                body: JSON.stringify({ jenis }),
+                keepalive: true,
+            }).catch(() => {});
+        },
+    };
+}

@@ -5,39 +5,23 @@ namespace App\Support;
 use App\Models\AlumniProfile;
 use App\Models\Business;
 
-/**
- * Satu sumber angka statistik untuk landing, login, dan registrasi.
- * Mode diatur di config/amikom.php (AMIKOM_STAT_MODE=db|demo).
- */
+/** Satu sumber angka statistik untuk landing, login, dan registrasi. */
 class Statistik
 {
-    public static function ambil(): array
+    public static function ringkas(): array
     {
-        $cfg = config('amikom.statistik');
-
-        if (($cfg['mode'] ?? 'db') === 'demo') {
-            $usaha = (int) $cfg['demo']['usaha'];
-            $provinsi = (int) $cfg['demo']['provinsi'];
-            $alumni = (int) $cfg['demo']['alumni'];
-        } else {
-            $usaha = Business::approved()->count();
-            $provinsi = Business::approved()->whereNotNull('provinsi')->distinct()->count('provinsi');
-            $alumni = AlumniProfile::where('status_verifikasi', 'approved')->count();
-        }
-
         return [
-            'usaha' => $usaha,
-            'provinsi' => $provinsi,
-            'alumni' => $alumni,
-            'usaha_label' => self::angka($usaha).'+',
-            'alumni_label' => self::angka($alumni).'+',
-            'nilai_sinergi' => $cfg['nilai_sinergi'],
-            'kepuasan' => $cfg['kepuasan'],
+            'usaha' => Business::approved()->count(),
+            'provinsi' => Business::approved()->whereNotNull('provinsi')->distinct()->count('provinsi'),
+            'alumni' => AlumniProfile::where('status_verifikasi', 'approved')->count(),
         ];
     }
 
-    public static function angka(int $n): string
+    /** 1850 -> "1.850+", 7 -> "7" */
+    public static function format(int $angka): string
     {
-        return number_format($n, 0, ',', '.');
+        $teks = number_format($angka, 0, ',', '.');
+
+        return $angka >= 10 ? $teks.'+' : $teks;
     }
 }

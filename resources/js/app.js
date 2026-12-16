@@ -1,87 +1,117 @@
+// import './bootstrap';
 import Alpine from 'alpinejs';
+import { petaTampil, usahaForm, petaPublik, interaksi } from './peta';
 
-window.Alpine = Alpine;
-
-/** Skor kekuatan kata sandi 0–4 (panjang, huruf besar+kecil, angka, simbol). */
-Alpine.data('kataSandi', () => ({
-    sandi: '',
-    konfirmasi: '',
-    lihat: false,
-    lihat2: false,
-    get skor() {
-        const s = this.sandi;
-        if (!s) return 0;
-        let n = 0;
-        if (s.length >= 8) n++;
-        if (/[a-z]/.test(s) && /[A-Z]/.test(s)) n++;
-        if (/\d/.test(s)) n++;
-        if (/[^A-Za-z0-9]/.test(s) && s.length >= 10) n++;
-        return Math.max(n, 1);
+/** Toggle lihat sandi + indikator kekuatan + cek konfirmasi. */
+Alpine.data('passwordStrength', () => ({
+    password: '',
+    confirm: '',
+    show: false,
+    showConfirm: false,
+    get score() {
+        const p = this.password;
+        if (!p) return 0;
+        let s = 0;
+        if (p.length >= 8) s++;
+        if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
+        if (/\d/.test(p)) s++;
+        if (/[^A-Za-z0-9]/.test(p) || p.length >= 12) s++;
+        return s;
     },
     get label() {
-        return ['', 'Lemah', 'Cukup', 'Kuat', 'Sangat Kuat (Aman)'][this.skor];
+        return ['', 'Lemah', 'Cukup', 'Kuat', 'Sangat Kuat (Aman)'][this.score];
     },
-    get warna() {
-        return ['', 'text-red-600', 'text-amber-600', 'text-emerald-600', 'text-emerald-700'][this.skor];
+    get labelClass() {
+        return this.score <= 1 ? 'text-red-600' : this.score === 2 ? 'text-amber-600' : 'text-emerald-700';
     },
-    get cocok() {
-        return this.konfirmasi.length > 0 && this.sandi === this.konfirmasi;
+    barClass(i) {
+        if (this.score < i) return 'bg-slate-200';
+        if (this.score <= 1) return 'bg-red-400';
+        if (this.score === 2) return 'bg-amber-400';
+        return i <= 2 ? 'bg-emerald-400' : 'bg-emerald-700';
     },
-    get beda() {
-        return this.konfirmasi.length > 0 && this.sandi !== this.konfirmasi;
+    get matches() {
+        return this.confirm.length > 0 && this.confirm === this.password;
+    },
+    get mismatch() {
+        return this.confirm.length > 0 && this.confirm !== this.password;
     },
 }));
 
-/** Unggah ijazah: klik/seret berkas, validasi tipe & ukuran, pratinjau. */
-Alpine.data('unggahIjazah', () => ({
-    berkas: null,
-    galat: '',
-    seret: false,
+/** Drag & drop unggah ijazah dengan validasi di sisi klien. */
+Alpine.data('ijazahUpload', () => ({
+    file: null,
     url: null,
-    pilih(file) {
-        this.galat = '';
-        if (!file) return;
-        const ok = ['application/pdf', 'image/jpeg', 'image/png'];
-        if (!ok.includes(file.type)) {
-            this.galat = 'Format berkas harus PDF, JPG, atau PNG.';
-            this.$refs.input.value = '';
-            return;
+    error: '',
+    dragging: false,
+    pick() {
+        this.$refs.input.click();
+    },
+    drop(e) {
+        this.dragging = false;
+        const f = e.dataTransfer.files[0];
+        if (!f) return;
+        this.$refs.input.files = e.dataTransfer.files;
+        this.set(f);
+    },
+    change(e) {
+        this.set(e.target.files[0]);
+    },
+    set(f) {
+        this.error = '';
+        if (!f) return;
+        if (!['application/pdf', 'image/jpeg', 'image/png'].includes(f.type)) {
+            this.error = 'Format berkas harus PDF, JPG, atau PNG.';
+            return this.reset();
         }
-        if (file.size > 5 * 1024 * 1024) {
-            this.galat = 'Ukuran berkas maksimal 5 MB.';
-            this.$refs.input.value = '';
-            return;
+        if (f.size > 5 * 1024 * 1024) {
+            this.error = 'Ukuran berkas maksimal 5 MB.';
+            return this.reset();
         }
         if (this.url) URL.revokeObjectURL(this.url);
-        this.berkas = file;
-        this.url = URL.createObjectURL(file);
+        this.file = f;
+        this.url = URL.createObjectURL(f);
     },
-    lepas(e) {
-        this.seret = false;
-        const file = e.dataTransfer.files[0];
-        if (!file) return;
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        this.$refs.input.files = dt.files;
-        this.pilih(file);
+    reset() {
+        this.file = null;
+        this.$refs.input.value = '';
     },
-    get ukuran() {
-        if (!this.berkas) return '';
-        const mb = this.berkas.size / 1048576;
-        return mb >= 1 ? mb.toFixed(1) + ' MB' : Math.max(1, Math.round(this.berkas.size / 1024)) + ' KB';
+    get size() {
+        return this.file ? (this.file.size / 1024 / 1024).toFixed(1) + ' MB' : '';
+    },
+    get isPdf() {
+        return this.file?.type === 'application/pdf';
     },
 }));
 
-/** Status alumni otomatis dari jenjang + tahun lulus. */
-Alpine.data('statusAlumni', (awal = {}) => ({
-    program: awal.program || '',
-    lulus: awal.lulus || '',
+/** Status alumni dihitung dari jenjang (dropdown prodi) + tahun lulus. */
+Alpine.data('akademik', (prodi = '', lulus = '') => ({
+    prodi,
+    lulus,
     get jenjang() {
-        return this.program ? this.program.split('|')[0] : '';
+        return this.prodi ? this.prodi.split('|')[0] : '';
     },
-    get aktif() {
+    get lengkap() {
         return this.jenjang !== '' && this.lulus !== '';
     },
+    get status() {
+        return this.lengkap ? `Alumni Lulus ${this.jenjang}` : 'Lengkapi data akademik';
+    },
 }));
 
+/** Carousel horizontal sederhana. */
+Alpine.data('carousel', () => ({
+    geser(arah) {
+        const el = this.$refs.track;
+        const lebar = (el.firstElementChild?.offsetWidth ?? 280) + 24;
+        el.scrollBy({ left: arah * lebar, behavior: 'smooth' });
+    },
+}));
+
+Alpine.data('petaTampil', petaTampil);
+Alpine.data('usahaForm', usahaForm);
+Alpine.data('petaPublik', petaPublik);
+Alpine.data('interaksi', interaksi);
+
+window.Alpine = Alpine;
 Alpine.start();

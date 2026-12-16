@@ -2,7 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Support\Telepon;
+use App\Support\Phone;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterAlumniRequest extends FormRequest
@@ -14,42 +15,75 @@ class RegisterAlumniRequest extends FormRequest
         return true;
     }
 
-    /** "S1|Informatika" → jenjang + prodi; no. WA dinormalisasi ke 62xxxxxxxxxx. */
+    /**
+     * Dropdown "S1 - Informatika (Fakultas Ilmu Komputer)" mengirim "S1|Informatika",
+     * lalu dipecah menjadi jenjang dan prodi. No. WA dinormalisasi ke 62xxx.
+     */
     protected function prepareForValidation(): void
     {
-        [$jenjang, $prodi] = array_pad(explode('|', (string) $this->input('program'), 2), 2, null);
+        [$jenjang, $prodi] = array_pad(explode('|', (string) $this->input('program_studi'), 2), 2, null);
 
         $this->merge([
-            'jenjang' => $jenjang,
-            'prodi' => $prodi,
-            'no_wa' => Telepon::normalisasi($this->input('no_wa')),
+            'jenjang' => $jenjang ?: null,
+            'prodi' => $prodi ?: null,
+            'no_wa' => Phone::normalize($this->input('no_wa')),
             'email' => strtolower(trim((string) $this->input('email'))),
             'nim' => trim((string) $this->input('nim')),
-            'nama_lengkap' => trim((string) $this->input('nama_lengkap')),
         ]);
     }
 
     public function rules(): array
     {
-        $sekarang = now()->year;
-        $awal = (int) config('amikom.tahun_awal');
+        $tahunIni = (int) date('Y');
 
         return [
             'nama_lengkap' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email:rfc', 'max:255', 'unique:users,email'],
-            'no_wa' => ['required', 'regex:/^628\d{7,12}$/'],
-            'password' => ['required', 'string', 'min:8', 'regex:/[a-z]/', 'regex:/[A-Z]/', 'regex:/\d/', 'confirmed'],
-            'nim' => ['required', 'regex:/^\d{2}\.\d{2}\.\d{4}$/', 'unique:alumni_profiles,nim'],
-            'program' => ['required', function (string $attribute, mixed $value, \Closure $fail) {
-                $daftar = config('amikom.program_studi')[$this->input('jenjang')] ?? [];
-                if (! array_key_exists((string) $this->input('prodi'), $daftar)) {
-                    $fail('Jenjang & program studi tidak valid.');
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'no_wa' => ['required', 'regex:/^62\d{8,13}$/'],
+            'password' => $this->aturanPassword(),
+
+            'nim' => ['required', 'string', 'max:20', 'regex:/^\d{2}\.\d{2}\.\d{4}$/', 'unique:alumni_profiles,nim'],
+            'program_studi' => ['required', function (string $attr, mixed $value, Closure $fail) {
+                if (! config("amikom.program_studi.{$this->input('jenjang')}.{$this->input('prodi')}")) {
+                    $fail('Pilih jenjang & program studi dari daftar.');
                 }
             }],
-            'tahun_masuk' => ['required', 'integer', "between:$awal,$sekarang"],
-            'tahun_lulus' => ['required', 'integer', 'gte:tahun_masuk', "max:$sekarang"],
-            'file_ijazah' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'jenjang' => ['required', 'string', 'max:10'],
+            'prodi' => ['required', 'string', 'max:100'],
+            'tahun_masuk' => ['required', 'integer', 'between:1994,'.$tahunIni],
+            'tahun_lulus' => ['required', 'integer', 'gte:tahun_masuk', 'max:'.$tahunIni],
+
+            'ijazah' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'setuju' => ['accepted'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return array_merge($this->pesanUmum(), [
+            'no_wa.regex' => 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.',
+            'nim.regex' => 'Format NIM harus seperti 17.11.1402.',
+            'nim.unique' => 'NIM ini sudah terdaftar. Silakan masuk.',
+            'email.unique' => 'Email ini sudah terdaftar. Silakan masuk.',
+            'tahun_masuk.between' => 'Tahun masuk tidak valid.',
+            'tahun_lulus.gte' => 'Tahun lulus tidak boleh sebelum tahun masuk.',
+            'tahun_lulus.max' => 'Tahun lulus tidak boleh melebihi tahun ini.',
+            'ijazah.required' => 'Berkas ijazah/SKL wajib diunggah.',
+            'ijazah.mimes' => 'Berkas harus berformat PDF, JPG, atau PNG.',
+            'ijazah.max' => 'Ukuran berkas maksimal 5 MB.',
+        ]);
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'nama_lengkap' => 'nama lengkap',
+            'no_wa' => 'nomor WhatsApp',
+            'password' => 'kata sandi',
+            'nim' => 'NIM',
+            'program_studi' => 'jenjang & program studi',
+            'tahun_masuk' => 'tahun masuk',
+            'tahun_lulus' => 'tahun lulus',
         ];
     }
 }
