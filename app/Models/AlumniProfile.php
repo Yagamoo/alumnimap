@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 #[Table('alumni_profiles')]
 #[Fillable([
     'user_id', 'nim', 'nama_lengkap', 'jenjang', 'prodi', 'tahun_masuk', 'tahun_lulus',
-    'file_ijazah', 'no_wa', 'status_verifikasi', 'alasan_penolakan',
+    'file_ijazah', 'no_wa', 'status_verifikasi', 'alasan_penolakan', 'catatan_internal',
     'agreed_at', 'verified_at', 'verified_by',
 ])]
 class AlumniProfile extends Model
@@ -34,6 +35,18 @@ class AlumniProfile extends Model
             $kode = config('amikom.singkatan.'.$this->prodi, strtoupper(substr($this->prodi, 0, 2)));
             return $kode." '".substr((string) $this->tahun_masuk, -2);
         });
+    }
+
+    /** Berkas ijazah ada di disk privat? */
+    public function ijazahAda(): bool
+    {
+        return $this->file_ijazah && Storage::disk('local')->exists($this->file_ijazah);
+    }
+
+    /** "pdf" | "image" untuk pratinjau. */
+    public function ijazahJenis(): string
+    {
+        return strtolower(pathinfo((string) $this->file_ijazah, PATHINFO_EXTENSION)) === 'pdf' ? 'pdf' : 'image';
     }
 
     public function user(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }

@@ -9,31 +9,61 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Table('businesses')]
 #[Fillable([
     'alumni_id',
     'category_id',
     'nama_usaha',
+    'bentuk_usaha',
+    'tahun_berdiri',
+    'jumlah_karyawan',
+    'slogan',
     'provinsi',
     'kota_kabupaten',
     'kecamatan',
+    'kode_pos',
     'tags',
     'deskripsi',
     'alamat_lengkap',
     'latitude',
     'longitude',
+    'radius_layanan_km',
     'jam_operasional',
+    'jadwal_operasional',
     'kontak_bisnis',
+    'email_bisnis',
     'link_website_sosmed',
+    'instagram',
     'logo_bisnis',
     'foto_sampul',
+    'galeri',
+    'nomor_nib',
+    'file_nib',
     'status_verifikasi',
     'alasan_penolakan',
+    'catatan_internal',
+    'verified_at',
+    'verified_by',
+    'suspended_at',
+    'alasan_suspend',
     'is_featured',
 ])]
 class Business extends Model
 {
+    use SoftDeletes;
+
+    public const STATUS = [
+        'draft' => 'Draft',
+        'pending' => 'Menunggu Verifikasi',
+        'approved' => 'Terverifikasi',
+        'rejected' => 'Ditolak / Perlu Revisi',
+        'suspended' => 'Disuspend',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -41,6 +71,12 @@ class Business extends Model
             'longitude' => 'decimal:8',
             'is_featured' => 'boolean',
             'tags' => 'array',
+            'galeri' => 'array',
+            'jadwal_operasional' => 'array',
+            'tahun_berdiri' => 'integer',
+            'radius_layanan_km' => 'integer',
+            'verified_at' => 'datetime',
+            'suspended_at' => 'datetime',
         ];
     }
 
@@ -50,28 +86,155 @@ class Business extends Model
         $query->where('status_verifikasi', 'approved');
     }
 
+    // ---------------------------------------------------------------- URL & file
+
+    /** URL halaman detail. Slug hanya kosmetik, kunci pencarian tetap id. */
+    public function url(): string
+    {
+        return route('usaha.show', ['business' => $this->id, 'slug' => Str::slug($this->nama_usaha)]);
+    }
+
     public function getDirectionsLink(): string
     {
         return "https://www.google.com/maps/dir/?api=1&destination={$this->latitude},{$this->longitude}";
     }
 
-    /** Jarak garis lurus dari kampus (km). */
-    public function jarakDariKampus(): float
+    public function whatsappLink(): ?string
     {
-        $k = config('amikom.kampus');
-        $r = 6371;
-        $dLat = deg2rad((float) $this->latitude - $k['lat']);
-        $dLng = deg2rad((float) $this->longitude - $k['lng']);
-        $a = sin($dLat / 2) ** 2 + cos(deg2rad($k['lat'])) * cos(deg2rad((float) $this->latitude)) * sin($dLng / 2) ** 2;
-        return round($r * 2 * asin(sqrt($a)), 1);
+        return $this->kontak_bisnis ? 'https://wa.me/'.preg_replace('/\D+/', '', $this->kontak_bisnis) : null;
+    }
+
+    public static function urlFile(?string $path): ?string
+    {
+        return $path && Storage::disk('public')->exists($path) ? Storage::disk('public')->url($path) : null;
     }
 
     /** URL foto sampul, atau null jika file belum ada. */
     public function coverUrl(): ?string
     {
-        return $this->foto_sampul && file_exists(public_path('storage/'.$this->foto_sampul))
-            ? asset('storage/'.$this->foto_sampul) : null;
+        return self::urlFile($this->foto_sampul);
     }
+
+    public function logoUrl(): ?string
+    {
+        return self::urlFile($this->logo_bisnis);
+    }
+
+    /** @return string[] */
+    public function galeriUrls(): array
+    {
+        return collect($this->galeri ?? [])->map(fn ($p) => self::urlFile($p))->filter()->values()->all();
+    }
+
+    public function inisial(): string
+    {
+        return Str::of($this->nama_usaha)->explode(' ')->filter()->take(2)
+            ->map(fn ($k) => Str::upper(Str::substr($k, 0, 1)))->implode('');
+    }
+
+    // ---------------------------------------------------------------- Lokasi
+
+    /** Jarak garis lurus dari kampus (km). */
+    public function jarakDariKampus(): float
+    {
+        return round(self::haversine((float) $this->latitude, (float) $this->longitude, config('amikom.kampus.lat'), config('amikom.kampus.lng')), 1);
+    }
+
+    /** Jarak dua titik (km), rumus Haversine. */
+    public static function haversine(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+
+        return 6371 * 2 * asin(min(1, sqrt($a)));
+    }
+
+    // ---------------------------------------------------------------- Jadwal
+
+    /** Ringkasan satu baris untuk kolom jam_operasional (kompatibel dengan data lama). */
+    public static function ringkasJadwal(?array $jadwal): ?string
+    {
+        $grup = self::kelompokJadwal($jadwal ?? []);
+        $buka = collect($grup)->filter(fn ($g) => $g['jam'] !== null);
+
+        return $buka->isEmpty() ? null : $buka->map(fn ($g) => "{$g['label']} {$g['jam']}")->implode(', ');
+    }
+
+    /**
+     * Kelompokkan hari berurutan yang jamnya sama.
+     *
+     * @return array<int, array{label: string, jam: ?string}>
+     */
+    public static function kelompokJadwal(array $jadwal): array
+    {
+        $hari = config('amikom.hari');
+        $hasil = [];
+        $kunci = array_keys($hari);
+
+        foreach ($kunci as $k) {
+            $j = $jadwal[$k] ?? null;
+            $jam = ($j && ! empty($j['buka']) && ! empty($j['tutup'])) ? "{$j['buka']} – {$j['tutup']} WIB" : null;
+            $terakhir = count($hasil) - 1;
+
+            if ($terakhir >= 0 && $hasil[$terakhir]['jam'] === $jam) {
+                $hasil[$terakhir]['akhir'] = $k;
+            } else {
+                $hasil[] = ['awal' => $k, 'akhir' => $k, 'jam' => $jam];
+            }
+        }
+
+        return array_map(fn ($g) => [
+            'label' => $g['awal'] === $g['akhir'] ? $hari[$g['awal']] : $hari[$g['awal']].' – '.$hari[$g['akhir']],
+            'jam' => $g['jam'],
+        ], $hasil);
+    }
+
+    /** @return array{buka: bool, teks: string} berdasarkan waktu Asia/Jakarta */
+    public function statusBuka(): array
+    {
+        $sekarang = now('Asia/Jakarta');
+        $kunci = array_keys(config('amikom.hari'))[$sekarang->dayOfWeekIso - 1];
+        $j = ($this->jadwal_operasional ?? [])[$kunci] ?? null;
+
+        if (! $j || empty($j['buka']) || empty($j['tutup'])) {
+            return ['buka' => false, 'teks' => $this->jadwal_operasional ? 'Tutup Hari Ini' : 'Jam operasional belum diisi'];
+        }
+
+        $buka = $sekarang->format('H:i') >= $j['buka'] && $sekarang->format('H:i') <= $j['tutup'];
+
+        return ['buka' => $buka, 'teks' => ($buka ? 'Buka Hari Ini' : 'Tutup Sekarang')." · {$j['buka']}–{$j['tutup']} WIB"];
+    }
+
+    // ---------------------------------------------------------------- Kelengkapan
+
+    /** @return array{persen: int, kurang: string[]} */
+    public function kelengkapan(): array
+    {
+        $cek = [
+            'Nama usaha' => filled($this->nama_usaha),
+            'Bentuk usaha' => filled($this->bentuk_usaha),
+            'Klaster industri' => filled($this->category_id),
+            'Tahun berdiri' => filled($this->tahun_berdiri),
+            'Jumlah karyawan' => filled($this->jumlah_karyawan),
+            'Deskripsi (minimal 100 karakter)' => Str::length((string) $this->deskripsi) >= 100,
+            'Logo usaha' => filled($this->logo_bisnis),
+            'Alamat lengkap' => filled($this->alamat_lengkap),
+            'Provinsi' => filled($this->provinsi),
+            'Kota/Kabupaten' => filled($this->kota_kabupaten),
+            'Titik koordinat peta' => filled($this->latitude) && filled($this->longitude),
+            'Nomor WhatsApp bisnis' => filled($this->kontak_bisnis),
+            'Email bisnis' => filled($this->email_bisnis),
+            'Nomor NIB' => filled($this->nomor_nib),
+            'Berkas NIB' => filled($this->file_nib),
+        ];
+
+        $kurang = array_keys(array_filter($cek, fn ($ok) => ! $ok));
+
+        return ['persen' => (int) round((count($cek) - count($kurang)) / count($cek) * 100), 'kurang' => $kurang];
+    }
+
+    // ---------------------------------------------------------------- Relasi
 
     public function alumniProfile(): BelongsTo
     {
@@ -81,6 +244,11 @@ class Business extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(BusinessCategory::class, 'category_id');
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
     }
 
     public function products(): HasMany

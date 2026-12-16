@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+#[Table('audit_logs')]
+#[Fillable(['user_id', 'aksi', 'target_tipe', 'target_id', 'keterangan', 'ip_address'])]
+class AuditLog extends Model
+{
+    /** aksi => [label, ikon, warna] */
+    public const AKSI = [
+        'alumni.setujui' => ['Alumni disetujui', 'circle-check', 'emerald'],
+        'alumni.tolak' => ['Alumni ditolak', 'x', 'red'],
+        'usaha.setujui' => ['Usaha disetujui', 'badge-check', 'emerald'],
+        'usaha.tolak' => ['Usaha ditolak', 'x', 'red'],
+        'usaha.suspend' => ['Usaha disuspend', 'shield', 'red'],
+        'usaha.aktifkan' => ['Usaha diaktifkan', 'refresh', 'purple'],
+        'akun.suspend' => ['Akun disuspend', 'lock', 'red'],
+        'akun.aktifkan' => ['Akun diaktifkan', 'refresh', 'purple'],
+        'laporan.tindak' => ['Laporan ditindak', 'clipboard', 'purple'],
+    ];
+
+    /** Catat aktivitas admin yang sedang login. */
+    public static function catat(string $aksi, ?Model $target, string $keterangan): self
+    {
+        return static::create([
+            'user_id' => auth()->id(),
+            'aksi' => $aksi,
+            'target_tipe' => $target ? class_basename($target) : null,
+            'target_id' => $target?->getKey(),
+            'keterangan' => mb_substr($keterangan, 0, 500),
+            'ip_address' => request()->ip(),
+        ]);
+    }
+
+    public function meta(): array
+    {
+        return self::AKSI[$this->aksi] ?? [$this->aksi, 'info', 'slate'];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+}
