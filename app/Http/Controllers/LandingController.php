@@ -5,40 +5,60 @@ namespace App\Http\Controllers;
 use App\Models\Business;
 use App\Models\BusinessCategory;
 use App\Support\Statistik;
+use Illuminate\View\View;
 
 class LandingController extends Controller
 {
-    public function index()
+    public function __invoke(): View
     {
-        $klaster = BusinessCategory::query()
+        $kategori = BusinessCategory::query()
             ->withCount(['businesses as usaha_count' => fn ($q) => $q->approved()])
             ->orderBy('id')
             ->get();
 
-        $dasar = Business::approved()
+        // Featured dulu, lalu rating tertinggi. Carousel menampilkan maksimal 8.
+        $unggulan = Business::approved()
             ->with(['category', 'alumniProfile'])
             ->withAvg('reviews', 'rating')
-            ->withCount('reviews');
+            ->withCount('reviews')
+            ->orderByDesc('is_featured')
+            ->orderByDesc('reviews_avg_rating')
+            ->take(8)
+            ->get();
 
-        // Usaha unggulan: yang is_featured dulu, kalau kurang dari 4 diisi usaha ber-rating tertinggi.
-        $unggulan = (clone $dasar)->where('is_featured', true)
-            ->orderByDesc('reviews_avg_rating')->limit(4)->get();
-
-        if ($unggulan->count() < 4) {
-            $tambahan = (clone $dasar)->whereNotIn('id', $unggulan->pluck('id'))
-                ->orderByDesc('reviews_avg_rating')->limit(4 - $unggulan->count())->get();
-            $unggulan = $unggulan->concat($tambahan)->values();
-        }
-
-        $provinsi = Business::approved()->whereNotNull('provinsi')
-            ->distinct()->orderBy('provinsi')->pluck('provinsi');
+        $provinsi = Business::approved()
+            ->whereNotNull('provinsi')
+            ->distinct()
+            ->orderBy('provinsi')
+            ->pluck('provinsi');
 
         return view('landing', [
-            'stat' => Statistik::ambil(),
-            'klaster' => $klaster,
+            'stat' => Statistik::ringkas(),
+            'kategori' => $kategori,
             'unggulan' => $unggulan,
             'provinsi' => $provinsi,
-            'testimoni' => config('amikom.testimoni'),
+            'pin' => $this->pinPeta($unggulan),
         ]);
+    }
+
+    /**
+     * Posisi pin (persen) di preview peta, diproyeksikan dari lat/lng relatif ke kampus.
+     * Hanya visual: usaha yang terlalu jauh dari kampus tidak ditampilkan.
+     */
+    private function pinPeta($usaha): array
+    {
+        $kampus = config('amikom.kampus');
+        $skala = 900; // 0,01 derajat ≈ 9% lebar kartu
+
+        return $usaha
+            ->filter(fn ($b) => abs($b->latitude - $kampus['lat']) < 0.05 && abs($b->longitude - $kampus['lng']) < 0.05)
+            ->take(4)
+            ->map(fn ($b) => [
+                'usaha' => $b,
+                'x' => max(10, min(90, 50 + ((float) $b->longitude - $kampus['lng']) * $skala)),
+                'y' => max(12, min(80, 45 - ((float) $b->latitude - $kampus['lat']) * $skala)),
+            ])
+            ->values()
+            ->all();
     }
 }

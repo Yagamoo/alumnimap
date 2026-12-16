@@ -4,39 +4,36 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterMasyarakatRequest;
-use App\Models\Masyarakat;
 use App\Models\User;
 use App\Support\Statistik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class RegisterMasyarakatController extends Controller
 {
-    public function create()
+    public function create(): View
     {
-        return view('auth.register-masyarakat', ['stat' => Statistik::ambil()]);
+        return view('auth.register-masyarakat', ['stat' => Statistik::ringkas()]);
     }
 
     public function store(RegisterMasyarakatRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-
-        // Masyarakat tidak perlu verifikasi DAK: langsung aktif.
-        $user = DB::transaction(function () use ($data) {
+        // Masyarakat tidak butuh verifikasi DAK: langsung aktif (mengikuti data Budi di UserSeeder).
+        $user = DB::transaction(function () use ($request) {
             $user = User::create([
-                'email' => $data['email'],
-                'password' => $data['password'],
+                'email' => $request->email,
+                'password' => $request->password,
                 'role' => 'masyarakat',
                 'status_akun' => 'active',
                 'status_verifikasi' => 'approved',
             ]);
 
-            Masyarakat::create([
-                'user_id' => $user->id,
-                'nama' => $data['nama'],
-                'no_telp' => $data['no_telp'] ?? null,
-                'gender' => $data['gender'] ?? null,
+            $user->masyarakat()->create([
+                'nama' => $request->nama,
+                'no_telp' => $request->no_telp,
+                'gender' => $request->gender,
             ]);
 
             return $user;
@@ -45,6 +42,6 @@ class RegisterMasyarakatController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('status', 'Akun berhasil dibuat. Selamat datang di AlumniMap!');
+        return redirect()->route('home')->with('success', 'Akun berhasil dibuat. Selamat datang di AlumniMap, '.$request->nama.'!');
     }
 }

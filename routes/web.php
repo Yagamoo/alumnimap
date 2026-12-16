@@ -1,41 +1,103 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterAlumniController;
 use App\Http\Controllers\Auth\RegisterMasyarakatController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PetaController;
+use App\Http\Controllers\Portal;
+use App\Http\Controllers\UsahaPublikController;
+use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [LandingController::class, 'index'])->name('beranda');
+Route::get('/', LandingController::class)->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [LoginController::class, 'create'])->name('login');
     Route::post('/masuk', [LoginController::class, 'store'])->name('login.store');
 
-    Route::get('/daftar', fn () => redirect()->route('register.alumni'))->name('register');
+    Route::redirect('/daftar', '/daftar/alumni')->name('register');
     Route::get('/daftar/alumni', [RegisterAlumniController::class, 'create'])->name('register.alumni');
     Route::post('/daftar/alumni', [RegisterAlumniController::class, 'store'])->name('register.alumni.store');
     Route::get('/daftar/masyarakat', [RegisterMasyarakatController::class, 'create'])->name('register.masyarakat');
     Route::post('/daftar/masyarakat', [RegisterMasyarakatController::class, 'store'])->name('register.masyarakat.store');
 });
 
-Route::middleware('auth')->group(function () {
-    Route::post('/keluar', [LoginController::class, 'destroy'])->name('logout');
-    Route::get('/dashboard', fn () => view('dashboard', [
-        'user' => auth()->user()->load(['alumniProfile', 'masyarakat']),
-    ]))->name('dashboard');
+Route::post('/keluar', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+// ---------------------------------------------------------------- Publik: peta & detail usaha
+Route::get('/peta', [PetaController::class, 'index'])->name('peta');
+Route::get('/peta/data', [PetaController::class, 'data'])->name('peta.data');
+Route::get('/direktori', [PetaController::class, 'direktori'])->name('direktori');
+Route::get('/usaha/{business}/{slug?}', [UsahaPublikController::class, 'show'])
+    ->whereNumber('business')->name('usaha.show');
+Route::post('/usaha/{business}/interaksi', [UsahaPublikController::class, 'interaksi'])
+    ->whereNumber('business')->middleware('throttle:60,1')->name('usaha.interaksi');
+
+Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
+    Route::post('/usaha/{business}/ulasan', [UsahaPublikController::class, 'ulasan'])
+        ->whereNumber('business')->middleware('throttle:6,1')->name('usaha.ulasan');
+    Route::post('/usaha/{business}/laporan', [UsahaPublikController::class, 'laporan'])
+        ->whereNumber('business')->middleware('throttle:4,1')->name('usaha.laporan');
+
+    // Arahkan ke dashboard sesuai peran
+    Route::get('/dashboard', fn () => redirect(auth()->user()->dashboardUrl()))->name('dashboard');
+    Route::get('/usaha-baru', fn () => auth()->user()->role === 'alumni'
+        ? redirect()->route('portal.usaha.create')
+        : redirect()->route('home')->with('info', 'Hanya alumni yang dapat mendaftarkan usaha.'))->name('usaha.create');
+
+    // ------------------------------------------------------------ Portal alumni
+    Route::prefix('portal')->name('portal.')->middleware(EnsureRole::class.':alumni')->group(function () {
+        Route::get('/', Portal\DashboardController::class)->name('dashboard');
+        Route::get('/verifikasi-ulang', [Portal\VerifikasiUlangController::class, 'create'])->name('verifikasi-ulang');
+        Route::post('/verifikasi-ulang', [Portal\VerifikasiUlangController::class, 'store'])->name('verifikasi-ulang.store');
+
+        Route::get('/usaha', [Portal\UsahaController::class, 'index'])->name('usaha.index');
+        Route::get('/usaha/tambah', [Portal\UsahaController::class, 'create'])->name('usaha.create');
+        Route::post('/usaha', [Portal\UsahaController::class, 'store'])->name('usaha.store');
+        Route::get('/usaha/{business}/ubah', [Portal\UsahaController::class, 'edit'])->whereNumber('business')->name('usaha.edit');
+        Route::put('/usaha/{business}', [Portal\UsahaController::class, 'update'])->whereNumber('business')->name('usaha.update');
+        Route::post('/usaha/{business}/ajukan', [Portal\UsahaController::class, 'ajukan'])->whereNumber('business')->name('usaha.ajukan');
+        Route::delete('/usaha/{business}', [Portal\UsahaController::class, 'destroy'])->whereNumber('business')->name('usaha.destroy');
+        Route::get('/usaha/{business}/nib', [Portal\UsahaController::class, 'nib'])->whereNumber('business')->name('usaha.nib');
+    });
+
+    // ------------------------------------------------------------ Admin DAK
+    Route::prefix('admin')->name('admin.')->middleware(EnsureRole::class.':admin')->group(function () {
+        Route::get('/', Admin\DashboardController::class)->name('dashboard');
+
+        Route::get('/alumni', [Admin\VerifikasiAlumniController::class, 'index'])->name('alumni.index');
+        Route::get('/alumni/{profile}/ijazah', [Admin\VerifikasiAlumniController::class, 'ijazah'])->whereNumber('profile')->name('alumni.ijazah');
+        Route::post('/alumni/{profile}/setujui', [Admin\VerifikasiAlumniController::class, 'setujui'])->whereNumber('profile')->name('alumni.setujui');
+        Route::post('/alumni/{profile}/tolak', [Admin\VerifikasiAlumniController::class, 'tolak'])->whereNumber('profile')->name('alumni.tolak');
+        Route::post('/alumni/massal', [Admin\VerifikasiAlumniController::class, 'massal'])->name('alumni.massal');
+
+        Route::get('/usaha', [Admin\VerifikasiUsahaController::class, 'index'])->name('usaha.index');
+        Route::get('/usaha/{business}/nib', [Admin\VerifikasiUsahaController::class, 'nib'])->whereNumber('business')->name('usaha.nib');
+        Route::post('/usaha/{business}/setujui', [Admin\VerifikasiUsahaController::class, 'setujui'])->whereNumber('business')->name('usaha.setujui');
+        Route::post('/usaha/{business}/tolak', [Admin\VerifikasiUsahaController::class, 'tolak'])->whereNumber('business')->name('usaha.tolak');
+        Route::post('/usaha/massal', [Admin\VerifikasiUsahaController::class, 'massal'])->name('usaha.massal');
+
+        Route::get('/data', [Admin\ManajemenDataController::class, 'index'])->name('data.index');
+        Route::post('/data/akun/{user}/suspend', [Admin\ManajemenDataController::class, 'suspendAkun'])->whereNumber('user')->name('data.akun.suspend');
+        Route::post('/data/akun/{user}/aktifkan', [Admin\ManajemenDataController::class, 'aktifkanAkun'])->whereNumber('user')->name('data.akun.aktifkan');
+        Route::post('/data/usaha/{business}/suspend', [Admin\ManajemenDataController::class, 'suspendUsaha'])->whereNumber('business')->name('data.usaha.suspend');
+        Route::post('/data/usaha/{business}/aktifkan', [Admin\ManajemenDataController::class, 'aktifkanUsaha'])->whereNumber('business')->name('data.usaha.aktifkan');
+
+        Route::get('/laporan', [Admin\LaporanController::class, 'index'])->name('laporan.index');
+        Route::post('/laporan/{report}', [Admin\LaporanController::class, 'tindak'])->whereNumber('report')->name('laporan.tindak');
+
+        Route::get('/audit', [Admin\AuditLogController::class, 'index'])->name('audit.index');
+    });
 });
 
-/*
-| Halaman yang belum dibangun di Sprint 1. Rute sudah diberi nama supaya tautan di
-| landing/footer tidak putus; ganti closure ini dengan controller di sprint berikutnya.
-*/
-$segera = fn (string $judul) => fn () => view('placeholder', ['judul' => $judul]);
-
-Route::get('/peta', $segera('Peta Digital Interaktif'))->name('peta');
-Route::get('/forum-b2b', $segera('Forum Kolaborasi B2B'))->name('forum');
-Route::get('/usaha/{id}', $segera('Profil Usaha'))->whereNumber('id')->name('usaha.show');
-Route::get('/lupa-sandi', $segera('Atur Ulang Kata Sandi'))->name('password.request');
-Route::get('/syarat-ketentuan', $segera('Syarat & Ketentuan'))->name('syarat');
-Route::get('/kebijakan-privasi', $segera('Kebijakan Privasi'))->name('privasi');
-Route::get('/bantuan', $segera('Pusat Bantuan & FAQ'))->name('bantuan');
+// Placeholder fitur di luar Sprint 2
+foreach ([
+    'forum' => 'Forum B2B',
+    'password.request' => 'Fitur lupa kata sandi',
+] as $nama => $fitur) {
+    Route::get('/segera/'.str_replace('.', '-', $nama), fn () => redirect()->route('home')
+        ->with('info', "{$fitur} akan hadir di sprint berikutnya."))->name($nama);
+}

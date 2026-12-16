@@ -4,56 +4,46 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterAlumniRequest;
-use App\Models\AlumniProfile;
 use App\Models\User;
 use App\Support\Statistik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 use Throwable;
 
 class RegisterAlumniController extends Controller
 {
-    public function create()
+    public function create(): View
     {
-        $sekarang = now()->year;
-
-        return view('auth.register-alumni', [
-            'program' => config('amikom.program_studi'),
-            'tahunMasuk' => range($sekarang, (int) config('amikom.tahun_awal')),
-            'tahunLulus' => range($sekarang, (int) config('amikom.tahun_awal')),
-            'stat' => Statistik::ambil(),
-        ]);
+        return view('auth.register-alumni', ['stat' => Statistik::ringkas()]);
     }
 
     public function store(RegisterAlumniRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-
-        // Ijazah disimpan di disk privat (storage/app/private/private/ijazah), tidak bisa diakses publik.
-        $path = $request->file('file_ijazah')->store('private/ijazah', 'local');
+        // Disk "local" = storage/app/private (tidak bisa diakses publik).
+        $path = $request->file('ijazah')->store('ijazah', 'local');
 
         try {
-            $user = DB::transaction(function () use ($request, $data, $path) {
+            $user = DB::transaction(function () use ($request, $path) {
                 $user = User::create([
-                    'email' => $data['email'],
-                    'password' => $data['password'], // di-hash oleh cast 'hashed'
+                    'email' => $request->email,
+                    'password' => $request->password, // di-hash oleh cast 'hashed'
                     'role' => 'alumni',
                     'status_akun' => 'pending',
                     'status_verifikasi' => 'pending',
                 ]);
 
-                AlumniProfile::create([
-                    'user_id' => $user->id,
-                    'nim' => $data['nim'],
-                    'nama_lengkap' => $data['nama_lengkap'],
-                    'jenjang' => $request->input('jenjang'),
-                    'prodi' => $request->input('prodi'),
-                    'tahun_masuk' => $data['tahun_masuk'],
-                    'tahun_lulus' => $data['tahun_lulus'],
+                $user->alumniProfile()->create([
+                    'nim' => $request->nim,
+                    'nama_lengkap' => $request->nama_lengkap,
+                    'jenjang' => $request->jenjang,
+                    'prodi' => $request->prodi,
+                    'tahun_masuk' => $request->tahun_masuk,
+                    'tahun_lulus' => $request->tahun_lulus,
                     'file_ijazah' => $path,
-                    'no_wa' => $data['no_wa'],
+                    'no_wa' => $request->no_wa,
                     'status_verifikasi' => 'pending',
                     'agreed_at' => now(),
                 ]);
@@ -68,7 +58,9 @@ class RegisterAlumniController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')
-            ->with('status', 'Pendaftaran berhasil dikirim. Tim DAK akan memverifikasi ijazah Anda maksimal 1×24 jam kerja.');
+        return redirect()->route('home')->with(
+            'success',
+            'Pendaftaran terkirim. Tim DAK AMIKOM akan memverifikasi ijazah Anda maksimal 1x24 jam kerja.'
+        );
     }
 }
