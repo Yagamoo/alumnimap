@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Business;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class BusinessPolicy
 {
@@ -26,6 +27,17 @@ class BusinessPolicy
     public function view(User $user, Business $business): bool
     {
         return $this->milik($user, $business) || $user->isAdmin();
+    }
+
+    /** Produk dan voucher hanya bisa dikelola pemilik, dan hanya saat usahanya terverifikasi. */
+    public function kelolaKatalog(User $user, Business $business): Response
+    {
+        if (! $this->milik($user, $business)) {
+            return Response::deny();
+        }
+        $alasan = $business->alasanKatalogTerkunci();
+
+        return $alasan ? Response::deny($alasan) : Response::allow();
     }
 
     private function milik(User $user, Business $business): bool

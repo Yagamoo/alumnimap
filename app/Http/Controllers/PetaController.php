@@ -119,7 +119,7 @@ class PetaController extends Controller
                     ->orWhere('kota_kabupaten', 'like', "%{$kata}%")
                     ->orWhere(DB::raw('CAST(tags AS CHAR)'), 'like', "%{$kata}%")
                     // whereHas memakai EXISTS, jadi usaha dengan beberapa produk cocok tetap muncul satu kali.
-                    ->orWhereHas('products', fn ($p) => $p->where('nama_produk', 'like', "%{$kata}%"))
+                    ->orWhereHas('products', fn ($p) => $p->aktif()->where('nama_produk', 'like', "%{$kata}%"))
                     ->orWhereHas('category', fn ($c) => $c->where('nama_kategori', 'like', "%{$kata}%")));
             })
             ->when($request->query('klaster'), fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))

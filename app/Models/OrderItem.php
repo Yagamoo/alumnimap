@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Table('order_items')]
-#[Fillable(['order_id', 'product_id', 'jumlah', 'harga_satuan', 'subtotal'])]
+#[Fillable(['order_id', 'product_id', 'nama_produk', 'jumlah', 'harga_satuan', 'subtotal'])]
 class OrderItem extends Model
 {
     protected function casts(): array
@@ -27,6 +27,6 @@ class OrderItem extends Model
 
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class, 'product_id');
+        return $this->belongsTo(Product::class, 'product_id')->withTrashed();
     }
 }

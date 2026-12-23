@@ -73,15 +73,25 @@
                     </section>
                 @endif
 
-                @if ($usaha->products->isNotEmpty())
-                    <section class="rounded-2xl border border-slate-200 bg-white p-6">
-                        <h2 class="mb-3 font-bold text-slate-900">Produk & Layanan</h2>
-                        <ul class="divide-y divide-slate-100 text-sm">
-                            @foreach ($usaha->products->take(8) as $p)
-                                <li class="flex justify-between gap-3 py-2"><span class="font-medium text-slate-800">{{ $p->nama_produk }}</span>@if (isset($p->harga))<span class="text-slate-500">Rp {{ number_format((float) $p->harga, 0, ',', '.') }}</span>@endif</li>
+                @if ($produk->isNotEmpty())
+                    <section id="produk" class="rounded-2xl border border-slate-200 bg-white p-6">
+                        <h2 class="mb-3 font-bold text-slate-900">Produk & Layanan <span class="font-medium text-slate-400">({{ $produk->count() }})</span></h2>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            @foreach ($produk as $p)
+                                <article class="flex flex-col overflow-hidden rounded-xl border border-slate-200">
+                                    <x-foto-produk :produk="$p" galeri class="aspect-[4/3] w-full" />
+                                    <div class="flex flex-1 flex-col p-4">
+                                        <h3 class="break-words text-sm font-bold text-slate-900">{{ $p->nama_produk }}</h3>
+                                        @if ($p->deskripsi_produk)<p class="mt-1 line-clamp-3 whitespace-pre-line text-xs text-slate-500">{{ $p->deskripsi_produk }}</p>@endif
+                                        <div class="mt-auto flex items-center justify-between gap-2 pt-3">
+                                            <span class="font-bold text-purple-900">{{ \App\Support\Rupiah::format($p->harga) }}</span>
+                                            @if ($p->stock > 0)<span class="text-xs text-slate-500">Stok {{ number_format($p->stock, 0, ',', '.') }}</span>
+                                            @else<span class="rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">Stok habis</span>@endif
+                                        </div>
+                                    </div>
+                                </article>
                             @endforeach
-                        </ul>
-                        <p class="mt-2 text-xs text-slate-400">Katalog lengkap dan pemesanan hadir di sprint berikutnya.</p>
+                        </div>
                     </section>
                 @endif
 

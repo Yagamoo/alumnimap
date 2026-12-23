@@ -36,7 +36,7 @@ class UsahaPublikController extends Controller
             }
         }
 
-        $business->load(['category', 'alumniProfile', 'products']);
+        $business->load(['category', 'alumniProfile']);
 
         $distribusi = Review::where('business_id', $business->id)->selectRaw('rating, count(*) as n')->groupBy('rating')->pluck('n', 'rating');
         $jumlah = $distribusi->sum();
@@ -44,6 +44,7 @@ class UsahaPublikController extends Controller
 
         return view('usaha.show', [
             'usaha' => $business,
+            'produk' => $business->products()->aktif()->with('fotoProducts')->latest('id')->get(),
             'ulasan' => Review::where('business_id', $business->id)->latest()->paginate(5, ['*'], 'ulasan')->withQueryString(),
             'distribusi' => $distribusi,
             'jumlah' => $jumlah,

@@ -262,6 +262,18 @@ class Business extends Model
         return ! $pemilik || $pemilik->isSuspended();
     }
 
+    /** Alasan produk dan voucher usaha ini hanya bisa dilihat, atau null jika boleh dikelola. */
+    public function alasanKatalogTerkunci(): ?string
+    {
+        return match ($this->status_verifikasi) {
+            'approved' => null,
+            'pending' => 'Usaha ini sedang menunggu verifikasi admin DAK. Produk dan voucher bisa dikelola setelah usaha disetujui.',
+            'rejected' => 'Usaha ini ditolak'.($this->alasan_penolakan ? ": {$this->alasan_penolakan}" : '').'. Perbaiki data usaha, lalu ajukan ulang.',
+            'suspended' => 'Usaha ini disuspend'.($this->alasan_suspend ? ": {$this->alasan_suspend}" : '').'. Hubungi admin DAK.',
+            default => 'Usaha ini masih draft. Lengkapi datanya, lalu ajukan verifikasi.',
+        };
+    }
+
     // ---------------------------------------------------------------- Relasi
 
     public function alumniProfile(): BelongsTo

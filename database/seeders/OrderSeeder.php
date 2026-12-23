@@ -40,12 +40,15 @@ class OrderSeeder extends Seeder
                 'total_harga' => $totalHarga,
                 'total_bayar' => $totalBayar,
                 'status_pembayaran' => 'settlement',
+                'status_pesanan' => 'selesai',
+                'metode_penyerahan' => 'pickup',
             ]
         );
 
         OrderItem::updateOrCreate(
             ['order_id' => $order->id, 'product_id' => $product->id],
             [
+                'nama_produk' => $product->nama_produk,
                 'jumlah' => 2,
                 'harga_satuan' => $product->harga,
                 'subtotal' => $totalHarga,

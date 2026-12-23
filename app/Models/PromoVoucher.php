@@ -50,6 +50,18 @@ class PromoVoucher extends Model
             ->whereColumn('jumlah_terpakai', '<', 'kuota_penggunaan');
     }
 
+    /** Status untuk ditampilkan. "aktif" selalu sejalan dengan scope active(). */
+    public function status(): string
+    {
+        return match (true) {
+            ! $this->is_active => 'nonaktif',
+            $this->tanggal_berakhir->lt(now()) => 'kedaluwarsa',
+            $this->jumlah_terpakai >= $this->kuota_penggunaan => 'kuota_habis',
+            $this->tanggal_mulai->gt(now()) => 'belum_mulai',
+            default => 'aktif',
+        };
+    }
+
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class, 'business_id');

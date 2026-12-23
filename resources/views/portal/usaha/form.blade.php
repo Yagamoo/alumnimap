@@ -193,7 +193,6 @@
                 @if ($usaha->file_nib)<p class="mb-2 text-xs text-emerald-700">✓ Berkas sudah terunggah. <a href="{{ route($olehAdmin ? 'admin.usaha.nib' : 'portal.usaha.nib', $usaha) }}" target="_blank" class="font-bold underline">Lihat</a> — unggah baru hanya jika ingin mengganti.</p>@endif
                 <input type="file" name="file_nib" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm">
                 <p class="mt-1 text-xs text-slate-500">Berkas disimpan privat dan hanya dapat dilihat Anda dan admin DAK.</p></div>
-            <p class="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Escrow, rekening bank, dan voucher akan tersedia di sprint berikutnya.</p>
         </section>
 
         <div class="flex flex-wrap items-center justify-between gap-3">

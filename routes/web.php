@@ -62,6 +62,23 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::post('/usaha/{business}/ajukan', [Portal\UsahaController::class, 'ajukan'])->whereNumber('business')->name('usaha.ajukan');
         Route::delete('/usaha/{business}', [Portal\UsahaController::class, 'destroy'])->whereNumber('business')->name('usaha.destroy');
         Route::get('/usaha/{business}/nib', [Portal\UsahaController::class, 'nib'])->whereNumber('business')->name('usaha.nib');
+
+        Route::get('/produk', [Portal\ProdukController::class, 'index'])->name('produk.index');
+        Route::get('/usaha/{business}/produk/tambah', [Portal\ProdukController::class, 'create'])->whereNumber('business')->name('produk.create');
+        Route::post('/usaha/{business}/produk', [Portal\ProdukController::class, 'store'])->whereNumber('business')->name('produk.store');
+        Route::get('/produk/{product}/ubah', [Portal\ProdukController::class, 'edit'])->whereNumber('product')->name('produk.edit');
+        Route::put('/produk/{product}', [Portal\ProdukController::class, 'update'])->whereNumber('product')->name('produk.update');
+        Route::post('/produk/{product}/status', [Portal\ProdukController::class, 'status'])->whereNumber('product')->name('produk.status');
+        Route::delete('/produk/{product}', [Portal\ProdukController::class, 'destroy'])->whereNumber('product')->name('produk.destroy');
+        Route::delete('/produk/{product}/foto/{foto}', [Portal\ProdukController::class, 'hapusFoto'])->whereNumber(['product', 'foto'])->name('produk.foto.destroy');
+
+        Route::get('/voucher', [Portal\VoucherController::class, 'index'])->name('voucher.index');
+        Route::get('/usaha/{business}/voucher/tambah', [Portal\VoucherController::class, 'create'])->whereNumber('business')->name('voucher.create');
+        Route::post('/usaha/{business}/voucher', [Portal\VoucherController::class, 'store'])->whereNumber('business')->name('voucher.store');
+        Route::get('/voucher/{voucher}/ubah', [Portal\VoucherController::class, 'edit'])->whereNumber('voucher')->name('voucher.edit');
+        Route::put('/voucher/{voucher}', [Portal\VoucherController::class, 'update'])->whereNumber('voucher')->name('voucher.update');
+        Route::post('/voucher/{voucher}/status', [Portal\VoucherController::class, 'status'])->whereNumber('voucher')->name('voucher.status');
+        Route::delete('/voucher/{voucher}', [Portal\VoucherController::class, 'destroy'])->whereNumber('voucher')->name('voucher.destroy');
     });
 
     // ------------------------------------------------------------ Admin DAK

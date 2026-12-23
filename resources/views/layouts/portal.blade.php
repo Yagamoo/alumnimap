@@ -32,6 +32,8 @@
             ['Dashboard', route('portal.dashboard'), 'grid', 'portal.dashboard', null],
             ['Usaha Saya', route('portal.usaha.index'), 'store', 'portal.usaha.*', null],
             ['Tambah Usaha', route('portal.usaha.create'), 'plus', 'portal.usaha.create', null],
+            ['Produk', route('portal.produk.index'), 'shopping-bag', 'portal.produk.*', null],
+            ['Voucher', route('portal.voucher.index'), 'tag', 'portal.voucher.*', null],
         ];
     }
     $luar = [

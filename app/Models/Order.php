@@ -21,6 +21,15 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'total_harga',
     'total_bayar',
     'status_pembayaran',
+    'status_pesanan',
+    'metode_penyerahan',
+    'alamat_pengiriman',
+    'catatan_pembeli',
+    'diproses_at',
+    'siap_diambil_at',
+    'dikirim_at',
+    'selesai_at',
+    'dibatalkan_at',
 ])]
 class Order extends Model
 {
@@ -30,6 +39,11 @@ class Order extends Model
             'diskon_nominal' => 'decimal:2',
             'total_harga' => 'decimal:2',
             'total_bayar' => 'decimal:2',
+            'diproses_at' => 'datetime',
+            'siap_diambil_at' => 'datetime',
+            'dikirim_at' => 'datetime',
+            'selesai_at' => 'datetime',
+            'dibatalkan_at' => 'datetime',
         ];
     }
 

@@ -5,6 +5,9 @@ namespace Tests;
 use App\Models\AlumniProfile;
 use App\Models\Business;
 use App\Models\BusinessCategory;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\PromoVoucher;
 use App\Models\User;
 
 /** Pembuat data contoh untuk feature test. */
@@ -71,5 +74,34 @@ trait BuatData
             'kontak_bisnis' => '6281234567890',
             ...$ubah,
         ];
+    }
+
+    protected function buatProduk(Business $usaha, array $atribut = []): Product
+    {
+        return $usaha->products()->create(['nama_produk' => 'Kopi Susu', 'harga' => 20000, 'stock' => 10, ...$atribut]);
+    }
+
+    protected function buatVoucher(Business $usaha, array $atribut = []): PromoVoucher
+    {
+        return $usaha->promoVouchers()->create([
+            'kode_promo' => 'UJI'.++$this->urut, 'tipe_diskon' => 'persentase', 'nilai_diskon' => 10, 'kuota_penggunaan' => 5,
+            'jumlah_terpakai' => 0, 'tanggal_mulai' => now()->subDay(), 'tanggal_berakhir' => now()->addDay(), 'is_active' => true, ...$atribut,
+        ]);
+    }
+
+    /** Pesanan lunas berisi satu produk. */
+    protected function buatPesanan(User $pembeli, Product $produk, array $atribut = []): Order
+    {
+        $pesanan = Order::create([
+            'order_number' => 'INV-UJI-'.++$this->urut, 'user_id' => $pembeli->id, 'business_id' => $produk->business_id,
+            'nama_pembeli' => 'Budi', 'no_wa_pembeli' => '6285612345678', 'total_harga' => $produk->harga, 'total_bayar' => $produk->harga,
+            'status_pembayaran' => 'settlement', ...$atribut,
+        ]);
+        $pesanan->items()->create([
+            'product_id' => $produk->id, 'nama_produk' => $produk->nama_produk, 'jumlah' => 1,
+            'harga_satuan' => $produk->harga, 'subtotal' => $produk->harga,
+        ]);
+
+        return $pesanan;
     }
 }

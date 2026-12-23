@@ -35,7 +35,7 @@
 .pin .pin-ikon { inset: 0; display: grid; place-items: center; background: none; color: #fff; transform: rotate(45deg); }
 .pin .pin-ikon svg { width: 17px; height: 17px; }
 .pin:hover, .pin-aktif { transform: rotate(-45deg) scale(1.2); z-index: 10; }
-.leaflet-container { font-family: inherit; }
+.leaflet-container { z-index: 0; font-family: inherit; } /* z-index: panel Leaflet tidak menimpa navbar */
 
 /* Kartu pop-up peta. Di luar @layer supaya menang atas gaya bawaan Leaflet. */
 .leaflet-popup-content-wrapper { overflow: hidden; border-radius: 1rem; padding: 0; }
