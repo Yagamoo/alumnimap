@@ -10,6 +10,7 @@
     if (! auth()->check()) {
         $menu[] = ['Masuk', route('login'), request()->routeIs('login')];
     }
+    $jumlahKeranjang = auth()->user()?->bisaBelanja() ? (int) auth()->user()->cartItems()->sum('jumlah') : null;
 @endphp
 <header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
     <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -30,6 +31,13 @@
         </div>
 
         <div class="flex items-center gap-2">
+            @if ($jumlahKeranjang !== null)
+                <a href="{{ route('keranjang.index') }}" data-jumlah-keranjang="{{ $jumlahKeranjang }}" aria-label="Keranjang, {{ $jumlahKeranjang }} barang"
+                   class="relative grid size-10 place-items-center rounded-full text-slate-700 hover:bg-slate-100">
+                    <x-icon name="cart" class="size-5" />
+                    @if ($jumlahKeranjang)<span class="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-purple-900 px-1 text-[11px] font-bold text-white">{{ $jumlahKeranjang > 99 ? '99+' : $jumlahKeranjang }}</span>@endif
+                </a>
+            @endif
             @auth
                 <div x-data="{ menu: false }" class="relative hidden md:block">
                     <button type="button" @click="menu = !menu" @click.outside="menu = false"

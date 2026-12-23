@@ -33,9 +33,9 @@ trait PesanValidasi
     }
 
     /** Nama orang: huruf, spasi, titik, koma, apostrof, tanda hubung (gelar seperti "S.Kom." diterima). */
-    protected function aturanNama(): array
+    protected function aturanNama(int $maks = 150): array
     {
-        return ['required', 'string', 'max:150', "regex:/^(?=.*\p{L})[\p{L}\p{M} .,'’\-]+$/u"];
+        return ['required', 'string', "max:{$maks}", "regex:/^(?=.*\p{L})[\p{L}\p{M} .,'’\-]+$/u"];
     }
 
     /** Email dan NIM akun terhapus tetap terpakai, jadi pendaftar diarahkan ke admin. */

@@ -4,7 +4,10 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterAlumniController;
 use App\Http\Controllers\Auth\RegisterMasyarakatController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PesananController;
 use App\Http\Controllers\PetaController;
 use App\Http\Controllers\Portal;
 use App\Http\Controllers\UsahaPublikController;
@@ -41,6 +44,22 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         ->whereNumber('business')->middleware('throttle:6,1')->name('usaha.ulasan');
     Route::post('/usaha/{business}/laporan', [UsahaPublikController::class, 'laporan'])
         ->whereNumber('business')->middleware('throttle:4,1')->name('usaha.laporan');
+
+    // ------------------------------------------------------------ Belanja (masyarakat dan alumni)
+    Route::middleware(EnsureRole::class.':masyarakat,alumni')->group(function () {
+        Route::get('/keranjang', [KeranjangController::class, 'index'])->name('keranjang.index');
+        Route::post('/keranjang/{product}', [KeranjangController::class, 'tambah'])->whereNumber('product')->name('keranjang.tambah');
+        Route::patch('/keranjang/{item}', [KeranjangController::class, 'ubah'])->whereNumber('item')->name('keranjang.ubah');
+        Route::delete('/keranjang/{item}', [KeranjangController::class, 'hapus'])->whereNumber('item')->name('keranjang.hapus');
+        Route::delete('/keranjang', [KeranjangController::class, 'kosongkan'])->name('keranjang.kosongkan');
+
+        Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout');
+        Route::post('/checkout/voucher', [CheckoutController::class, 'hitung'])->name('checkout.hitung');
+        Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+        Route::get('/pesanan/{order:order_number}', [PesananController::class, 'show'])->name('pesanan.show');
+        Route::post('/pesanan/{order:order_number}/batalkan', [PesananController::class, 'batalkan'])->name('pesanan.batalkan');
+    });
 
     // Arahkan ke dashboard sesuai peran
     Route::get('/dashboard', fn () => redirect(auth()->user()->dashboardUrl()))->name('dashboard');

@@ -40,3 +40,16 @@ post_max_size = 20M
 ```
 
 Laragon di laptop pengembangan (dicek 23 Desember 2026): keduanya `2G` di `C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\php.ini`, dipakai Apache maupun CLI, jadi tidak perlu diubah. Cek ulang nilai ini setelah mengganti versi PHP atau saat memasang di server hosting.
+
+## Pesanan kedaluwarsa
+Pesanan yang belum dibayar 24 jam dibatalkan dan stoknya dikembalikan oleh `php artisan pesanan:kedaluwarsa`, terjadwal tiap 5 menit. Scheduler hanya berjalan jika dinyalakan:
+
+```bash
+php artisan schedule:work      # di komputer lokal, biarkan terminalnya terbuka
+* * * * * cd /path/alumnimap && php artisan schedule:run   # cron di server hosting
+```
+
+Tanpa scheduler, batas bayar tetap diperiksa saat halaman usaha, keranjang, checkout, atau pesanan dibuka.
+
+## Bahasa tanggal
+`.env` harus berisi `APP_LOCALE=id`. Nilai `en` membuat tanggal tampil dalam bahasa Inggris.

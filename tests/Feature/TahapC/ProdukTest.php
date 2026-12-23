@@ -257,7 +257,7 @@ class ProdukTest extends TestCase
         }
         $hal->assertSee('Rp 20.000')->assertSee('Produk Kosong')->assertSee('Stok habis')->assertSee('Belum ada foto')
             ->assertDontSee('Produk Nonaktif')->assertDontSee('Produk Terhapus')
-            ->assertDontSee('Tambah ke Keranjang')->assertDontSee('sprint berikutnya');
+            ->assertDontSee('sprint berikutnya');
         $this->assertSame(1, substr_count($hal->getContent(), 'Stok habis'));
     }
 

@@ -55,6 +55,12 @@ class User extends Authenticatable
             && $this->alumniProfile?->status_verifikasi === 'approved';
     }
 
+    /** Keranjang dan checkout hanya untuk masyarakat dan alumni. */
+    public function bisaBelanja(): bool
+    {
+        return in_array($this->role, ['masyarakat', 'alumni'], true);
+    }
+
     /** Halaman utama setelah login, sesuai peran. */
     public function dashboardUrl(): string
     {
@@ -84,6 +90,11 @@ class User extends Authenticatable
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
     }
 
     public function reviews(): HasMany

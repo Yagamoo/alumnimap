@@ -14,6 +14,17 @@
         'belum_mulai' => ['Belum mulai', 'bg-blue-50 text-blue-700'],
         'kedaluwarsa' => ['Kedaluwarsa', 'bg-red-50 text-red-700'],
         'kuota_habis' => ['Kuota habis', 'bg-amber-50 text-amber-700'],
+        'bayar_pending' => ['Menunggu pembayaran', 'bg-amber-50 text-amber-700'],
+        'bayar_settlement' => ['Lunas', 'bg-emerald-50 text-emerald-700'],
+        'bayar_expire' => ['Kedaluwarsa', 'bg-red-50 text-red-700'],
+        'bayar_cancel' => ['Dibatalkan', 'bg-slate-100 text-slate-600'],
+        'bayar_deny' => ['Pembayaran ditolak', 'bg-red-50 text-red-700'],
+        'pesanan_baru' => ['Baru', 'bg-blue-50 text-blue-700'],
+        'pesanan_diproses' => ['Diproses', 'bg-amber-50 text-amber-700'],
+        'pesanan_siap_diambil' => ['Siap diambil', 'bg-purple-50 text-purple-800'],
+        'pesanan_dikirim' => ['Dikirim', 'bg-purple-50 text-purple-800'],
+        'pesanan_selesai' => ['Selesai', 'bg-emerald-50 text-emerald-700'],
+        'pesanan_dibatalkan' => ['Dibatalkan', 'bg-slate-100 text-slate-600'],
         'dismissed' => ['Diabaikan', 'bg-slate-100 text-slate-600'],
     ];
     [$label, $kelas] = $peta[$status] ?? [ucfirst($status), 'bg-slate-100 text-slate-600'];

@@ -7,6 +7,7 @@ use App\Models\BusinessAnalytic;
 use App\Models\BusinessReport;
 use App\Models\Review;
 use App\Rules\TanpaKataTerlarang;
+use App\Support\PembatalanPesanan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -36,6 +37,7 @@ class UsahaPublikController extends Controller
             }
         }
 
+        PembatalanPesanan::akhiriYangLewat($business->id); // stok yang tampil sudah termasuk pesanan kedaluwarsa
         $business->load(['category', 'alumniProfile']);
 
         $distribusi = Review::where('business_id', $business->id)->selectRaw('rating, count(*) as n')->groupBy('rating')->pluck('n', 'rating');
@@ -52,6 +54,7 @@ class UsahaPublikController extends Controller
             'ulasanSaya' => $user ? Review::where('business_id', $business->id)->where('user_id', $user->id)->first() : null,
             'laporanAktif' => $user ? BusinessReport::where('business_id', $business->id)->where('user_id', $user->id)->whereIn('status_laporan', ['pending', 'investigasi'])->exists() : false,
             'pemilik' => $pemilik,
+            'bolehBeli' => $business->status_verifikasi === 'approved' && ! $pemilik && (! $user || $user->bisaBelanja()),
             'serupa' => Business::approved()->with('category')->where('category_id', $business->category_id)->whereKeyNot($business->id)->limit(3)->get(),
         ]);
     }

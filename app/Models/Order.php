@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Table('orders')]
 #[Fillable([
     'order_number',
+    'kunci_checkout',
     'user_id',
     'business_id',
     'voucher_id',
@@ -25,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'metode_penyerahan',
     'alamat_pengiriman',
     'catatan_pembeli',
+    'batas_bayar_at',
     'diproses_at',
     'siap_diambil_at',
     'dikirim_at',
@@ -39,12 +43,26 @@ class Order extends Model
             'diskon_nominal' => 'decimal:2',
             'total_harga' => 'decimal:2',
             'total_bayar' => 'decimal:2',
+            'batas_bayar_at' => 'datetime',
             'diproses_at' => 'datetime',
             'siap_diambil_at' => 'datetime',
             'dikirim_at' => 'datetime',
             'selesai_at' => 'datetime',
             'dibatalkan_at' => 'datetime',
         ];
+    }
+
+    /** Pesanan yang belum dibayar sampai batas bayarnya lewat. */
+    #[Scope]
+    protected function lewatBatas(Builder $query): void
+    {
+        $query->where('status_pembayaran', 'pending')->where('batas_bayar_at', '<=', now());
+    }
+
+    /** Sejalan dengan scope lewatBatas(). */
+    public function sudahLewatBatas(): bool
+    {
+        return $this->status_pembayaran === 'pending' && $this->batas_bayar_at?->lte(now()) === true;
     }
 
     public function user(): BelongsTo
