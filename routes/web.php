@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LupaKataSandiController;
 use App\Http\Controllers\Auth\RegisterAlumniController;
 use App\Http\Controllers\Auth\RegisterMasyarakatController;
 use App\Http\Controllers\CheckoutController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Portal;
 use App\Http\Controllers\UsahaPublikController;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\TanpaJejak;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('home');
@@ -24,11 +26,20 @@ Route::middleware('guest')->group(function () {
     Route::get('/masuk', [LoginController::class, 'create'])->name('login');
     Route::post('/masuk', [LoginController::class, 'store'])->name('login.store');
 
+    Route::get('/lupa-kata-sandi', [LupaKataSandiController::class, 'create'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [LupaKataSandiController::class, 'store'])->name('password.email');
+
     Route::redirect('/daftar', '/daftar/alumni')->name('register');
     Route::get('/daftar/alumni', [RegisterAlumniController::class, 'create'])->name('register.alumni');
     Route::post('/daftar/alumni', [RegisterAlumniController::class, 'store'])->name('register.alumni.store');
     Route::get('/daftar/masyarakat', [RegisterMasyarakatController::class, 'create'])->name('register.masyarakat');
     Route::post('/daftar/masyarakat', [RegisterMasyarakatController::class, 'store'])->name('register.masyarakat.store');
+});
+
+// Bisa dibuka walau sedang masuk, supaya tautan dari email tidak diarahkan ke beranda.
+Route::middleware(TanpaJejak::class)->group(function () {
+    Route::get('/atur-ulang-kata-sandi', [LupaKataSandiController::class, 'edit'])->name('password.reset');
+    Route::post('/atur-ulang-kata-sandi', [LupaKataSandiController::class, 'update'])->name('password.update');
 });
 
 Route::post('/keluar', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
@@ -190,7 +201,3 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::get('/audit', [Admin\AuditLogController::class, 'index'])->name('audit.index');
     });
 });
-
-// Placeholder fitur yang belum dibuat
-Route::get('/segera/password-request', fn () => redirect()->route('home')
-    ->with('info', 'Fitur lupa kata sandi belum tersedia.'))->name('password.request');

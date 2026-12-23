@@ -27,7 +27,7 @@ class RegisterAlumniRequest extends FormRequest
             'jenjang' => $jenjang ?: null,
             'prodi' => $prodi ?: null,
             'no_wa' => Phone::normalize($this->input('no_wa')),
-            'email' => strtolower(trim((string) $this->input('email'))),
+            'email' => $this->emailRapi(),
             'nim' => trim((string) $this->input('nim')),
         ]);
     }

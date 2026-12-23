@@ -55,7 +55,7 @@ class LoginRequest extends FormRequest
 
         // Satu hitungan per akun, baik lewat email maupun NIM. Akun yang tidak terdaftar
         // diperlakukan sama supaya pesannya tidak membocorkan keberadaan akun.
-        $kunci = 'login:'.sha1($akun ? "akun:{$akun->id}" : "input:{$login}");
+        $kunci = $akun ? self::kunciAkun($akun) : 'login:'.sha1("input:{$login}");
 
         $this->pastikanTidakTerkunci($kunci);
 
@@ -77,6 +77,18 @@ class LoginRequest extends FormRequest
                 'login' => 'Akun Anda dinonaktifkan. Silakan hubungi tim pengelola AlumniMap.',
             ]);
         }
+    }
+
+    /** Dipakai setelah kata sandi diatur ulang. */
+    public static function bukaKunci(User $user): void
+    {
+        RateLimiter::clear(self::kunciAkun($user).':gagal');
+        RateLimiter::clear(self::kunciAkun($user).':terkunci');
+    }
+
+    private static function kunciAkun(User $user): string
+    {
+        return 'login:'.sha1("akun:{$user->id}");
     }
 
     /** Kegagalan kelima mengunci akun selama 15 menit, dihitung sejak kegagalan itu. */
