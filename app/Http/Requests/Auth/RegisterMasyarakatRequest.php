@@ -18,7 +18,7 @@ class RegisterMasyarakatRequest extends FormRequest
     {
         $this->merge([
             'no_telp' => Phone::normalize($this->input('no_telp')),
-            'email' => strtolower(trim((string) $this->input('email'))),
+            'email' => $this->emailRapi(),
         ]);
     }
 

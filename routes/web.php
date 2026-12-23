@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LupaKataSandiController;
 use App\Http\Controllers\Auth\RegisterAlumniController;
 use App\Http\Controllers\Auth\RegisterMasyarakatController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ForumController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\MidtransController;
@@ -15,6 +17,8 @@ use App\Http\Controllers\Portal;
 use App\Http\Controllers\UsahaPublikController;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\TanpaJejak;
+use App\Http\Middleware\TuntaskanRespons;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('home');
@@ -23,11 +27,20 @@ Route::middleware('guest')->group(function () {
     Route::get('/masuk', [LoginController::class, 'create'])->name('login');
     Route::post('/masuk', [LoginController::class, 'store'])->name('login.store');
 
+    Route::get('/lupa-kata-sandi', [LupaKataSandiController::class, 'create'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [LupaKataSandiController::class, 'store'])->middleware(TuntaskanRespons::class)->name('password.email');
+
     Route::redirect('/daftar', '/daftar/alumni')->name('register');
     Route::get('/daftar/alumni', [RegisterAlumniController::class, 'create'])->name('register.alumni');
     Route::post('/daftar/alumni', [RegisterAlumniController::class, 'store'])->name('register.alumni.store');
     Route::get('/daftar/masyarakat', [RegisterMasyarakatController::class, 'create'])->name('register.masyarakat');
     Route::post('/daftar/masyarakat', [RegisterMasyarakatController::class, 'store'])->name('register.masyarakat.store');
+});
+
+// Bisa dibuka walau sedang masuk, supaya tautan dari email tidak diarahkan ke beranda.
+Route::middleware(TanpaJejak::class)->group(function () {
+    Route::get('/atur-ulang-kata-sandi', [LupaKataSandiController::class, 'edit'])->name('password.reset');
+    Route::post('/atur-ulang-kata-sandi', [LupaKataSandiController::class, 'update'])->middleware(TuntaskanRespons::class)->name('password.update');
 });
 
 Route::post('/keluar', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
@@ -39,7 +52,7 @@ Route::get('/direktori', [PetaController::class, 'direktori'])->name('direktori'
 Route::get('/usaha/{business}/{slug?}', [UsahaPublikController::class, 'show'])
     ->whereNumber('business')->name('usaha.show');
 Route::post('/usaha/{business}/interaksi', [UsahaPublikController::class, 'interaksi'])
-    ->whereNumber('business')->middleware('throttle:60,1')->name('usaha.interaksi');
+    ->whereNumber('business')->middleware('throttle:60,1,interaksi')->block(5, 5)->name('usaha.interaksi');
 
 // Halaman statis
 Route::view('/syarat-ketentuan', 'statis.syarat')->name('syarat');
@@ -76,6 +89,15 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         });
     });
 
+    // ------------------------------------------------------------ Forum B2B: semua akun membaca, alumni terverifikasi menulis
+    Route::get('/forum', [ForumController::class, 'index'])->name('forum.index');
+    Route::get('/forum/tulis', [ForumController::class, 'create'])->name('forum.create');
+    Route::post('/forum', [ForumController::class, 'store'])->name('forum.store');
+    Route::get('/forum/{forum}', [ForumController::class, 'show'])->whereNumber('forum')->name('forum.show');
+    Route::get('/forum/{forum}/ubah', [ForumController::class, 'edit'])->whereNumber('forum')->name('forum.edit');
+    Route::put('/forum/{forum}', [ForumController::class, 'update'])->whereNumber('forum')->name('forum.update');
+    Route::delete('/forum/{forum}', [ForumController::class, 'destroy'])->whereNumber('forum')->name('forum.destroy');
+
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
     Route::get('/notifikasi/{notifikasi}', [NotifikasiController::class, 'buka'])->whereNumber('notifikasi')->name('notifikasi.buka');
@@ -89,6 +111,7 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
     // ------------------------------------------------------------ Portal alumni
     Route::prefix('portal')->name('portal.')->middleware(EnsureRole::class.':alumni')->group(function () {
         Route::get('/', Portal\DashboardController::class)->name('dashboard');
+        Route::get('/statistik', Portal\StatistikController::class)->name('statistik');
         Route::get('/verifikasi-ulang', [Portal\VerifikasiUlangController::class, 'create'])->name('verifikasi-ulang');
         Route::post('/verifikasi-ulang', [Portal\VerifikasiUlangController::class, 'store'])->name('verifikasi-ulang.store');
 
@@ -163,6 +186,8 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::get('/laporan', [Admin\LaporanController::class, 'index'])->name('laporan.index');
         Route::post('/laporan/{report}', [Admin\LaporanController::class, 'tindak'])->whereNumber('report')->name('laporan.tindak');
 
+        Route::delete('/forum/{forum}', [Admin\ForumController::class, 'hapus'])->whereNumber('forum')->name('forum.hapus');
+
         Route::get('/pesanan', [Admin\PesananBermasalahController::class, 'index'])->name('pesanan.index');
         Route::post('/pesanan/masalah/{masalah}', [Admin\PesananBermasalahController::class, 'putuskan'])->whereNumber('masalah')->name('pesanan.putuskan');
         Route::post('/pesanan/{order:order_number}/status', [Admin\PesananBermasalahController::class, 'status'])->name('pesanan.status');
@@ -177,12 +202,3 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::get('/audit', [Admin\AuditLogController::class, 'index'])->name('audit.index');
     });
 });
-
-// Placeholder fitur yang belum dibuat (di luar Sprint 3)
-foreach ([
-    'forum' => 'Forum B2B segera hadir.',
-    'password.request' => 'Fitur lupa kata sandi belum tersedia.',
-] as $nama => $pesan) {
-    Route::get('/segera/'.str_replace('.', '-', $nama), fn () => redirect()->route('home')
-        ->with('info', $pesan))->name($nama);
-}

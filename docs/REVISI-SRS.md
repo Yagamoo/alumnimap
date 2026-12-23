@@ -1,6 +1,6 @@
 # Usulan Revisi SRS AlumniMap
 
-Dokumen ini membandingkan SRS (`26.22.2590_Dokumen Software Requirement Specification.pdf`) dengan aplikasi pada akhir Sprint 3, 23 Desember 2026. PDF asli tidak diubah. Setiap baris sudah dicocokkan dengan teks atau gambar di PDF dan dengan kode.
+Dokumen ini membandingkan SRS (`26.22.2590_Dokumen Software Requirement Specification.pdf`) dengan aplikasi pada akhir Sprint 4, 23 Desember 2026. PDF asli tidak diubah. Setiap baris sudah dicocokkan dengan teks atau gambar di PDF dan dengan kode.
 
 Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain masih usulan, dan tim yang memutuskan mana yang diterima. Setelah itu, catat di halaman **Riwayat Revisi** SRS yang saat ini masih kosong. Nomor gambar, tabel, dan bagian mengikuti penomoran SRS.
 
@@ -101,7 +101,7 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 | 50 | 4.1.a, 4.1.b, Tabel 2.1 (belum ada) | Pengelolaan produk, voucher, dan pesanan masuk tidak punya kode AM | Masukkan Katalog Produk dan Voucher ke AM-09, serta Pesanan Masuk ke AM-07, atau beri kode baru | Perencanaan Sprint 3 mengerjakannya, tetapi tabel fitur tidak menyebut produk dan voucher. |
 | 62 | Tabel 2.1, Tabel 2.2, 4.1.b, 4.1.c (belum ada) | Penerusan dana ke penjual tidak disebut | **Disetujui dosen, 23 Desember 2026.** Tambahkan **AM-18 Pencairan Dana** untuk Alumni dan Admin (rincian di bawah) | Semua pembayaran masuk ke satu akun Midtrans pengelola, jadi harus ada cara penjual menerima uangnya. |
 
-**AM-12 Forum B2B (disetujui dosen, 23 Desember 2026, dibuat di Sprint 4)**
+**AM-12 Forum B2B (sudah dibuat di Sprint 4, akses utamanya disetujui dosen, 23 Desember 2026)**
 
 | Bagian SRS | Isi yang disesuaikan |
 |---|---|
@@ -110,6 +110,45 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 | 4.1.a | Tambahkan butir 8: "Membaca forum B2B setelah login, tanpa menulis (AM-12)" |
 | 4.1.b butir 5 | "Berdiskusi di forum B2B (AM-12)" menjadi "Membaca dan menulis di forum B2B setelah terverifikasi (AM-12)" |
 | 4.2 (teks) dan Gambar 4.1 | Garis Masyarakat ke Forum tetap ada. Tegaskan bahwa Masyarakat hanya membaca, dan hanya Alumni terverifikasi yang menulis |
+| Alumni belum terverifikasi | **Keputusan tim, 23 Desember 2026.** Alumni yang belum disetujui atau ditolak hanya bisa membaca, sama seperti Masyarakat |
+| Use case Admin, 4.1.c | **Keputusan tim, 23 Desember 2026.** Admin bisa membaca forum dan menghapus postingan dengan alasan wajib, tetapi tidak bisa menulis atau mengubah. Penghapusan masuk audit log, dan penulis mendapat notifikasi beserta alasannya |
+| Validasi 6.1.g | Batas SRS dipakai apa adanya: judul 5 sampai 200 karakter, kategori dari daftar, isi 20 sampai 5.000 karakter. Tambahkan: panjang dihitung setelah spasi di awal dan akhir dibuang, dan kata terlarang ditolak seperti di ulasan |
+| Anti-spam (6.2, belum ada) | Maksimal 5 postingan per jam per akun. Postingan dengan judul dan isi yang sama persis dari akun yang sama ditolak selama 24 jam. Postingan yang sudah dihapus tetap dihitung |
+| Data penulis | Tampil: nama, prodi, tahun masuk, dan usaha yang sudah disetujui. Tidak tampil: NIM, email, dan nomor WhatsApp pribadi |
+| Suspend dan hapus akun | Postingan akun yang disuspend atau dihapus hanya dilihat admin, dan tampil lagi jika akunnya diaktifkan |
+| ERD dan class diagram | `b2b_forums` mendapat kolom `deleted_at` (*soft delete*) |
+
+**Lupa kata sandi (sudah dibuat di Sprint 4, 23 Desember 2026)**
+
+Class diagram sudah memuat `resetPassword()` di `users`, tetapi SRS tidak mengatur alurnya. Tambahkan ke 4.1, 6.1.b, dan 6.2.b:
+
+| Bagian | Aturan |
+|---|---|
+| Alur | Pengguna mengisi email, membuka tautan dari email, membuat kata sandi baru, lalu masuk lagi. Tidak masuk otomatis |
+| Kerahasiaan akun | Jawabannya selalu sama, baik email terdaftar maupun tidak. Akun yang disuspend atau dihapus tidak dikirimi email |
+| Token | Acak, disimpan sebagai hash, berlaku 60 menit, dan sekali pakai. Permintaan baru membatalkan token lama. Token salah, kedaluwarsa, dan sudah dipakai menampilkan pesan yang sama |
+| Batas | Satu email per menit per akun. Per alamat IP, 10 permintaan tautan dan 10 percobaan menyimpan per 15 menit |
+| Kata sandi baru | Aturannya sama dengan pendaftaran (6.1.a butir 2), dengan konfirmasi |
+| Setelah berhasil | Semua sesi keluar, "ingat saya" tidak berlaku lagi, kunci 15 menit (6.2.b butir 3) dibuka, dan pengguna dikirimi email pemberitahuan tanpa kata sandi |
+| Status akun | Diperiksa lagi saat kata sandi disimpan |
+| Basis data | Tabel `password_reset_tokens`: `email`, `token` (hash), `created_at` |
+
+**AM-13 Dashboard Statistik Usaha (sudah dibuat di Sprint 4, 23 Desember 2026)**
+
+SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b butir 6 dan 6.2.
+
+| Bagian | Definisi |
+|---|---|
+| Hak akses | Alumni, hanya untuk usahanya sendiri, termasuk yang disuspend. Bisa memilih satu usaha atau semua usahanya |
+| Rentang | 7 hari, 30 hari (bawaan), 6 bulan, dan 12 bulan, termasuk hari ini atau bulan ini. Waktu mengikuti Asia/Jakarta |
+| Interaksi | Kunjungan profil, klik rute, dan klik kontak. Masing-masing dihitung sekali per sesi per usaha. Kunjungan dan klik pemilik dan admin tidak dihitung |
+| Pembanding | Periode tepat sebelumnya dengan jumlah hari yang sama. Jika nilainya nol, tampil "Belum ada pembanding" |
+| Pesanan yang dihitung | Lunas, tidak dibatalkan, dan dananya tidak ditarik bank (sama dengan aturan AM-18). Tanggalnya memakai waktu pesanan dibuat |
+| Nilai penjualan | Jumlah `total_bayar`, yaitu setelah diskon voucher. Berbeda dari saldo, karena memuat pesanan yang belum selesai atau masih dalam masa tunggu |
+| Ringkasan lain | Jumlah pesanan, rata-rata per pesanan, pesanan selesai, pesanan yang masih diproses, dan total diskon voucher |
+| Produk terlaris | Lima produk dengan jumlah barang terbanyak, dengan nama saat dipesan. Produk yang sudah dihapus tetap terhitung |
+| Ulasan | Rata-rata, jumlah, dan sebaran bintang 1 sampai 5 dari semua ulasan, tanpa batas rentang |
+| Privasi | Nama dan kontak pembeli tidak ditampilkan |
 
 **AM-18 Pencairan Dana (sudah dibuat, disetujui dosen, 23 Desember 2026)**
 
@@ -164,28 +203,45 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 - **Pesanan selesai tanpa tanggal selesai tidak bisa dicairkan.** Ini hanya terjadi pada data lama, dan jumlahnya tampil di halaman admin.
 - **Refund dilakukan di luar aplikasi.** Aplikasi hanya mencatat keputusan, tanggal, dan catatan refund.
 - **Admin hanya menerima notifikasi di aplikasi.** Akun admin tidak menyimpan nomor WhatsApp.
-- **WhatsApp dan webhook asli belum diuji.** Webhook diuji dengan permintaan tiruan yang bertanda tangan benar. Pembayaran diuji langsung di Midtrans **sandbox**, dan statusnya diambil lewat pengecekan status, bukan webhook.
+- **WhatsApp sungguhan belum diuji.** Pengiriman lewat Fonnte hanya diuji dengan jawaban tiruan.
+- **Webhook asli baru diuji di mode sandbox.** Diuji pengembang lewat tunnel, 23 Desember 2026, berhasil. Refund dan *chargeback* asli dari Midtrans belum diuji.
 - **Belum pernah memakai pembayaran sungguhan.** Mode produksi Midtrans belum dicoba.
 - **Batas bayar bergantung pada scheduler.** Jika scheduler mati, pesanan kedaluwarsa baru dibatalkan saat halaman terkait dibuka.
-- **Target kinerja belum diukur.** Ini mencakup muat halaman 3 detik, pencarian 1,5 detik, webhook 5 detik, dan ketersediaan 99% (5.1.2.1).
+- **Kinerja baru diukur di laptop, bukan di hosting.** Dengan 100 usaha, 1.000 produk, dan 1.000 pesanan, semua halaman yang diukur di bawah 3 detik dan pencarian di bawah 1,5 detik. Pada simulasi internet 1 Mbps, kunjungan pertama ke beranda, peta, dan detail usaha melewati 3 detik. Dengan kompresi gzip hanya peta yang masih melewatinya (3,4 detik). Angkanya ada di `docs/pengujian/BLACKBOX.md`. Webhook 5 detik dan ketersediaan 99% (5.1.2.1) belum diukur.
 - **Belum dipasang di hosting.** HTTPS (3.4 butir a dan 5.1.2.3 butir b) baru bisa dipenuhi setelah itu.
 - **Verifikasi alumni masih manual.** Admin DAK memeriksa ijazah atau SKL satu per satu. Aplikasi tidak terhubung dengan data kampus.
 - **Cadangan lama bisa memuat berkas yang belum terenkripsi.** Semua ijazah di penyimpanan aplikasi sudah terenkripsi sejak 23 Desember 2026, dan unggahan baru langsung dienkripsi. Salinan yang dibuat sebelum itu harus dijaga atau dihapus secara terpisah.
 - **Berkas terenkripsi bergantung pada `APP_KEY`.** Jika kunci itu hilang, ijazah, NIB, dan bukti transfer tidak bisa dibuka lagi.
 - **Nomor rekening juga bergantung pada `APP_KEY`.** Jika kunci berubah tanpa `APP_PREVIOUS_KEYS`, nomornya tampil sebagai "tidak bisa dibaca". Pengajuan itu hanya bisa ditolak, lalu diajukan ulang.
-- **Lupa kata sandi belum ada.** Class diagram sudah memuat `resetPassword()` di `users`, tetapi tautannya masih menampilkan pesan "belum tersedia".
-- **Panduan PDF belum ada**, padahal diminta SRS 2.6 butir a. Bantuan online pada butir b sudah dipenuhi lewat halaman Pusat Bantuan.
+- **Email sungguhan baru diuji manual oleh pengembang.** Pada 23 Desember 2026, lupa kata sandi dicoba dengan Gmail: email masuk dan kata sandi berhasil diganti. Uji otomatisnya memakai email tiruan, dan pengiriman dari hosting belum diuji.
+- **Halaman pendaftaran masih memberi tahu jika email sudah terdaftar** (6.2.a). Halaman lupa kata sandi tidak membocorkannya.
+- **UAT belum dilaksanakan.** Formulirnya sudah ada di `docs/pengujian/UAT.md` dan masih kosong.
 - **Syarat & Ketentuan dan Kebijakan Privasi masih draf.** Keduanya menunggu persetujuan pengelola, dan kontak, tanggal berlaku, serta lama penyimpanan data masih kosong.
 
-## Ditunda ke Sprint 4
+## Hasil Sprint 4
 
-- Forum B2B (AM-12): alumni terverifikasi membaca dan menulis, masyarakat yang sudah login hanya membaca, dan tamu tidak bisa membuka (baris 48).
-- Statistik usaha lanjutan (AM-13), termasuk ringkasan penjualan. Dashboard alumni saat ini baru menampilkan kunjungan, klik rute, klik kontak, dan rating.
-- Lupa kata sandi, sesuai `resetPassword()` di class diagram.
-- Panduan penggunaan dalam format PDF (SRS 2.6 butir a).
-- UAT bersama pengguna.
+| Bagian | Keadaan |
+|---|---|
+| Forum B2B (AM-12) | Selesai |
+| Dashboard Statistik Usaha (AM-13) | Selesai |
+| Lupa kata sandi | Selesai. Gmail sungguhan diuji manual oleh pengembang, 23 Desember 2026 |
+| Blackbox testing | Selesai, hasilnya di `docs/pengujian/BLACKBOX.md` |
+| Panduan PDF (SRS 2.6 butir a) | Selesai. `docs/PANDUAN-PENGGUNA.pdf` untuk semua peran, dan versi tanpa bagian Admin bisa diunduh dari Pusat Bantuan |
+| UAT bersama pengguna | Formulir siap, pelaksanaannya belum |
+| Hosting | Belum. Daftar periksanya ada di `CATATAN.md` |
+
+## Yang masih `[ISI]`
+
+Diisi oleh pengelola, di folder `resources/views/statis/`.
+
+| Halaman | Yang kosong |
+|---|---|
+| Syarat & Ketentuan (`syarat.blade.php`) | Tanggal berlaku, nama pengelola, dan kontak |
+| Kebijakan Privasi (`privasi.blade.php`) | Tanggal berlaku, nama pengelola data, lama penyimpanan data, dan kontak permintaan data |
+| Pusat Bantuan (`bantuan.blade.php`) | Kontak pengelola |
 
 ## Pengembangan lanjutan
 
-- Validasi NIM ke data kampus. Butuh izin DAK, jadi tidak dijadwalkan di Sprint 4.
+- Validasi NIM ke data kampus. Butuh izin DAK, jadi belum dijadwalkan.
+- Kolom balasan di Forum B2B. SRS tidak mengaturnya, jadi pembaca menghubungi penulis lewat halaman usahanya.
 - Potongan biaya dari penjual saat pencairan. Untuk versi ini semua biaya ditanggung pengelola.

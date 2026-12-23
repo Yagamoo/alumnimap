@@ -1,6 +1,6 @@
 # Catatan AlumniMap
 
-Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan akhir Sprint 3.
+Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan akhir Sprint 4.
 
 ## Cara pasang
 
@@ -15,11 +15,46 @@ php artisan db:seed            # hanya untuk database baru yang masih kosong
 npm run build                  # atau: npm run dev selama mengembangkan
 ```
 
-## Halaman yang belum ada
-Dua tautan masih mengarah ke beranda dengan pesan (lihat bagian akhir `routes/web.php`):
+## Sebelum dipasang di hosting
+Aplikasi ini belum pernah dipasang di hosting. Kerjakan daftar ini berurutan.
 
-- Forum B2B: `/segera/forum` ("segera hadir")
-- Lupa kata sandi: `/segera/password-request` ("belum tersedia")
+**Server**
+- [ ] PHP 8.3 dengan ekstensi yang diminta Composer, MySQL 8, dan PHP-FPM atau LiteSpeed. Jangan pakai `php artisan serve`.
+- [ ] *Document root* mengarah ke folder `public`, bukan ke folder proyek.
+- [ ] HTTPS aktif, dan HTTP dialihkan ke HTTPS di server web.
+- [ ] Kompresi gzip atau Brotli dan OPcache aktif. Tanpa kompresi, halaman peta lambat di internet 1 Mbps (lihat `docs/pengujian/BLACKBOX.md`).
+- [ ] Batas unggahan PHP sesuai bagian "Batas unggahan PHP".
+- [ ] Jika memakai proxy seperti Cloudflare, atur `trustProxies` di `bootstrap/app.php` lebih dulu. Tanpa itu, semua pengunjung dianggap satu alamat IP dan berbagi batas lupa kata sandi.
+
+**Isi `.env`**
+- [ ] `APP_ENV=production` dan `APP_DEBUG=false`. Dengan `true`, halaman galat bisa menampilkan isi setelan.
+- [ ] `APP_URL=https://alamat-asli`. Tautan email dan WhatsApp memakai nilai ini.
+- [ ] `APP_LOCALE=id`, `LOG_LEVEL=warning`, `SESSION_SECURE_COOKIE=true`, serta `SESSION_DRIVER` dan `CACHE_STORE` tetap `database`.
+- [ ] `APP_KEY`: jika memindahkan data yang sudah ada, pakai kunci yang sama. Jika database baru, buat sekali dengan `php artisan key:generate`.
+- [ ] Simpan cadangan `APP_KEY` terpisah dari cadangan database dan berkas. Tanpa kunci itu, ijazah, NIB, bukti transfer, dan nomor rekening tidak bisa dibuka.
+- [ ] `MAIL_MAILER=smtp` beserta akunnya, dan `FONNTE_TOKEN`.
+- [ ] Midtrans: kunci **produksi**, `MIDTRANS_IS_PRODUCTION=true`, dan Notification URL di dashboard produksi menjadi `https://alamat-asli/midtrans/notifikasi`. Kunci sandbox dan produksi berbeda.
+
+**Data dan akun**
+- [ ] Jalankan `php artisan migrate --force`, lalu `php artisan db:seed --class=BusinessCategorySeeder --force` untuk daftar klaster. **Jangan** jalankan `db:seed` tanpa `--class`: perintah itu membuat akun dan pesanan contoh.
+- [ ] Jika memindahkan database lama, hapus semua akun contoh beserta usaha dan pesanannya. Daftarnya ada di `database/seeders/`.
+- [ ] Ganti kata sandi admin. `Admin@123` tertulis di README, jadi siapa pun mengetahuinya. Pakai email yang bisa menerima surat, supaya Lupa Kata Sandi berfungsi untuk admin.
+- [ ] Lengkapi semua `[ISI]` di `resources/views/statis/`, lalu hapus tanda draf setelah disetujui pengelola.
+
+**Menjalankan**
+- [ ] `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`, `php artisan storage:link`, lalu `php artisan optimize`. Pastikan `public/hot` tidak ikut terunggah.
+- [ ] Cron scheduler menyala tiap menit (lihat "Pesanan kedaluwarsa").
+- [ ] Folder `storage` dan `bootstrap/cache` bisa ditulis, dan `storage/app/private` tidak bisa dibuka dari browser.
+- [ ] Cadangan database dan `storage/app` terjadwal, dan pemulihannya sudah pernah dicoba.
+
+**Periksa setelah menyala**
+- [ ] Buka alamat yang tidak ada: yang tampil halaman 404 biasa, tanpa kode program.
+- [ ] Bayar satu pesanan bernilai kecil, dan pastikan statusnya lunas tanpa menekan Cek Status. Setelah itu coba refund-nya.
+- [ ] Kirim satu email lupa kata sandi dan satu notifikasi WhatsApp ke nomor sendiri.
+- [ ] Ukur lagi kecepatan beranda dan peta dari HP, dan lama jawaban lupa kata sandi untuk email terdaftar dan tidak.
+
+## Dokumen dan panduan
+Panduan PDF dicetak dari `docs/panduan/panduan.html` dengan `bash docs/panduan/cetak.sh` (Git Bash, butuh Chrome atau Edge). Hasilnya `docs/PANDUAN-PENGGUNA.pdf` dan versi tanpa bagian Admin di `public/panduan/`, yang bisa diunduh dari Pusat Bantuan. Cetak ulang keduanya jika tampilan atau aturannya berubah.
 
 ## Halaman statis
 Syarat & Ketentuan (`/syarat-ketentuan`), Kebijakan Privasi (`/kebijakan-privasi`), dan Pusat Bantuan (`/bantuan`) ada di `resources/views/statis/`. Dua yang pertama masih draf dan menunggu persetujuan pengelola. Cari `[ISI]` di folder itu untuk bagian yang harus dilengkapi pengelola: nama pengelola, tanggal berlaku, lama penyimpanan data, dan kontak. Setelah disetujui, hapus `['draf' => true]` di baris pertama berkasnya.
@@ -96,6 +131,36 @@ Kartu uji sandbox: `4811 1111 1111 1114` berhasil, `4911 1111 1111 1113` ditolak
 ## Notifikasi WhatsApp (Fonnte)
 Isi `FONNTE_TOKEN` di `.env`, lalu jalankan `php artisan config:clear`. Jika kosong, pesan WhatsApp dilewati tanpa error dan notifikasi di aplikasi tetap masuk.
 
+## Email (lupa kata sandi)
+Aplikasi mengirim dua email: tautan atur ulang, dan pemberitahuan setelah kata sandi diubah. Kodenya di `app/Support/ResetKataSandi.php`.
+
+Pengiriman lewat Gmail sudah diuji manual oleh pengembang pada 23 Desember 2026: email masuk dan kata sandi berhasil diganti. Dari hosting belum diuji.
+
+### Mengisi akun Gmail
+1. Aktifkan Verifikasi 2 Langkah di akun Google, lalu buat **Sandi Aplikasi** di https://myaccount.google.com/apppasswords. Sandi Gmail biasa tidak bisa dipakai.
+2. Isi di `.env`:
+   ```
+   MAIL_MAILER=smtp
+   MAIL_SCHEME=null
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=alamat-anda@gmail.com
+   MAIL_PASSWORD="16 huruf sandi aplikasi"
+   MAIL_FROM_ADDRESS=alamat-anda@gmail.com
+   ```
+3. Jalankan `php artisan config:clear`, lalu nyalakan ulang `php artisan serve`.
+
+### Mencobanya
+1. Daftarkan akun dengan email yang bisa Anda buka.
+2. Buka `/lupa-kata-sandi`, kirim, lalu buka tautan di email **dari laptop yang sama**. Tautan memakai `APP_URL`. Jika isinya `http://localhost:8000`, tautan itu tidak bisa dibuka dari HP atau komputer lain.
+3. Jika email tidak masuk, periksa folder spam, lalu cari "Email kata sandi gagal dikirim" di `storage/logs/laravel.log`. Halamannya sengaja selalu menampilkan pesan yang sama.
+
+### Hal yang perlu diingat
+- `MAIL_MAILER=log` menulis isi email, termasuk tautannya, ke `storage/logs`. Pakai hanya di komputer sendiri.
+- Satu akun hanya dikirimi satu tautan per menit. Satu alamat IP dibatasi 10 permintaan per 15 menit, jadi beberapa orang di jaringan yang sama berbagi jatah itu.
+- `SESSION_DRIVER` harus tetap `database`. Dengan driver lain, perangkat yang sedang masuk tidak ikut keluar saat kata sandi diubah.
+- Email dikirim setelah respons selesai, tanpa antrean. `app/Http/Middleware/TuntaskanRespons.php` membuat browser tidak ikut menunggu; tanpa itu, lama jawaban membocorkan email mana yang terdaftar. `php artisan serve` hanya melayani satu permintaan sekaligus, jadi halaman berikutnya tetap tertahan sampai email terkirim. Jangan pakai `artisan serve` di hosting. Ukur ulang jika mengganti server atau memasang proxy.
+
 ## Pesanan Masuk, pesanan bermasalah, dan notifikasi
 
 - Penjual hanya melihat pesanan yang sudah lunas. Alurnya baru → diproses → siap diambil (atau dikirim, untuk kurir) → selesai.
@@ -113,6 +178,22 @@ Penjual mengajukan di **Pencairan Dana** (portal), admin mentransfer lewat bank,
 - Jangan menolak pencairan yang uangnya sudah dikirim. Penolakan mengembalikan saldo, jadi uang yang sama bisa ditarik dua kali.
 - Nomor rekening dan bukti transfer (`storage/app/private/bukti-transfer/`) dienkripsi dengan `APP_KEY`. Perintah `berkas:enkripsi` juga memeriksa folder bukti itu.
 - Usaha dan akun tidak bisa dihapus selama masih punya saldo, dana tertahan yang masih bisa cair, atau pencairan aktif.
+
+## Forum B2B
+Halamannya di `/forum`. Semua akun yang masuk bisa membaca, alumni terverifikasi menulis, dan admin hanya menghapus dengan alasan. Aturannya di `app/Policies/B2bForumPolicy.php`.
+
+- Batas 5 postingan per jam dan larangan salinan 24 jam ada di `app/Http/Controllers/ForumController.php`. Postingan yang sudah dihapus tetap dihitung.
+- Kata terlarang memakai daftar yang sama dengan ulasan: `kata_terlarang` di `config/amikom.php`.
+- Penghapusan hanya menandai `deleted_at`. Jangan rollback migrasi `100016` di database yang dipakai: penandanya hilang dan postingan yang sudah dihapus tampil lagi.
+
+## Statistik usaha
+Halamannya di `/portal/statistik`. Rumusnya ada di `app/Support/StatistikUsaha.php`, dan dashboard alumni memakai rumus yang sama.
+
+- **Klik sebelum 23 Desember 2026 bisa lebih tinggi dari sebenarnya.** Dulu setiap klik rute dan kontak dicatat. Sekarang dihitung sekali per sesi per usaha per jenis, sama seperti kunjungan profil. Data lama tidak diubah, jadi perbandingan yang melewati tanggal itu bisa terlihat turun.
+- Pesanan yang dihitung sebagai penjualan ditentukan `SaldoUsaha::terjual()`. Ubah syaratnya di sana saja, supaya statistik dan saldo tidak berbeda.
+- Rentang selalu memuat hari ini atau bulan ini. Pembandingnya adalah hari sebanyak itu tepat sebelumnya, jadi pembanding 6 dan 12 bulan tidak selalu mulai tanggal 1.
+- Usaha yang sudah dihapus tidak ikut di "Semua usaha saya".
+- Rute klik dibatasi 60 permintaan per menit. Klik bersamaan dalam satu sesi diantrekan dengan kunci cache, jadi `CACHE_STORE` harus mendukung kunci (`database` mendukung).
 
 ## Menjalankan tes
 Jalankan tes satu per satu: tunggu `php artisan test` selesai sebelum menjalankannya lagi, termasuk di terminal lain. `Storage::fake` memakai folder yang sama (`storage/framework/testing/disks`), jadi dua proses tes yang berjalan bersamaan saling menghapus berkas. Yang gagal biasanya `BerkasPrivatTest`, dan itu bukan bug aplikasi.

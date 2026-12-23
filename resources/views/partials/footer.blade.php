@@ -3,7 +3,7 @@
         'Layanan & Fitur' => [
             ['Peta Digital Interaktif', route('peta')],
             ['Katalog & Direktori Bisnis', route('direktori')],
-            ['Forum B2B (segera hadir)', route('forum')],
+            ['Forum B2B', route('forum.index')],
             ['Pendaftaran Usaha Baru', route('usaha.create')],
         ],
         'Bantuan & Regulasi' => [

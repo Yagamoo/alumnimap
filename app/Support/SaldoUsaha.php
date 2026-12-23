@@ -87,6 +87,21 @@ class SaldoUsaha
         return $this->nilaiDihitung - $this->tersedia - $this->ditransfer;
     }
 
+    /** Pesanan yang benar-benar terjual: lunas, tidak dibatalkan, dan dananya tidak ditarik bank. Dipakai juga oleh StatistikUsaha. */
+    public static function terjual(): Builder
+    {
+        [$ditarik, $isi] = self::danaDitarik();
+
+        return self::pesanan()->whereRaw("not {$ditarik}", $isi);
+    }
+
+    /** @return array{string, array} */
+    private static function danaDitarik(): array
+    {
+        return ['exists (select 1 from midtrans_payments mp where mp.order_id = orders.id and mp.transaction_status in ('
+            .implode(', ', array_fill(0, count(self::DANA_DITARIK), '?')).'))', self::DANA_DITARIK];
+    }
+
     /** Pesanan lunas yang uangnya untuk penjual. */
     private static function pesanan(): Builder
     {
@@ -133,15 +148,16 @@ class SaldoUsaha
      */
     private static function kelompok(): array
     {
-        $tanya = fn (array $isi) => implode(', ', array_fill(0, count($isi), '?'));
+        [$ditarik, $isiDitarik] = self::danaDitarik();
+        $menahan = implode(', ', array_fill(0, count(MasalahPesanan::MENAHAN), '?'));
 
         return [
-            'case when exists (select 1 from midtrans_payments mp where mp.order_id = orders.id and mp.transaction_status in ('.$tanya(self::DANA_DITARIK).")) then 'dana_ditarik'"
-            ." when exists (select 1 from masalah_pesanan ms where ms.order_id = orders.id and ms.status = 'terbuka' and ms.jenis in (".$tanya(MasalahPesanan::MENAHAN).")) then 'ditinjau_admin'"
+            "case when {$ditarik} then 'dana_ditarik'"
+            ." when exists (select 1 from masalah_pesanan ms where ms.order_id = orders.id and ms.status = 'terbuka' and ms.jenis in ({$menahan})) then 'ditinjau_admin'"
             ." when orders.status_pesanan <> 'selesai' then 'belum_selesai'"
             ." when orders.selesai_at is null then 'tanpa_tanggal'"
             ." when orders.selesai_at > ? then 'masa_tunggu' else 'dihitung' end",
-            [...self::DANA_DITARIK, ...MasalahPesanan::MENAHAN, now()->subDays(config('pencairan.masa_tunggu_hari'))->toDateTimeString()],
+            [...$isiDitarik, ...MasalahPesanan::MENAHAN, now()->subDays(config('pencairan.masa_tunggu_hari'))->toDateTimeString()],
         ];
     }
 }

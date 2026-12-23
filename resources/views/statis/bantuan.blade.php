@@ -4,9 +4,9 @@
 @section('isi')
     @php
         $bagian = [
-            'daftar' => 'Mendaftar akun', 'tambah-usaha' => 'Menambah usaha', 'membeli' => 'Membeli produk',
+            'daftar' => 'Mendaftar akun', 'lupa-sandi' => 'Lupa kata sandi', 'tambah-usaha' => 'Menambah usaha', 'membeli' => 'Membeli produk',
             'cek-bayar' => 'Mengecek status pembayaran', 'proses-pesanan' => 'Memproses pesanan (penjual)',
-            'pencairan' => 'Mencairkan dana (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
+            'pencairan' => 'Mencairkan dana (penjual)', 'statistik' => 'Membaca statistik usaha (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'forum' => 'Memakai Forum B2B', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
         ];
     @endphp
     <nav aria-label="Daftar isi" class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
@@ -15,6 +15,7 @@
             @foreach ($bagian as $id => $judul)<li><a href="{{ route('bantuan') }}#{{ $id }}">{{ $judul }}</a></li>@endforeach
         </ul>
     </nav>
+    <p>Butuh panduan lengkap bergambar? <a href="{{ asset('panduan/panduan-alumnimap.pdf') }}" download>Unduh panduan masyarakat dan alumni (PDF)</a>.</p>
 
     <h2 id="daftar">{{ $bagian['daftar'] }}</h2>
     <ul>
@@ -23,6 +24,14 @@
         <li>Alumni bisa masuk dengan email atau NIM. Status verifikasi tampil di dashboard.</li>
         <li>Jika ditolak, baca alasannya di dashboard, lalu pilih <b>Unggah ulang ijazah</b>.</li>
     </ul>
+
+    <h2 id="lupa-sandi">{{ $bagian['lupa-sandi'] }}</h2>
+    <ol>
+        <li>Buka <a href="{{ route('password.request') }}">Lupa Kata Sandi</a> dan isi email akun Anda.</li>
+        <li>Buka tautan di email yang masuk. Tautan berlaku {{ config('auth.passwords.users.expire') }} menit dan hanya bisa dipakai sekali.</li>
+        <li>Buat kata sandi baru, lalu masuk lagi. Semua perangkat lain otomatis dikeluarkan.</li>
+    </ol>
+    <p>Jika email tidak masuk, periksa folder spam dan pastikan alamatnya sama dengan saat mendaftar. Akun yang disuspend atau dihapus tidak dikirimi email.</p>
 
     <h2 id="tambah-usaha">{{ $bagian['tambah-usaha'] }}</h2>
     <ol>
@@ -63,11 +72,29 @@
     </ol>
     <p>Jika saldo tertahan, alasannya tampil di halaman yang sama.</p>
 
+    <h2 id="statistik">{{ $bagian['statistik'] }}</h2>
+    <ul>
+        <li>Buka <b>Statistik</b> di dashboard, lalu pilih usaha dan rentangnya.</li>
+        <li><b>Kunjungan dan klik</b> dihitung sekali per sesi pengunjung. Kunjungan Anda sendiri dan admin tidak dihitung.</li>
+        <li><b>Pembanding</b> adalah periode sebelumnya dengan jumlah hari yang sama.</li>
+        <li><b>Nilai penjualan</b> memuat pesanan lunas menurut tanggal pesanan dibuat, termasuk yang masih diproses. Pesanan yang dibatalkan atau dananya ditarik bank tidak dihitung.</li>
+        <li>Nilai penjualan berbeda dari saldo. Dana yang bisa dicairkan ada di <b>Pencairan Dana</b>.</li>
+    </ul>
+
     <h2 id="pembatalan">{{ $bagian['pembatalan'] }}</h2>
     <ul>
         <li><b>Belum dibayar:</b> pembeli menekan <b>Batalkan Pesanan</b> di detail pesanan.</li>
         <li><b>Sudah dibayar:</b> pembeli menghubungi penjual. Penjual menekan <b>Ajukan Pembatalan</b> dan menulis alasannya, lalu admin yang memutuskan.</li>
         <li>Jika disetujui, admin mengembalikan dana secara manual dan mencatatnya di detail pesanan.</li>
+    </ul>
+
+    <h2 id="forum">{{ $bagian['forum'] }}</h2>
+    <ul>
+        <li><b>Membaca:</b> masuk dengan akun apa pun, lalu buka <a href="{{ route('forum.index') }}">Forum B2B</a>. Postingan bisa dicari dan disaring menurut kategori.</li>
+        <li><b>Menulis:</b> hanya untuk alumni terverifikasi. Tekan <b>Tulis Postingan</b>, pilih kategori, lalu isi judul (5 sampai 200 karakter) dan isi (20 sampai 5.000 karakter).</li>
+        <li><b>Mengubah atau menghapus:</b> buka postingan Anda sendiri, lalu pilih <b>Ubah</b> atau <b>Hapus</b>.</li>
+        <li><b>Batas:</b> 5 postingan per jam. Postingan yang sama persis ditolak selama 24 jam.</li>
+        <li>Forum belum punya kolom balasan. Hubungi penulis lewat halaman usahanya jika ada.</li>
     </ul>
 
     <h2 id="laporkan">{{ $bagian['laporkan'] }}</h2>

@@ -5,7 +5,7 @@
 
         <nav class="hidden items-center gap-1 md:flex" aria-label="Menu utama">
             <a href="{{ route('beranda') }}" class="nav-tautan" @if ($aktif === 'beranda') aria-current="page" @endif>Beranda</a>
-            <a href="{{ route('forum') }}" class="nav-tautan">Forum B2B</a>
+            <a href="{{ route('forum.index') }}" class="nav-tautan">Forum B2B</a>
             @auth
                 <a href="{{ route('dashboard') }}" class="nav-tautan" @if ($aktif === 'dashboard') aria-current="page" @endif>Dashboard</a>
             @else
@@ -32,7 +32,7 @@
 
         <nav x-cloak x-show="buka" x-transition.opacity class="absolute inset-x-0 top-16 border-b border-neutral-200 bg-white p-4 md:hidden" aria-label="Menu seluler">
             <a href="{{ route('beranda') }}" class="block rounded-lg px-4 py-3 text-sm font-semibold hover:bg-neutral-50">Beranda</a>
-            <a href="{{ route('forum') }}" class="block rounded-lg px-4 py-3 text-sm font-semibold hover:bg-neutral-50">Forum B2B</a>
+            <a href="{{ route('forum.index') }}" class="block rounded-lg px-4 py-3 text-sm font-semibold hover:bg-neutral-50">Forum B2B</a>
             @auth
                 <a href="{{ route('dashboard') }}" class="block rounded-lg px-4 py-3 text-sm font-semibold hover:bg-neutral-50">Dashboard</a>
             @else

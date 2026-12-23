@@ -3,6 +3,12 @@ import Alpine from 'alpinejs';
 import { petaTampil, usahaForm, petaPublik, interaksi } from './peta';
 
 /** Toggle lihat sandi + indikator kekuatan + cek konfirmasi. */
+// Email dan token dari tautan email ada setelah "#". Isian dari server dipakai saat formulir ditampilkan lagi.
+Alpine.data('tautanReset', (email, token) => {
+    const alamat = new URLSearchParams(location.hash.slice(1));
+    return { email: email || alamat.get('email') || '', token: token || alamat.get('token') || '' };
+});
+
 Alpine.data('passwordStrength', () => ({
     password: '',
     confirm: '',

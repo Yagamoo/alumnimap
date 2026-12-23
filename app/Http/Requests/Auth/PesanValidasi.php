@@ -23,6 +23,14 @@ trait PesanValidasi
         ];
     }
 
+    /** Email disimpan dan dicari dalam huruf kecil tanpa spasi di tepi. */
+    protected function emailRapi(): string
+    {
+        $email = $this->input('email');
+
+        return is_string($email) ? strtolower(trim($email)) : '';
+    }
+
     /** Aturan kata sandi: 8-64 karakter, huruf besar, huruf kecil, angka, karakter khusus. */
     protected function aturanPassword(): array
     {

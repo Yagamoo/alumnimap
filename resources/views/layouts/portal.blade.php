@@ -29,6 +29,7 @@
             ['Laporan & Moderasi', route('admin.laporan.index'), 'flag', 'admin.laporan.*', $antrian['laporan']],
             ['Pesanan Bermasalah', route('admin.pesanan.index'), 'alert', 'admin.pesanan.*', $antrian['pesanan']],
             ['Pencairan Dana', route('admin.pencairan.index'), 'wallet', 'admin.pencairan.*', $antrian['pencairan']],
+            ['Forum B2B', route('forum.index'), 'network', 'forum.*', null],
             ['Audit Log', route('admin.audit.index'), 'history', 'admin.audit.*', null],
         ];
     } else {
@@ -36,12 +37,14 @@
             ->whereIn('business_id', $user->alumniProfile?->businesses()->withTrashed()->select('id') ?? [])->count();
         $menu = [
             ['Dashboard', route('portal.dashboard'), 'grid', 'portal.dashboard', null],
+            ['Statistik', route('portal.statistik'), 'bar-chart', 'portal.statistik', null],
             ['Usaha Saya', route('portal.usaha.index'), 'store', 'portal.usaha.*', null],
             ['Tambah Usaha', route('portal.usaha.create'), 'plus', 'portal.usaha.create', null],
             ['Pesanan Masuk', route('portal.pesanan.index'), 'clipboard', 'portal.pesanan.*', $pesananBaru],
             ['Pencairan Dana', route('portal.pencairan.index'), 'wallet', 'portal.pencairan.*', null],
             ['Produk', route('portal.produk.index'), 'shopping-bag', 'portal.produk.*', null],
             ['Voucher', route('portal.voucher.index'), 'tag', 'portal.voucher.*', null],
+            ['Forum B2B', route('forum.index'), 'network', 'forum.*', null],
         ];
     }
     $luar = [
