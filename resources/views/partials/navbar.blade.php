@@ -2,7 +2,7 @@
     $menu = [
         ['Beranda', route('home'), request()->routeIs('home')],
         ['Peta Usaha', route('peta'), request()->routeIs('peta')],
-        ['Forum B2B', route('forum'), request()->routeIs('forum')],
+        ['Forum B2B (segera hadir)', route('forum'), request()->routeIs('forum')],
     ];
     if (auth()->user()?->bisaBelanja()) {
         $menu[] = ['Pesanan Saya', route('pesanan.index'), request()->routeIs('pesanan.*')];

@@ -37,6 +37,7 @@ class LandingController extends Controller
             'kategori' => $kategori,
             'unggulan' => $unggulan,
             'provinsi' => $provinsi,
+            'tagUsaha' => $unggulan->flatMap(fn ($b) => collect($b->tags)->take(1)->map(fn ($t) => [$t, $b->category->warna()]))->unique(0)->take(4),
             'pin' => $this->pinPeta($unggulan),
         ]);
     }

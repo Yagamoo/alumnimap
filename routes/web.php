@@ -164,9 +164,9 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
 
 // Placeholder fitur yang belum dibuat (di luar Sprint 3)
 foreach ([
-    'forum' => 'Forum B2B',
-    'password.request' => 'Fitur lupa kata sandi',
-] as $nama => $fitur) {
+    'forum' => 'Forum B2B segera hadir.',
+    'password.request' => 'Fitur lupa kata sandi belum tersedia.',
+] as $nama => $pesan) {
     Route::get('/segera/'.str_replace('.', '-', $nama), fn () => redirect()->route('home')
-        ->with('info', "{$fitur} akan hadir di sprint berikutnya."))->name($nama);
+        ->with('info', $pesan))->name($nama);
 }

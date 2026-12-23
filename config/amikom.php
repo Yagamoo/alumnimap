@@ -31,24 +31,6 @@ return [
         'konsultan-bisnis' => '#4F46E5', 'ritel-percetakan' => '#059669', 'pendidikan-pelatihan' => '#7C3AED',
     ],
 
-    // Tag pencarian populer di hero landing: [label, warna]
-    'tag_populer' => [
-        ['#SoftwareHouse', '#2563EB'], ['#KopiJogja', '#D97706'],
-        ['#AnimasiAmikom', '#DB2777'], ['#CreativeAgency', '#059669'],
-    ],
-
-    // Angka statis (belum ada sumber data di DB)
-    'statistik' => ['nilai_sinergi' => '14,2', 'kepuasan' => '98,4'],
-
-    'testimoni' => [
-        ['nama' => 'Raden Arya, S.Kom', 'peran' => 'CEO PT Arkana Solusi • Alumni \'14', 'inisial' => 'RA',
-            'isi' => 'Berkat direktori AlumniMap, agensi kami mendapat vendor animasi 3D sesama alumni yang profesional dan berhasil mengerjakan proyek BUMN senilai 400 juta.'],
-        ['nama' => 'Dian Nugraha', 'peran' => 'Owner Titik Temu Roastery • Alumni \'19', 'inisial' => 'DN',
-            'isi' => 'Warung kopi saya di Seturan mengalami kenaikan kunjungan hingga 65% setelah terverifikasi di peta AlumniMap. Mahasiswa dan rekan alumni menjadikannya meeting point resmi.'],
-        ['nama' => 'Tania Wulandari', 'peran' => 'Procurement, Media Solusi • Alumni \'17', 'inisial' => 'TW',
-            'isi' => 'Fitur Forum Kemitraan B2B mempermudah pengadaan perlengkapan kantor. Semua transaksi tervalidasi aman dan langsung memberdayakan rekan alumnus.'],
-    ],
-
     // ===== Sprint 2 =====
 
     'bentuk_usaha' => [

@@ -19,13 +19,13 @@
                     <div class="max-w-xl">
                         <span class="inline-flex items-center gap-2 rounded-full bg-purple-50 px-3 py-1 text-[11px] font-semibold">
                             <span class="grid size-4 place-items-center rounded-full bg-purple-900 text-white"><x-icon name="graduation-cap" class="size-2.5" /></span>
-                            <span class="uppercase tracking-wide text-purple-900">Ekosistem AlumniMap AMIKOM</span>
+                            <span class="uppercase tracking-wide text-purple-900">AlumniMap AMIKOM</span>
                             <span class="size-1 rounded-full bg-emerald-600"></span>
-                            <span class="text-emerald-700">Diverifikasi DAK</span>
+                            <span class="text-emerald-700">Diperiksa admin DAK</span>
                         </span>
                         <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-[40px] sm:leading-tight">Pendaftaran Akun Alumni &amp; Usaha</h1>
                         <p class="mt-3 text-[17px] leading-relaxed text-slate-500">
-                            Lengkapi data akademik dan berkas ijazah untuk integrasi sistem kemahasiswaan &amp; DAK AMIKOM secara aman dan terverifikasi.
+                            Isi data akademik dan unggah ijazah atau SKL. Berkas diperiksa manual oleh admin DAK sebelum Anda bisa mendaftarkan usaha.
                         </p>
                     </div>
                     <div class="shrink-0 rounded-2xl bg-slate-50 px-4 py-3 text-right">
@@ -66,7 +66,7 @@
                     <div class="mt-5">
                         <div class="mb-2 flex items-center justify-between gap-3">
                             <label for="no_wa" class="text-sm font-semibold text-slate-800">Nomor WhatsApp Aktif <span class="text-red-500">*</span></label>
-                            <span class="flex items-center gap-1 text-xs text-emerald-700"><span class="size-1.5 rounded-full bg-emerald-600"></span> Untuk verifikasi instan &amp; jaringan usaha</span>
+                            <span class="flex items-center gap-1 text-xs text-emerald-700"><span class="size-1.5 rounded-full bg-emerald-600"></span> Untuk pemberitahuan status akun</span>
                         </div>
                         <div @class(['flex overflow-hidden rounded-xl border bg-slate-100 transition focus-within:border-purple-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-purple-100', 'border-red-300' => $errors->has('no_wa'), 'border-transparent' => ! $errors->has('no_wa')])>
                             <span class="flex items-center border-r border-slate-200 bg-slate-200/60 px-4 text-sm font-medium leading-tight text-slate-600">+62<br class="hidden sm:block"><span class="hidden text-xs sm:inline">(ID)</span></span>
@@ -85,7 +85,7 @@
                     <div class="mt-14" x-data="akademik(@js(old('program_studi', '')), @js((string) old('tahun_lulus', '')))">
                         @include('auth.partials.section-head', [
                             'ikon' => 'landmark', 'judul' => '2. Data Akademik Alumni AMIKOM',
-                            'sub' => 'Sinkronisasi riwayat studi pada pangkalan data Kemahasiswaan', 'langkah' => 'Langkah 2 dari 3', 'warnaLangkah' => 'purple',
+                            'sub' => 'Isi sesuai yang tertulis di ijazah', 'langkah' => 'Langkah 2 dari 3', 'warnaLangkah' => 'purple',
                         ])
 
                         <div class="mt-6 grid gap-5 md:grid-cols-3">
@@ -141,7 +141,7 @@
                                         <span class="size-2.5 rounded-full" :class="lengkap ? 'bg-emerald-600' : 'bg-slate-300'"></span>
                                         <span x-text="status">Lengkapi data akademik</span>
                                     </span>
-                                    <span x-show="lengkap" x-cloak class="rounded bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-700">AKTIF</span>
+                                    <span x-show="lengkap" x-cloak class="rounded bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-700">TERISI</span>
                                 </div>
                                 <p class="mt-1.5 text-xs text-slate-500">Terisi otomatis dari jenjang &amp; tahun lulus</p>
                             </div>
@@ -170,7 +170,6 @@
                             <div class="mt-4 flex flex-wrap justify-center gap-2 text-[11px] font-medium">
                                 <span class="rounded-md bg-slate-200/70 px-2 py-1 text-slate-600">Format: PDF, JPG, PNG</span>
                                 <span class="rounded-md bg-slate-200/70 px-2 py-1 text-slate-600">Maksimal: 2 MB</span>
-                                <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-emerald-700"><x-icon name="lock" class="size-3" /> Terenkripsi DAK</span>
                             </div>
                         </div>
 
@@ -208,7 +207,7 @@
                         <div class="mt-6 flex gap-3 rounded-2xl bg-slate-100/80 px-5 py-4 text-sm leading-relaxed text-slate-600">
                             <x-icon name="shield-check" class="mt-0.5 size-5 shrink-0 text-purple-800" />
                             <p><span class="font-semibold text-slate-900">Kebijakan Privasi &amp; Keamanan Berkas:</span>
-                                Berkas ijazah hanya digunakan untuk verifikasi keabsahan data alumni oleh Direktorat Kemahasiswaan &amp; Alumni (DAK) Universitas AMIKOM Yogyakarta dan terlindungi sistem enkripsi berlapis. Dokumen tidak akan dipublikasikan ke publik.</p>
+                                Berkas ijazah hanya dipakai admin DAK untuk memeriksa data alumni dan tidak ditampilkan ke publik.</p>
                         </div>
                     </div>
 
@@ -229,8 +228,7 @@
                         </button>
                         <p class="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-center text-sm text-slate-600">
                             <x-icon name="circle-check" class="size-4 text-emerald-700" />
-                            <span class="font-medium text-emerald-700">Standar Layanan Verifikasi (SLA):</span>
-                            Maksimal <strong class="text-slate-900">1x24 jam kerja</strong> oleh petugas DAK AMIKOM. Notifikasi status akan dikirim via WhatsApp.
+                            Admin DAK akan memeriksa berkas Anda. Notifikasi status akan dikirim via WhatsApp.
                         </p>
                     </div>
                 </form>

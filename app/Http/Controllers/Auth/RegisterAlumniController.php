@@ -60,7 +60,7 @@ class RegisterAlumniController extends Controller
 
         return redirect()->route('home')->with(
             'success',
-            'Pendaftaran terkirim. Tim DAK AMIKOM akan memverifikasi ijazah Anda maksimal 1x24 jam kerja.'
+            'Pendaftaran terkirim. Admin DAK akan memeriksa berkas Anda.'
         );
     }
 }

@@ -1,8 +1,8 @@
 @php
     $kartu = [
-        ['network', 'text-purple-800', \App\Support\Statistik::format($stat['alumni']).' Alumni', 'Tersebar di '.$stat['provinsi'].' Provinsi & Global'],
-        ['circle-check', 'text-emerald-700', 'Diverifikasi DAK', 'Kredensial resmi terakreditasi'],
-        ['store', 'text-purple-800', 'Jaringan Karir & Bisnis', 'Akses kolaborasi kemitraan'],
+        ['store', 'text-purple-800', \App\Support\Statistik::format($stat['usaha']).' Usaha Alumni', 'Tersebar di '.$stat['provinsi'].' provinsi di Indonesia'],
+        ['circle-check', 'text-emerald-700', 'Diperiksa Admin DAK', 'Alumni dan usahanya diverifikasi manual'],
+        ['shopping-bag', 'text-purple-800', \App\Support\Statistik::format($stat['produk']).' Produk Aktif', 'Dari usaha yang sudah terverifikasi'],
     ];
 @endphp
 <div class="mt-6 grid gap-4 md:grid-cols-3">

@@ -3,7 +3,7 @@
         'Layanan & Fitur' => [
             ['Peta Digital Interaktif', route('peta')],
             ['Katalog & Direktori Bisnis', route('direktori')],
-            ['Forum Kolaborasi B2B', route('forum')],
+            ['Forum B2B (segera hadir)', route('forum')],
             ['Pendaftaran Usaha Baru', route('usaha.create')],
             ['Indeks Pertumbuhan Alumni', '#'],
         ],
@@ -12,7 +12,6 @@
             ['Kebijakan Privasi', '#'],
             ['Syarat & Ketentuan', '#'],
             ['Pusat Bantuan & FAQ', '#'],
-            ['Hubungi Tim Pengelola', 'mailto:alumnimap@amikom.ac.id'],
         ],
     ];
 @endphp
@@ -25,12 +24,8 @@
                     <span class="text-base font-bold text-slate-900">AlumniMap Amikom</span>
                 </a>
                 <p class="mt-5 max-w-sm text-sm leading-relaxed text-slate-500">
-                    Platform direktori geospasial terpadu bagi ekosistem wirausaha alumni Universitas AMIKOM Yogyakarta.
-                    Mendorong kolaborasi lintas bidang dan penguatan jejaring bisnis berdaya saing global.
+                    Direktori dan peta digital usaha milik alumni Universitas AMIKOM Yogyakarta di Indonesia.
                 </p>
-                <span class="mt-6 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                    <x-icon name="circle-check" class="size-3.5" /> Terverifikasi Resmi
-                </span>
             </div>
 
             @foreach ($kolom as $judul => $link)
@@ -45,19 +40,15 @@
             @endforeach
 
             <div class="md:col-span-3">
-                <h3 class="text-sm font-semibold text-slate-900">Sekretariat Alumni</h3>
+                <h3 class="text-sm font-semibold text-slate-900">Kampus</h3>
                 <address class="mt-4 text-sm not-italic leading-relaxed text-slate-500">
                     Kampus Terpadu Universitas AMIKOM Yogyakarta, Jl. Ring Road Utara, Condongcatur, Sleman, D.I. Yogyakarta 55283
                 </address>
-                <p class="mt-4 text-xs leading-relaxed text-slate-500">
-                    <a href="mailto:alumnimap@amikom.ac.id" class="hover:text-purple-900">alumnimap@amikom.ac.id</a><br>
-                    +62 (274) 884201 - Ext 14
-                </p>
             </div>
         </div>
 
         <div class="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-            <p>&copy; {{ date('Y') }} AlumniMap Amikom. Dikelola oleh Direktorat Kemahasiswaan &amp; Alumni Universitas AMIKOM Yogyakarta.</p>
+            <p>&copy; {{ date('Y') }} AlumniMap Amikom. Direktori usaha alumni Universitas AMIKOM Yogyakarta.</p>
             <div class="flex gap-6">
                 <a href="#" class="hover:text-purple-900">Privasi</a>
                 <a href="#" class="hover:text-purple-900">Legalitas</a>

@@ -19,15 +19,15 @@
             <div class="mx-auto max-w-4xl text-center">
                 <span class="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-white/80 px-4 py-1.5 text-xs font-semibold text-purple-900 shadow-sm">
                     <span class="size-1.5 rounded-full bg-purple-700"></span>
-                    Ekosistem Jejaring &amp; Direktori Bisnis AMIKOM Yogyakarta
+                    Direktori Usaha Alumni AMIKOM Yogyakarta
                     <x-icon name="badge-check" class="size-3.5" />
                 </span>
 
                 <h1 class="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-                    Temukan &amp; Dukung Ribuan Usaha Milik Alumni <span class="text-purple-800">AMIKOM</span>.
+                    Temukan &amp; Dukung Usaha Milik Alumni <span class="text-purple-800">AMIKOM</span>.
                 </h1>
                 <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-500 sm:text-lg">
-                    Jelajahi peta digital interaktif, perluas sinergi kemitraan B2B terpercaya, dan temukan inovasi terbaik karya almamater di seluruh Indonesia.
+                    Jelajahi peta usaha alumni di Indonesia, lihat produknya, dan beli langsung lewat AlumniMap.
                 </p>
 
                 {{-- Pencarian --}}
@@ -69,9 +69,9 @@
                 </form>
 
                 <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
-                    <span class="text-slate-400">Pencarian populer:</span>
-                    @foreach (config('amikom.tag_populer') as [$tag, $warna])
-                        <a href="{{ route('peta', ['q' => ltrim($tag, '#')]) }}"
+                    <span class="text-slate-400">Coba cari:</span>
+                    @foreach ($tagUsaha as [$tag, $warna])
+                        <a href="{{ route('peta', ['q' => $tag]) }}"
                            class="inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 font-medium transition hover:shadow-sm"
                            style="color: {{ $warna }}; border-color: {{ $warna }}33">
                             <span class="size-1.5 rounded-full" style="background: {{ $warna }}"></span>{{ $tag }}
@@ -159,22 +159,22 @@
     {{-- ============ STATISTIK ============ --}}
     @php
         $statKartu = [
-            ['shield-check', '#7C3AED', \App\Support\Statistik::format($stat['usaha']), '', 'Usaha Terverifikasi', 'Divalidasi langsung berdasarkan database kelulusan almamater AMIKOM.'],
-            ['globe', '#2563EB', $stat['provinsi'], 'Provinsi', 'Jangkauan Global', 'Jejaring usaha alumni membentang dari Sabang hingga mancanegara.'],
-            ['banknote', '#059669', 'Rp '.config('amikom.statistik.nilai_sinergi'), 'M', 'Nilai Sinergi B2B', 'Perputaran kontrak dan kolaborasi bisnis antar sesama rekan alumni.'],
-            ['thumbs-up', '#D97706', config('amikom.statistik.kepuasan'), '%', 'Kepuasan Klien', 'Tingkat kepuasan mitra terhadap kualitas layanan dan deliverables produk.'],
+            ['shield-check', '#7C3AED', $stat['usaha'], 'Usaha Terverifikasi', 'Sudah diperiksa dan disetujui admin DAK.'],
+            ['map-pin', '#2563EB', $stat['provinsi'], 'Provinsi di Indonesia', 'Lokasi usaha alumni yang tampil di peta.'],
+            ['layers', '#059669', $stat['klaster'], 'Klaster Usaha', 'Bidang yang sudah diisi usaha alumni.'],
+            ['shopping-bag', '#D97706', $stat['produk'], 'Produk Aktif', 'Produk yang ditawarkan usaha terverifikasi.'],
         ];
     @endphp
     <section class="border-y border-slate-100 bg-white py-14">
         <div class="mx-auto grid max-w-7xl gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-            @foreach ($statKartu as [$ikon, $warna, $angka, $satuan, $judul, $desk])
+            @foreach ($statKartu as [$ikon, $warna, $angka, $judul, $desk])
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
                     <div class="flex items-center gap-4">
                         <span class="grid size-11 shrink-0 place-items-center rounded-xl" style="background: {{ $warna }}14; color: {{ $warna }}">
                             <x-icon :name="$ikon" class="size-5" />
                         </span>
                         <p class="text-3xl font-extrabold tracking-tight text-slate-900">
-                            {{ $angka }}<span class="ml-0.5 text-base font-bold" style="color: {{ $warna }}">{{ $satuan }}</span>
+                            {{ \App\Support\Statistik::format($angka) }}
                         </p>
                     </div>
                     <p class="mt-4 text-sm font-bold text-slate-900">{{ $judul }}</p>
@@ -190,7 +190,7 @@
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-900">
-                        <x-icon name="grid" class="size-3.5" /> Katalog Ekosistem
+                        <x-icon name="grid" class="size-3.5" /> Katalog Usaha
                     </span>
                     <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Jelajahi Berdasarkan Klaster Industri</h2>
                 </div>
@@ -228,18 +228,18 @@
     {{-- ============ KAPABILITAS ============ --}}
     @php
         $fitur = [
-            ['crosshair', '#7C3AED', 'Peta Presisi Digital', 'Akses koordinat akurat cabang usaha alumni dilengkapi petunjuk arah langsung.'],
-            ['circle-check', '#059669', 'Validasi Resmi Kampus', 'Setiap profil diverifikasi langsung melalui database NIM alumni resmi AMIKOM.'],
-            ['network', '#DB2777', 'Forum B2B Terpadu', 'Peluang pengadaan tender, penyediaan bahan baku, dan subkontrak proyek mutual.'],
-            ['cart', '#D97706', 'Katalog & Transaksi', 'Beli produk langsung atau pesan jasa secara transparan melalui etalase alumni.'],
+            ['crosshair', '#7C3AED', 'Peta Usaha Alumni', 'Lihat lokasi usaha alumni di peta dan buka petunjuk arahnya di Google Maps.'],
+            ['circle-check', '#059669', 'Alumni Diverifikasi', 'Ijazah atau SKL diperiksa manual oleh admin DAK.'],
+            ['network', '#DB2777', 'Forum B2B', 'Segera hadir: ruang diskusi khusus alumni.'],
+            ['cart', '#D97706', 'Katalog & Transaksi', 'Beli produk alumni lewat keranjang. Pembayaran diproses lewat Midtrans.'],
         ];
     @endphp
     <section class="py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="mx-auto max-w-2xl text-center">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-800">Kapabilitas Platform</span>
-                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Dirancang untuk Kolaborasi Tanpa Sekat</h2>
-                <p class="mt-3 text-slate-500">Ekosistem terintegrasi yang menghubungkan database alumni dengan dunia industri riil.</p>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-800">Fitur AlumniMap</span>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Temukan, Kunjungi, dan Beli dari Alumni</h2>
+                <p class="mt-3 text-slate-500">Semua yang dibutuhkan untuk mengenal dan membeli dari usaha alumni.</p>
             </div>
             <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($fitur as [$ikon, $warna, $judul, $desk])
@@ -277,7 +277,7 @@
 
             @if ($unggulan->isEmpty())
                 <p class="mt-10 rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
-                    Belum ada usaha terverifikasi. Jalankan <code class="rounded bg-slate-100 px-1.5">php artisan db:seed</code> untuk data demo.
+                    Belum ada usaha terverifikasi.
                 </p>
             @else
                 <div x-ref="track" class="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-4">
@@ -331,31 +331,6 @@
         </div>
     </section>
 
-    {{-- ============ TESTIMONI ============ --}}
-    <section class="py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="text-center">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-800">Kisah Sukses</span>
-                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Dampak Nyata Kolaborasi Alumni</h2>
-            </div>
-            <div class="mt-12 grid gap-5 md:grid-cols-3">
-                @foreach (config('amikom.testimoni') as $i => $t)
-                    @php $warna = ['#7C3AED', '#059669', '#2563EB'][$i % 3]; @endphp
-                    <figure class="flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-                        <blockquote class="flex-1 text-[15px] leading-relaxed text-slate-600">“{{ $t['isi'] }}”</blockquote>
-                        <figcaption class="mt-6 flex items-center gap-3">
-                            <span class="grid size-10 place-items-center rounded-full text-xs font-bold" style="background: {{ $warna }}18; color: {{ $warna }}">{{ $t['inisial'] }}</span>
-                            <span>
-                                <span class="block text-sm font-bold text-slate-900">{{ $t['nama'] }}</span>
-                                <span class="block text-xs text-slate-500">{{ $t['peran'] }}</span>
-                            </span>
-                        </figcaption>
-                    </figure>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
     {{-- ============ CTA ============ --}}
     <section class="pb-24">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -365,14 +340,14 @@
 
                 <div class="relative max-w-2xl">
                     <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">
-                        <span class="size-1.5 rounded-full bg-emerald-400"></span> Registrasi Usaha Terbuka • Bebas Biaya Pendaftaran
+                        <span class="size-1.5 rounded-full bg-emerald-400"></span> Pendaftaran Usaha Alumni Tanpa Biaya
                     </span>
                     <h2 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Punya Usaha Sendiri? Daftarkan Profil Bisnis Anda Sekarang.</h2>
                     <p class="mt-4 leading-relaxed text-purple-100">
-                        Dapatkan eksposur prioritas ke puluhan ribu jejaring alumni, calon klien korporat, dan partner strategis dengan lencana resmi terverifikasi almamater AMIKOM.
+                        Setelah disetujui admin DAK, usaha Anda tampil di peta dan direktori dengan lencana Terverifikasi DAK. Anda juga bisa menjual produk dan menerima pesanan.
                     </p>
                     <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-purple-100">
-                        @foreach (['Gratis seumur hidup', 'Verifikasi DAK resmi', 'Akses Forum Tender B2B'] as $poin)
+                        @foreach (['Tanpa biaya pendaftaran', 'Diperiksa admin DAK', 'Tampil di peta usaha'] as $poin)
                             <li class="flex items-center gap-1.5"><x-icon name="circle-check" class="size-4 text-emerald-400" /> {{ $poin }}</li>
                         @endforeach
                     </ul>

@@ -22,7 +22,7 @@
                 <x-icon name="clock" class="mt-0.5 size-6 shrink-0 text-amber-600" />
                 <div>
                     <h2 class="font-bold text-amber-900">Menunggu verifikasi ijazah</h2>
-                    <p class="mt-1 text-sm leading-relaxed text-amber-800">Tim DAK AMIKOM memeriksa berkas Anda maksimal 1×24 jam kerja. Selama menunggu, Anda sudah bisa menjelajahi direktori, tetapi fitur pendaftaran dan pengelolaan usaha masih terkunci.</p>
+                    <p class="mt-1 text-sm leading-relaxed text-amber-800">Admin DAK akan memeriksa berkas Anda. Selama menunggu, Anda sudah bisa menjelajahi direktori, tetapi fitur pendaftaran dan pengelolaan usaha masih terkunci.</p>
                 </div>
             </div>
         @elseif ($ditolak)
