@@ -19,6 +19,7 @@
             'usaha' => \App\Models\Business::where('status_verifikasi', 'pending')->count(),
             'laporan' => \App\Models\BusinessReport::whereIn('status_laporan', ['pending', 'investigasi'])->count(),
             'pesanan' => \App\Models\MasalahPesanan::terbuka()->count() + \App\Models\Order::berjalan()->milikPenjualDisuspend()->count(),
+            'pencairan' => \App\Models\PencairanDana::whereIn('status', \App\Models\PencairanDana::AKTIF)->count(),
         ];
         $menu = [
             ['Pusat Kendali', route('admin.dashboard'), 'grid', 'admin.dashboard', null],
@@ -27,6 +28,7 @@
             ['Manajemen Data', route('admin.data.index'), 'database', 'admin.data.*', null],
             ['Laporan & Moderasi', route('admin.laporan.index'), 'flag', 'admin.laporan.*', $antrian['laporan']],
             ['Pesanan Bermasalah', route('admin.pesanan.index'), 'alert', 'admin.pesanan.*', $antrian['pesanan']],
+            ['Pencairan Dana', route('admin.pencairan.index'), 'wallet', 'admin.pencairan.*', $antrian['pencairan']],
             ['Audit Log', route('admin.audit.index'), 'history', 'admin.audit.*', null],
         ];
     } else {

@@ -61,7 +61,8 @@
             <p class="mt-1 break-words text-slate-600">{{ $p->nama_bank }} · {{ $p->nomorSamar() }} · {{ $p->nama_pemilik }}</p>
             <p class="text-xs text-slate-500">Diajukan {{ $p->diajukan_at->translatedFormat('d M Y H:i') }}</p>
             @if ($p->status === 'ditransfer')
-                <p class="mt-2 break-words rounded-xl bg-emerald-50 p-3 text-emerald-900">Ditransfer {{ $p->tanggal_transfer->translatedFormat('d M Y') }}. Nomor referensi: {{ $p->nomor_referensi }}</p>
+                <p class="mt-2 break-words rounded-xl bg-emerald-50 p-3 text-emerald-900">Ditransfer {{ $p->tanggal_transfer->translatedFormat('d M Y') }}. Nomor referensi: {{ $p->nomor_referensi }}
+                    @if ($p->bukti_transfer)<a href="{{ route('portal.pencairan.bukti', $p) }}" target="_blank" rel="noopener" class="mt-1 block font-semibold underline">Lihat bukti transfer</a>@endif</p>
             @elseif ($p->status === 'ditolak')
                 <p class="mt-2 break-words rounded-xl bg-red-50 p-3 text-red-800">Alasan ditolak: {{ $p->alasan_penolakan }}</p>
             @elseif ($p->status === 'dibatalkan')

@@ -26,6 +26,6 @@ Artisan::command('berkas:enkripsi {--dry-run : Hanya menghitung, tidak mengubah 
     $this->line("Gagal: {$n['gagal']}");
 
     return $n['asing'] + $n['rusak'] + $n['gagal'] ? 1 : 0;
-})->purpose('Enkripsi berkas ijazah dan NIB lama yang masih polos');
+})->purpose('Enkripsi berkas ijazah, NIB, dan bukti transfer lama yang masih polos');
 
 Schedule::command('pesanan:kedaluwarsa')->everyFiveMinutes()->withoutOverlapping();

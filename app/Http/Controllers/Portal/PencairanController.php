@@ -8,12 +8,15 @@ use App\Http\Requests\Portal\PencairanRequest;
 use App\Models\Business;
 use App\Models\PencairanDana;
 use App\Support\AlurPencairan;
+use App\Support\BerkasPrivat;
 use App\Support\PilihUsaha;
 use App\Support\Rupiah;
 use App\Support\SaldoUsaha;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PencairanController extends Controller
@@ -57,6 +60,14 @@ class PencairanController extends Controller
         }
 
         return $ke->with('success', 'Pengajuan pencairan '.Rupiah::format($p->jumlah).' dikirim ke admin.');
+    }
+
+    public function bukti(PencairanDana $pencairan): Response
+    {
+        Gate::authorize('cairkan', $pencairan->business);
+        abort_unless($pencairan->bukti_transfer && Storage::disk('local')->exists($pencairan->bukti_transfer), 404);
+
+        return BerkasPrivat::tampilkan($pencairan->bukti_transfer);
     }
 
     public function batalkan(Request $request, PencairanDana $pencairan): RedirectResponse

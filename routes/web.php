@@ -118,6 +118,7 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::get('/pencairan', [Portal\PencairanController::class, 'index'])->name('pencairan.index');
         Route::post('/usaha/{business}/pencairan', [Portal\PencairanController::class, 'store'])->whereNumber('business')->name('pencairan.store');
         Route::post('/pencairan/{pencairan}/batalkan', [Portal\PencairanController::class, 'batalkan'])->whereNumber('pencairan')->name('pencairan.batalkan');
+        Route::get('/pencairan/{pencairan}/bukti', [Portal\PencairanController::class, 'bukti'])->whereNumber('pencairan')->name('pencairan.bukti');
 
         Route::get('/voucher', [Portal\VoucherController::class, 'index'])->name('voucher.index');
         Route::get('/usaha/{business}/voucher/tambah', [Portal\VoucherController::class, 'create'])->whereNumber('business')->name('voucher.create');
@@ -166,6 +167,12 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::post('/pesanan/masalah/{masalah}', [Admin\PesananBermasalahController::class, 'putuskan'])->whereNumber('masalah')->name('pesanan.putuskan');
         Route::post('/pesanan/{order:order_number}/status', [Admin\PesananBermasalahController::class, 'status'])->name('pesanan.status');
         Route::post('/pesanan/{order:order_number}/batalkan', [Admin\PesananBermasalahController::class, 'batalkan'])->name('pesanan.batalkan');
+
+        Route::get('/pencairan', [Admin\PencairanController::class, 'index'])->name('pencairan.index');
+        Route::post('/pencairan/{pencairan}/proses', [Admin\PencairanController::class, 'proses'])->whereNumber('pencairan')->name('pencairan.proses');
+        Route::post('/pencairan/{pencairan}/tolak', [Admin\PencairanController::class, 'tolak'])->whereNumber('pencairan')->name('pencairan.tolak');
+        Route::post('/pencairan/{pencairan}/transfer', [Admin\PencairanController::class, 'transfer'])->whereNumber('pencairan')->name('pencairan.transfer');
+        Route::get('/pencairan/{pencairan}/bukti', [Admin\PencairanController::class, 'bukti'])->whereNumber('pencairan')->name('pencairan.bukti');
 
         Route::get('/audit', [Admin\AuditLogController::class, 'index'])->name('audit.index');
     });
