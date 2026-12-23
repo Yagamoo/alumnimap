@@ -8,6 +8,7 @@ use App\Models\PencairanDana;
 use App\Models\User;
 use App\Support\AlurPencairan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -182,16 +183,30 @@ class DampakPencairanTest extends TestCase
         $this->pesanan(500000);
 
         AlurPencairan::tolak($this->ajukan(50000), $this->admin, "Rekening {$tulisan} tidak ditemukan, jumlah Rp 50.000 kembali");
-        $this->transfer($this->diproses(50000), false, ['nomor_referensi' => "TRF {$tulisan}", 'catatan_admin' => "Ke {$tulisan}"]);
+        $this->transfer($this->diproses(50000), false, ['catatan_admin' => "Ke {$tulisan} lewat ATM"]);
         AlurPencairan::batalkan($this->ajukan(50000), $this->penjual);
 
         $this->app->terminate(); // WhatsApp dikirim setelah respons
         $kirim = Http::recorded()->map(fn ($r) => urldecode($r[0]->body()))->implode("\n");
         $this->assertStringContainsString('ditolak', $kirim);
         $this->assertStringContainsString('jumlah Rp 50.000 kembali', $kirim);
-        $semua = $kirim.Notifikasi::all()->toJson().AuditLog::all()->toJson().(is_file($log) ? file_get_contents($log, offset: $awal) : '');
+        $riwayat = '';
+        foreach ([[$this->admin, 'admin', ['tab' => 'riwayat']], [$this->penjual, 'portal', ['usaha' => $this->usaha->id]]] as [$user, $peran, $q]) {
+            $riwayat .= $this->actingAs($user)->get(route("{$peran}.pencairan.index", $q))->assertSee('[nomor disamarkan]')->getContent();
+        }
+        $semua = $riwayat.DB::table('pencairan_dana')->get()->toJson().$kirim.Notifikasi::all()->toJson().AuditLog::all()->toJson().(is_file($log) ? file_get_contents($log, offset: $awal) : '');
         $angka = preg_replace('/[\s.\-]+/', '', $semua);
         $this->assertStringNotContainsString('98765432', $angka);
+    }
+
+    #[DataProvider('caraMenulisRekening')]
+    public function test_nomor_rekening_tidak_boleh_menjadi_nomor_referensi(string $tulisan): void
+    {
+        $this->pesanan(100000);
+        $p = $this->diproses(50000);
+        $this->actingAs($this->admin)->post(route('admin.pencairan.transfer', $p), ['tanggal_transfer' => '2026-12-23', 'nomor_referensi' => $tulisan])->assertSessionHas('error');
+        $this->assertStringContainsString('bukan nomor rekening', session('error'));
+        $this->assertSame('diproses', $p->fresh()->status);
     }
 
     public static function caraMenulisRekening(): array

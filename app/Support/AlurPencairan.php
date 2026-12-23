@@ -91,7 +91,7 @@ class AlurPencairan
                 throw new AksiPencairanDitolak('Pencairan ini sudah diproses. Konfirmasi dulu bahwa uangnya belum ditransfer.');
             }
 
-            return ['diselesaikan_oleh' => $admin->id, 'alasan_penolakan' => trim($alasan)];
+            return ['diselesaikan_oleh' => $admin->id, 'alasan_penolakan' => self::tanpaNomor($p, trim($alasan))];
         });
     }
 
@@ -114,13 +114,16 @@ class AlurPencairan
             if ($tanggal->isFuture() || $tanggal->lt($p->diajukan_at->copy()->startOfDay())) {
                 throw new AksiPencairanDitolak('Tanggal transfer tidak boleh di masa depan atau sebelum tanggal pengajuan.');
             }
+            if (self::sepertiRekening($p, $data['nomor_referensi'])) {
+                throw new AksiPencairanDitolak('Isi nomor referensi dari bukti transfer, bukan nomor rekening tujuan.');
+            }
             if (! $konfirmasi && $peringatan = self::peringatan($usaha, SaldoUsaha::hitung($usaha->id))) {
                 throw new PencairanPerluKonfirmasi(implode(' ', $peringatan).' Konfirmasi dulu jika uangnya memang sudah ditransfer.');
             }
 
             return [
                 'diselesaikan_oleh' => $admin->id, 'tanggal_transfer' => $tanggal, 'nomor_referensi' => trim($data['nomor_referensi']),
-                'bukti_transfer' => $data['bukti_transfer'] ?? null, 'catatan_admin' => $data['catatan_admin'] ?? null,
+                'bukti_transfer' => $data['bukti_transfer'] ?? null, 'catatan_admin' => isset($data['catatan_admin']) ? self::tanpaNomor($p, $data['catatan_admin']) : null,
             ];
         });
     }
@@ -176,13 +179,12 @@ class AlurPencairan
     private static function kabarkan(PencairanDana $p, Business $usaha): void
     {
         $ini = 'pencairan '.Rupiah::format($p->jumlah)." untuk usaha {$usaha->nama_usaha}";
-        $alasan = self::tanpaNomor($p, (string) $p->alasan_penolakan);
         [$aksi, $catatan] = match ($p->status) {
             'diajukan' => ['ajukan', "Mengajukan {$ini}"],
             'dibatalkan' => ['batalkan', "Membatalkan {$ini}"],
             'diproses' => ['proses', "Memproses {$ini}"],
             'ditransfer' => ['transfer', "Mencatat transfer {$ini} tanggal {$p->tanggal_transfer->toDateString()}"],
-            'ditolak' => ['tolak', "Menolak {$ini}: {$alasan}"],
+            'ditolak' => ['tolak', "Menolak {$ini}: {$p->alasan_penolakan}"],
         };
         AuditLog::catat("pencairan.{$aksi}", $p, $catatan);
 
@@ -191,11 +193,14 @@ class AlurPencairan
             'dibatalkan' => Pemberitahuan::pencairanKeAdmin($p, 'Pengajuan pencairan dibatalkan', "Penjual membatalkan {$ini}. Jangan ditransfer."),
             'diproses' => Pemberitahuan::pencairanKePenjual($p, 'Pencairan dana diproses', ucfirst($ini).' sedang diproses admin.'),
             'ditransfer' => Pemberitahuan::pencairanKePenjual($p, 'Dana sudah ditransfer', ucfirst($ini).' sudah ditransfer. Nomor referensinya ada di halaman Pencairan Dana.'),
-            'ditolak' => Pemberitahuan::pencairanKePenjual($p, 'Pencairan dana ditolak', ucfirst($ini)." ditolak. Alasan: {$alasan}"),
+            'ditolak' => Pemberitahuan::pencairanKePenjual($p, 'Pencairan dana ditolak', ucfirst($ini)." ditolak. Alasan: {$p->alasan_penolakan}"),
         };
     }
 
-    /** Admin bisa saja mengetik nomor rekening di alasan. Nomor itu tidak boleh ikut ke notifikasi, WhatsApp, atau audit log. */
+    /**
+     * Admin bisa saja mengetik nomor rekening di alasan atau catatan. Nomor itu disamarkan sebelum disimpan, jadi tidak
+     * ikut tampil di riwayat, notifikasi, WhatsApp, atau audit log.
+     */
     private static function tanpaNomor(PencairanDana $p, string $teks): string
     {
         $nomor = $p->nomorTerbaca();
@@ -204,6 +209,15 @@ class AlurPencairan
             : '[0\s.\-]*'.implode('[\s.\-]*', str_split(ltrim($nomor, '0')));
 
         return trim(preg_replace("/{$pola}/", ' [nomor disamarkan]', $teks));
+    }
+
+    /** Nomor pendek hanya dianggap sama jika persis, supaya nomor referensi yang sah tidak ikut ditolak. */
+    private static function sepertiRekening(PencairanDana $p, string $referensi): bool
+    {
+        $nomor = ltrim((string) $p->nomorTerbaca(), '0');
+        $angka = preg_replace('/\D+/', '', $referensi);
+
+        return $nomor !== '' && (ltrim($angka, '0') === $nomor || (strlen($nomor) >= 8 && str_contains($angka, $nomor)));
     }
 
     /**

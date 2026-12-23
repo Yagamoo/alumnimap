@@ -34,7 +34,7 @@ class PencairanController extends Controller
         return view('admin.pencairan.index', [
             'tab' => $tab, 'daftarTab' => self::TAB, 'daftar' => $daftar,
             'hitung' => ['diajukan' => 0, 'diproses' => 0, ...PencairanDana::whereIn('status', PencairanDana::AKTIF)
-                ->groupBy('status')->selectRaw('status, count(*) as jumlah')->pluck('jumlah', 'status')->all()],
+                ->groupBy('status')->selectRaw('status, count(*) as banyak')->pluck('banyak', 'status')->all()],
             'saldo' => $tab === 'riwayat' ? collect() : SaldoUsaha::hitungBanyak($usaha),
             'pesanan' => $tab === 'riwayat' ? collect() : SaldoUsaha::pesananDihitung($usaha),
             'total' => self::total(),

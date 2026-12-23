@@ -267,6 +267,7 @@ class PencairanAdminTest extends TestCase
     {
         $this->pesanan(100000);
         $this->ajukan(60000);
+        $this->assertSame(['diajukan' => 1, 'diproses' => 0], $this->tab('diajukan')->viewData('hitung'));
         $this->get(route('admin.dashboard'))->assertSee('data-badge="admin.pencairan.*:1"', false);
     }
 
