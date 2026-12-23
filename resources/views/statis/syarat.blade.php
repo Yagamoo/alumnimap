@@ -57,14 +57,23 @@
         <li>Pengguna yang sudah masuk bisa melaporkan usaha. Admin meninjau laporan dan menentukan tindakannya.</li>
     </ul>
 
-    <h2>8. Suspend dan penghapusan</h2>
+    <h2>8. Forum B2B</h2>
     <ul>
-        <li>Admin bisa melakukan suspend pada usaha atau akun yang melanggar ketentuan. Usaha yang disuspend tidak tampil untuk publik, dan akun yang disuspend tidak bisa masuk.</li>
+        <li>Semua pengguna yang sudah masuk bisa membaca forum. Hanya alumni terverifikasi yang bisa menulis.</li>
+        <li>Penulis bertanggung jawab atas isi postingannya. Postingan tidak boleh memuat kata kasar, penipuan, atau data pribadi orang lain.</li>
+        <li>Batasnya 5 postingan per jam, dan postingan yang sama persis ditolak selama 24 jam.</li>
+        <li>Admin bisa menghapus postingan yang melanggar. Penulis mendapat notifikasi beserta alasannya.</li>
+        <li>Kesepakatan yang berawal dari forum menjadi tanggung jawab pihak yang membuatnya.</li>
+    </ul>
+
+    <h2>9. Suspend dan penghapusan</h2>
+    <ul>
+        <li>Admin bisa melakukan suspend pada usaha atau akun yang melanggar ketentuan. Usaha yang disuspend tidak tampil untuk publik, dan akun yang disuspend tidak bisa masuk. Postingan forumnya juga disembunyikan.</li>
         <li>Suspend membatalkan pesanan yang belum dibayar. Pesanan yang sudah dibayar tetap diselesaikan dan ditangani admin.</li>
         <li>Usaha yang disuspend tidak bisa mengajukan pencairan, dan pengajuannya tidak diproses sampai usaha itu aktif kembali.</li>
         <li>Usaha dan akun tidak bisa dihapus selama masih punya pesanan aktif, saldo yang belum nol, dana tertahan yang masih bisa cair, atau pencairan yang belum selesai.</li>
     </ul>
 
-    <h2>9. Kontak</h2>
+    <h2>10. Kontak</h2>
     <p>Pertanyaan tentang ketentuan ini: [ISI].</p>
 @endsection

@@ -38,6 +38,7 @@ class AuditLog extends Model
         'pencairan.proses' => ['Pencairan diproses', 'refresh', 'purple'],
         'pencairan.transfer' => ['Pencairan ditransfer', 'banknote', 'emerald'],
         'pencairan.tolak' => ['Pencairan ditolak', 'x', 'red'],
+        'forum.hapus' => ['Postingan forum dihapus', 'trash', 'red'],
         'laporan.tindak' => ['Laporan ditindak', 'clipboard', 'purple'],
     ];
 

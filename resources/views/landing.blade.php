@@ -230,7 +230,7 @@
         $fitur = [
             ['crosshair', '#7C3AED', 'Peta Usaha Alumni', 'Lihat lokasi usaha alumni di peta dan buka petunjuk arahnya di Google Maps.'],
             ['circle-check', '#059669', 'Alumni Diverifikasi', 'Ijazah atau SKL diperiksa manual oleh admin DAK.'],
-            ['network', '#DB2777', 'Forum B2B', 'Segera hadir: ruang diskusi alumni.'],
+            ['network', '#DB2777', 'Forum B2B', 'Ruang diskusi alumni. Membaca perlu login, menulis khusus alumni terverifikasi.', route('forum.index'), 'Buka forum'],
             ['cart', '#D97706', 'Katalog & Transaksi', 'Beli produk alumni lewat keranjang. Pembayaran diproses lewat Midtrans.'],
         ];
     @endphp
@@ -242,13 +242,15 @@
                 <p class="mt-3 text-slate-500">Semua yang dibutuhkan untuk mengenal dan membeli dari usaha alumni.</p>
             </div>
             <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($fitur as [$ikon, $warna, $judul, $desk])
+                @foreach ($fitur as $f)
+                    @php [$ikon, $warna, $judul, $desk, $url, $ajakan] = $f + [4 => null, 5 => null]; @endphp
                     <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-6">
                         <span class="grid size-10 place-items-center rounded-full bg-white shadow-sm" style="color: {{ $warna }}">
                             <x-icon :name="$ikon" class="size-5" />
                         </span>
                         <h3 class="mt-5 font-bold text-slate-900">{{ $judul }}</h3>
                         <p class="mt-2 text-sm leading-relaxed text-slate-500">{{ $desk }}</p>
+                        @if ($url)<a href="{{ $url }}" class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-purple-800">{{ $ajakan }} <x-icon name="arrow-right" class="size-4" /></a>@endif
                     </div>
                 @endforeach
             </div>

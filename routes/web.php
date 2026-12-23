@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterAlumniController;
 use App\Http\Controllers\Auth\RegisterMasyarakatController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ForumController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\MidtransController;
@@ -75,6 +76,15 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
             Route::post('/pesanan/{order:order_number}/cek-status', [PesananController::class, 'cekStatus'])->name('pesanan.cek-status');
         });
     });
+
+    // ------------------------------------------------------------ Forum B2B: semua akun membaca, alumni terverifikasi menulis
+    Route::get('/forum', [ForumController::class, 'index'])->name('forum.index');
+    Route::get('/forum/tulis', [ForumController::class, 'create'])->name('forum.create');
+    Route::post('/forum', [ForumController::class, 'store'])->name('forum.store');
+    Route::get('/forum/{forum}', [ForumController::class, 'show'])->whereNumber('forum')->name('forum.show');
+    Route::get('/forum/{forum}/ubah', [ForumController::class, 'edit'])->whereNumber('forum')->name('forum.edit');
+    Route::put('/forum/{forum}', [ForumController::class, 'update'])->whereNumber('forum')->name('forum.update');
+    Route::delete('/forum/{forum}', [ForumController::class, 'destroy'])->whereNumber('forum')->name('forum.destroy');
 
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
@@ -163,6 +173,8 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::get('/laporan', [Admin\LaporanController::class, 'index'])->name('laporan.index');
         Route::post('/laporan/{report}', [Admin\LaporanController::class, 'tindak'])->whereNumber('report')->name('laporan.tindak');
 
+        Route::delete('/forum/{forum}', [Admin\ForumController::class, 'hapus'])->whereNumber('forum')->name('forum.hapus');
+
         Route::get('/pesanan', [Admin\PesananBermasalahController::class, 'index'])->name('pesanan.index');
         Route::post('/pesanan/masalah/{masalah}', [Admin\PesananBermasalahController::class, 'putuskan'])->whereNumber('masalah')->name('pesanan.putuskan');
         Route::post('/pesanan/{order:order_number}/status', [Admin\PesananBermasalahController::class, 'status'])->name('pesanan.status');
@@ -178,11 +190,6 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
     });
 });
 
-// Placeholder fitur yang belum dibuat (di luar Sprint 3)
-foreach ([
-    'forum' => 'Forum B2B segera hadir.',
-    'password.request' => 'Fitur lupa kata sandi belum tersedia.',
-] as $nama => $pesan) {
-    Route::get('/segera/'.str_replace('.', '-', $nama), fn () => redirect()->route('home')
-        ->with('info', $pesan))->name($nama);
-}
+// Placeholder fitur yang belum dibuat
+Route::get('/segera/password-request', fn () => redirect()->route('home')
+    ->with('info', 'Fitur lupa kata sandi belum tersedia.'))->name('password.request');

@@ -6,7 +6,7 @@
         $bagian = [
             'daftar' => 'Mendaftar akun', 'tambah-usaha' => 'Menambah usaha', 'membeli' => 'Membeli produk',
             'cek-bayar' => 'Mengecek status pembayaran', 'proses-pesanan' => 'Memproses pesanan (penjual)',
-            'pencairan' => 'Mencairkan dana (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
+            'pencairan' => 'Mencairkan dana (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'forum' => 'Memakai Forum B2B', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
         ];
     @endphp
     <nav aria-label="Daftar isi" class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
@@ -68,6 +68,15 @@
         <li><b>Belum dibayar:</b> pembeli menekan <b>Batalkan Pesanan</b> di detail pesanan.</li>
         <li><b>Sudah dibayar:</b> pembeli menghubungi penjual. Penjual menekan <b>Ajukan Pembatalan</b> dan menulis alasannya, lalu admin yang memutuskan.</li>
         <li>Jika disetujui, admin mengembalikan dana secara manual dan mencatatnya di detail pesanan.</li>
+    </ul>
+
+    <h2 id="forum">{{ $bagian['forum'] }}</h2>
+    <ul>
+        <li><b>Membaca:</b> masuk dengan akun apa pun, lalu buka <a href="{{ route('forum.index') }}">Forum B2B</a>. Postingan bisa dicari dan disaring menurut kategori.</li>
+        <li><b>Menulis:</b> hanya untuk alumni terverifikasi. Tekan <b>Tulis Postingan</b>, pilih kategori, lalu isi judul (5 sampai 200 karakter) dan isi (20 sampai 5.000 karakter).</li>
+        <li><b>Mengubah atau menghapus:</b> buka postingan Anda sendiri, lalu pilih <b>Ubah</b> atau <b>Hapus</b>.</li>
+        <li><b>Batas:</b> 5 postingan per jam. Postingan yang sama persis ditolak selama 24 jam.</li>
+        <li>Forum belum punya kolom balasan. Hubungi penulis lewat halaman usahanya jika ada.</li>
     </ul>
 
     <h2 id="laporkan">{{ $bagian['laporkan'] }}</h2>

@@ -11,6 +11,7 @@
         <li><b>Usaha:</b> profil, alamat, titik lokasi, kontak, jam buka, foto, produk, voucher, serta nomor dan berkas NIB jika diisi.</li>
         <li><b>Pesanan:</b> isi keranjang, nama dan nomor WhatsApp pembeli, alamat pengiriman untuk kurir, catatan, dan status pembayaran.</li>
         <li><b>Pencairan dana:</b> jumlah, nama bank, nomor rekening, nama pemilik rekening, nomor referensi, dan bukti transfer jika ada.</li>
+        <li><b>Forum B2B:</b> judul, kategori, isi, dan waktu postingan.</li>
         <li><b>Lainnya:</b> ulasan, laporan usaha, notifikasi, data sesi masuk, dan catatan tindakan admin serta pengajuan pencairan. Data sesi dan catatan itu memuat alamat IP.</li>
         <li><b>Statistik usaha:</b> jumlah kunjungan dan klik per usaha, tanpa mencatat siapa yang mengunjungi.</li>
     </ul>
@@ -34,18 +35,19 @@
         <li>Pemilik usaha: nama lengkap, program studi, dan tahun masuk.</li>
         <li>Ulasan: nama pengulas, rating, dan komentar.</li>
     </ul>
+    <p>Postingan forum tidak tampil untuk publik. Semua pengguna yang sudah masuk bisa membacanya, beserta nama, program studi, tahun masuk, dan usaha penulis yang sudah disetujui. Jangan menulis data pribadi di postingan.</p>
     <p>NIM, email akun, nomor WhatsApp pribadi, ijazah, NIB, rekening, dan data pencairan tidak ditampilkan untuk publik. Nomor kontak bisnis yang diisi pemilik usaha tampil untuk publik.</p>
 
     <h2>5. Layanan pihak lain</h2>
     <ul>
         <li><b>Midtrans</b> memproses pembayaran. AlumniMap mengirim nomor pesanan, total, daftar barang, nama, dan nomor WhatsApp pembeli. Data kartu diisi di halaman Midtrans. AlumniMap menyimpan status pembayaran dari Midtrans, yang bisa memuat nomor kartu yang disamarkan.</li>
-        <li><b>Fonnte</b> mengirim notifikasi WhatsApp. AlumniMap mengirim nomor tujuan dan isi pesan, misalnya nama, nomor pesanan, jumlah pencairan, atau hasil verifikasi. Nomor rekening tidak pernah dikirim.</li>
+        <li><b>Fonnte</b> mengirim notifikasi WhatsApp. AlumniMap mengirim nomor tujuan dan isi pesan, misalnya nama, nomor pesanan, jumlah pencairan, judul postingan forum yang dihapus, atau hasil verifikasi. Nomor rekening tidak pernah dikirim.</li>
         <li><b>OpenStreetMap</b> menyediakan gambar peta dan <b>Bunny Fonts</b> menyediakan huruf. Peramban Anda mengambilnya langsung dari layanan tersebut.</li>
         <li>Tombol Rute membuka <b>Google Maps</b>, dan tombol WhatsApp membuka <b>WhatsApp</b>.</li>
     </ul>
 
     <h2>6. Penyimpanan dan penghapusan</h2>
-    <p>Akun dan usaha yang dihapus tidak tampil lagi di aplikasi, tetapi datanya masih tersimpan untuk riwayat pesanan, pencairan dana, dan catatan admin. Lama penyimpanan data: [ISI].</p>
+    <p>Akun, usaha, dan postingan forum yang dihapus tidak tampil lagi untuk pengguna, tetapi datanya masih tersimpan untuk riwayat pesanan, pencairan dana, dan catatan admin. Admin masih bisa melihat postingan dari akun yang dihapus atau disuspend. Lama penyimpanan data: [ISI].</p>
 
     <h2>7. Kontak</h2>
     <p>Untuk melihat, memperbaiki, atau meminta penghapusan data Anda: [ISI].</p>

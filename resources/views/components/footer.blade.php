@@ -11,7 +11,7 @@
                 <ul class="mt-4 space-y-3 text-sm text-neutral-500">
                     <li><a class="hover:text-brand" href="{{ route('peta') }}">Peta Digital Interaktif</a></li>
                     <li><a class="hover:text-brand" href="{{ route('peta') }}">Katalog &amp; Direktori Bisnis</a></li>
-                    <li><a class="hover:text-brand" href="{{ route('forum') }}">Forum B2B (segera hadir)</a></li>
+                    <li><a class="hover:text-brand" href="{{ route('forum.index') }}">Forum B2B</a></li>
                     <li><a class="hover:text-brand" href="{{ route('register.alumni') }}">Pendaftaran Usaha Baru</a></li>
                 </ul>
             </div>

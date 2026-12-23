@@ -63,7 +63,7 @@ return [
         'lainnya' => 'Lainnya',
     ],
 
-    // Kata yang tidak boleh ada di komentar ulasan. Dicocokkan sebagai kata utuh, tanpa membedakan huruf besar/kecil.
+    // Kata yang tidak boleh ada di komentar ulasan dan postingan forum. Dicocokkan sebagai kata utuh, tanpa membedakan huruf besar/kecil.
     'kata_terlarang' => [
         'asu', 'bajingan', 'bangsat', 'brengsek', 'goblok', 'jancok', 'jancuk', 'keparat',
         'kontol', 'lonte', 'memek', 'ngentot', 'pelacur', 'perek', 'tolol',

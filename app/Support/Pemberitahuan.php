@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\B2bForum;
 use App\Models\Notifikasi;
 use App\Models\Order;
 use App\Models\PencairanDana;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Notifikasi pesanan dan pencairan di aplikasi dan lewat WhatsApp. Baru dikirim setelah transaksi database selesai, hanya sekali
+ * Notifikasi pesanan, pencairan, dan forum di aplikasi dan lewat WhatsApp. Baru dikirim setelah transaksi database selesai, hanya sekali
  * untuk tiap $kunci dan penerima, dan kegagalannya tidak pernah menggagalkan proses yang memanggil.
  */
 class Pemberitahuan
@@ -56,6 +57,14 @@ class Pemberitahuan
         self::nanti(function () use ($p, $judul, $pesan) {
             $pemilik = $p->business?->alumniProfile?->user;
             self::simpan($pemilik, "pencairan:{$p->id}:{$p->status}", $judul, $pesan, route('portal.pencairan.index', ['usaha' => $p->business_id], false), $pemilik?->nomorWa());
+        });
+    }
+
+    public static function forumDihapus(B2bForum $post, string $pesan): void
+    {
+        self::nanti(function () use ($post, $pesan) {
+            $penulis = $post->alumniProfile?->user;
+            self::simpan($penulis, "forum:{$post->id}:dihapus", 'Postingan forum dihapus', $pesan, route('forum.index', [], false), $penulis?->nomorWa());
         });
     }
 
