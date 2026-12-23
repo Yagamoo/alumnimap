@@ -15,6 +15,7 @@
             @foreach ($bagian as $id => $judul)<li><a href="{{ route('bantuan') }}#{{ $id }}">{{ $judul }}</a></li>@endforeach
         </ul>
     </nav>
+    <p>Butuh panduan lengkap bergambar? <a href="{{ asset('panduan/panduan-alumnimap.pdf') }}" download>Unduh panduan masyarakat dan alumni (PDF)</a>.</p>
 
     <h2 id="daftar">{{ $bagian['daftar'] }}</h2>
     <ul>

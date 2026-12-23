@@ -42,7 +42,7 @@
     <ul>
         <li><b>Midtrans</b> memproses pembayaran. AlumniMap mengirim nomor pesanan, total, daftar barang, nama, dan nomor WhatsApp pembeli. Data kartu diisi di halaman Midtrans. AlumniMap menyimpan status pembayaran dari Midtrans, yang bisa memuat nomor kartu yang disamarkan.</li>
         <li><b>Fonnte</b> mengirim notifikasi WhatsApp. AlumniMap mengirim nomor tujuan dan isi pesan, misalnya nama, nomor pesanan, jumlah pencairan, judul postingan forum yang dihapus, atau hasil verifikasi. Nomor rekening tidak pernah dikirim.</li>
-        <li><b>Penyedia email</b> mengirim tautan atur ulang kata sandi dan pemberitahuan bahwa kata sandi sudah diubah. AlumniMap mengirim alamat email Anda dan isi pesannya. Kata sandi tidak pernah dikirim. Nama penyedia: [ISI].</li>
+        <li><b>Google (Gmail)</b> mengirim email berisi tautan atur ulang kata sandi dan pemberitahuan bahwa kata sandi sudah diubah. AlumniMap mengirim alamat email Anda dan isi pesannya. Kata sandi tidak pernah dikirim.</li>
         <li><b>OpenStreetMap</b> menyediakan gambar peta dan <b>Bunny Fonts</b> menyediakan huruf. Peramban Anda mengambilnya langsung dari layanan tersebut.</li>
         <li>Tombol Rute membuka <b>Google Maps</b>, dan tombol WhatsApp membuka <b>WhatsApp</b>.</li>
     </ul>

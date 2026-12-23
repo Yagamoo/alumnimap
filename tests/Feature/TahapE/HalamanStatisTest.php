@@ -34,6 +34,18 @@ class HalamanStatisTest extends TestCase
         $r->assertDontSee('jam kerja');
     }
 
+    public function test_panduan_pdf_bisa_diunduh_dari_pusat_bantuan(): void
+    {
+        $this->get(route('bantuan'))->assertOk()->assertSee('href="'.asset('panduan/panduan-alumnimap.pdf').'" download', false);
+        $this->assertStringStartsWith('%PDF-', (string) file_get_contents(public_path('panduan/panduan-alumnimap.pdf')));
+        $this->assertSame(['panduan-alumnimap.pdf'], array_map('basename', File::files(public_path('panduan')))); // versi dengan bagian Admin tidak dipublikasikan
+    }
+
+    public function test_kebijakan_privasi_menyebut_penyedia_email(): void
+    {
+        $this->get(route('privasi'))->assertOk()->assertSee('Google (Gmail)')->assertSee('Lama penyimpanan data: [ISI].');
+    }
+
     public function test_formulir_pendaftaran_membuka_halaman_statis_di_tab_baru(): void
     {
         foreach (['register.alumni', 'register.masyarakat'] as $form) {
