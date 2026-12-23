@@ -1,6 +1,6 @@
 # Catatan AlumniMap
 
-Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan Sprint 4 Tahap I (Lupa Kata Sandi).
+Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan akhir Sprint 4.
 
 ## Cara pasang
 
@@ -15,8 +15,49 @@ php artisan db:seed            # hanya untuk database baru yang masih kosong
 npm run build                  # atau: npm run dev selama mengembangkan
 ```
 
+## Sebelum dipasang di hosting
+Aplikasi ini belum pernah dipasang di hosting. Kerjakan daftar ini berurutan.
+
+**Server**
+- [ ] PHP 8.3 dengan ekstensi yang diminta Composer, MySQL 8, dan PHP-FPM atau LiteSpeed. Jangan pakai `php artisan serve`.
+- [ ] *Document root* mengarah ke folder `public`, bukan ke folder proyek.
+- [ ] HTTPS aktif, dan HTTP dialihkan ke HTTPS di server web.
+- [ ] Kompresi gzip atau Brotli dan OPcache aktif. Tanpa kompresi, halaman peta lambat di internet 1 Mbps (lihat `docs/pengujian/BLACKBOX.md`).
+- [ ] Batas unggahan PHP sesuai bagian "Batas unggahan PHP".
+- [ ] Jika memakai proxy seperti Cloudflare, atur `trustProxies` di `bootstrap/app.php` lebih dulu. Tanpa itu, semua pengunjung dianggap satu alamat IP dan berbagi batas lupa kata sandi.
+
+**Isi `.env`**
+- [ ] `APP_ENV=production` dan `APP_DEBUG=false`. Dengan `true`, halaman galat bisa menampilkan isi setelan.
+- [ ] `APP_URL=https://alamat-asli`. Tautan email dan WhatsApp memakai nilai ini.
+- [ ] `APP_LOCALE=id`, `LOG_LEVEL=warning`, `SESSION_SECURE_COOKIE=true`, serta `SESSION_DRIVER` dan `CACHE_STORE` tetap `database`.
+- [ ] `APP_KEY`: jika memindahkan data yang sudah ada, pakai kunci yang sama. Jika database baru, buat sekali dengan `php artisan key:generate`.
+- [ ] Simpan cadangan `APP_KEY` terpisah dari cadangan database dan berkas. Tanpa kunci itu, ijazah, NIB, bukti transfer, dan nomor rekening tidak bisa dibuka.
+- [ ] `MAIL_MAILER=smtp` beserta akunnya, dan `FONNTE_TOKEN`.
+- [ ] Midtrans: kunci **produksi**, `MIDTRANS_IS_PRODUCTION=true`, dan Notification URL di dashboard produksi menjadi `https://alamat-asli/midtrans/notifikasi`. Kunci sandbox dan produksi berbeda.
+
+**Data dan akun**
+- [ ] Jalankan `php artisan migrate --force`, lalu `php artisan db:seed --class=BusinessCategorySeeder --force` untuk daftar klaster. **Jangan** jalankan `db:seed` tanpa `--class`: perintah itu membuat akun dan pesanan contoh.
+- [ ] Jika memindahkan database lama, hapus semua akun contoh beserta usaha dan pesanannya. Daftarnya ada di `database/seeders/`.
+- [ ] Ganti kata sandi admin. `Admin@123` tertulis di README, jadi siapa pun mengetahuinya. Pakai email yang bisa menerima surat, supaya Lupa Kata Sandi berfungsi untuk admin.
+- [ ] Lengkapi semua `[ISI]` di `resources/views/statis/`, lalu hapus tanda draf setelah disetujui pengelola.
+
+**Menjalankan**
+- [ ] `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`, `php artisan storage:link`, lalu `php artisan optimize`. Pastikan `public/hot` tidak ikut terunggah.
+- [ ] Cron scheduler menyala tiap menit (lihat "Pesanan kedaluwarsa").
+- [ ] Folder `storage` dan `bootstrap/cache` bisa ditulis, dan `storage/app/private` tidak bisa dibuka dari browser.
+- [ ] Cadangan database dan `storage/app` terjadwal, dan pemulihannya sudah pernah dicoba.
+
+**Periksa setelah menyala**
+- [ ] Buka alamat yang tidak ada: yang tampil halaman 404 biasa, tanpa kode program.
+- [ ] Bayar satu pesanan bernilai kecil, dan pastikan statusnya lunas tanpa menekan Cek Status. Setelah itu coba refund-nya.
+- [ ] Kirim satu email lupa kata sandi dan satu notifikasi WhatsApp ke nomor sendiri.
+- [ ] Ukur lagi kecepatan beranda dan peta dari HP, dan lama jawaban lupa kata sandi untuk email terdaftar dan tidak.
+
+## Dokumen dan panduan
+Panduan PDF dicetak dari `docs/panduan/panduan.html` dengan `bash docs/panduan/cetak.sh` (Git Bash, butuh Chrome atau Edge). Hasilnya `docs/PANDUAN-PENGGUNA.pdf` dan versi tanpa bagian Admin di `public/panduan/`, yang bisa diunduh dari Pusat Bantuan. Cetak ulang keduanya jika tampilan atau aturannya berubah.
+
 ## Halaman statis
-Syarat & Ketentuan (`/syarat-ketentuan`), Kebijakan Privasi (`/kebijakan-privasi`), dan Pusat Bantuan (`/bantuan`) ada di `resources/views/statis/`. Dua yang pertama masih draf dan menunggu persetujuan pengelola. Cari `[ISI]` di folder itu untuk bagian yang harus dilengkapi pengelola: nama pengelola, tanggal berlaku, lama penyimpanan data, penyedia email, dan kontak. Setelah disetujui, hapus `['draf' => true]` di baris pertama berkasnya.
+Syarat & Ketentuan (`/syarat-ketentuan`), Kebijakan Privasi (`/kebijakan-privasi`), dan Pusat Bantuan (`/bantuan`) ada di `resources/views/statis/`. Dua yang pertama masih draf dan menunggu persetujuan pengelola. Cari `[ISI]` di folder itu untuk bagian yang harus dilengkapi pengelola: nama pengelola, tanggal berlaku, lama penyimpanan data, dan kontak. Setelah disetujui, hapus `['draf' => true]` di baris pertama berkasnya.
 
 ## Perilaku
 - Login satu input: email → `users.email`, selain itu → `alumni_profiles.nim`. Gagal 5 kali berurutan mengunci akun 15 menit (hitungan email dan NIM digabung). Akun `suspended` ditolak; akun `pending` boleh masuk.

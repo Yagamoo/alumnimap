@@ -1,6 +1,6 @@
 # Usulan Revisi SRS AlumniMap
 
-Dokumen ini membandingkan SRS (`26.22.2590_Dokumen Software Requirement Specification.pdf`) dengan aplikasi pada akhir Sprint 3, 23 Desember 2026. PDF asli tidak diubah. Setiap baris sudah dicocokkan dengan teks atau gambar di PDF dan dengan kode.
+Dokumen ini membandingkan SRS (`26.22.2590_Dokumen Software Requirement Specification.pdf`) dengan aplikasi pada akhir Sprint 4, 23 Desember 2026. PDF asli tidak diubah. Setiap baris sudah dicocokkan dengan teks atau gambar di PDF dan dengan kode.
 
 Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain masih usulan, dan tim yang memutuskan mana yang diterima. Setelah itu, catat di halaman **Riwayat Revisi** SRS yang saat ini masih kosong. Nomor gambar, tabel, dan bagian mengikuti penomoran SRS.
 
@@ -203,10 +203,11 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 - **Pesanan selesai tanpa tanggal selesai tidak bisa dicairkan.** Ini hanya terjadi pada data lama, dan jumlahnya tampil di halaman admin.
 - **Refund dilakukan di luar aplikasi.** Aplikasi hanya mencatat keputusan, tanggal, dan catatan refund.
 - **Admin hanya menerima notifikasi di aplikasi.** Akun admin tidak menyimpan nomor WhatsApp.
-- **WhatsApp dan webhook asli belum diuji.** Webhook diuji dengan permintaan tiruan yang bertanda tangan benar. Pembayaran diuji langsung di Midtrans **sandbox**, dan statusnya diambil lewat pengecekan status, bukan webhook.
+- **WhatsApp sungguhan belum diuji.** Pengiriman lewat Fonnte hanya diuji dengan jawaban tiruan.
+- **Webhook asli baru diuji di mode sandbox.** Diuji pengembang lewat tunnel, 23 Desember 2026, berhasil. Refund dan *chargeback* asli dari Midtrans belum diuji.
 - **Belum pernah memakai pembayaran sungguhan.** Mode produksi Midtrans belum dicoba.
 - **Batas bayar bergantung pada scheduler.** Jika scheduler mati, pesanan kedaluwarsa baru dibatalkan saat halaman terkait dibuka.
-- **Target kinerja belum diukur.** Ini mencakup muat halaman 3 detik, pencarian 1,5 detik, webhook 5 detik, dan ketersediaan 99% (5.1.2.1).
+- **Kinerja baru diukur di laptop, bukan di hosting.** Dengan 100 usaha, 1.000 produk, dan 1.000 pesanan, semua halaman yang diukur di bawah 3 detik dan pencarian di bawah 1,5 detik. Pada simulasi internet 1 Mbps, kunjungan pertama ke beranda, peta, dan detail usaha melewati 3 detik. Dengan kompresi gzip hanya peta yang masih melewatinya (3,4 detik). Angkanya ada di `docs/pengujian/BLACKBOX.md`. Webhook 5 detik dan ketersediaan 99% (5.1.2.1) belum diukur.
 - **Belum dipasang di hosting.** HTTPS (3.4 butir a dan 5.1.2.3 butir b) baru bisa dipenuhi setelah itu.
 - **Verifikasi alumni masih manual.** Admin DAK memeriksa ijazah atau SKL satu per satu. Aplikasi tidak terhubung dengan data kampus.
 - **Cadangan lama bisa memuat berkas yang belum terenkripsi.** Semua ijazah di penyimpanan aplikasi sudah terenkripsi sejak 23 Desember 2026, dan unggahan baru langsung dienkripsi. Salinan yang dibuat sebelum itu harus dijaga atau dihapus secara terpisah.
@@ -214,16 +215,33 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 - **Nomor rekening juga bergantung pada `APP_KEY`.** Jika kunci berubah tanpa `APP_PREVIOUS_KEYS`, nomornya tampil sebagai "tidak bisa dibaca". Pengajuan itu hanya bisa ditolak, lalu diajukan ulang.
 - **Email sungguhan belum diuji.** Lupa kata sandi diuji dengan email tiruan. Akun pengirimnya diisi oleh pengelola.
 - **Halaman pendaftaran masih memberi tahu jika email sudah terdaftar** (6.2.a). Halaman lupa kata sandi tidak membocorkannya.
-- **Panduan PDF belum ada**, padahal diminta SRS 2.6 butir a. Bantuan online pada butir b sudah dipenuhi lewat halaman Pusat Bantuan.
+- **UAT belum dilaksanakan.** Formulirnya sudah ada di `docs/pengujian/UAT.md` dan masih kosong.
 - **Syarat & Ketentuan dan Kebijakan Privasi masih draf.** Keduanya menunggu persetujuan pengelola, dan kontak, tanggal berlaku, serta lama penyimpanan data masih kosong.
 
-## Ditunda ke Sprint 4
+## Hasil Sprint 4
 
-- Panduan penggunaan dalam format PDF (SRS 2.6 butir a).
-- UAT bersama pengguna.
+| Bagian | Keadaan |
+|---|---|
+| Forum B2B (AM-12) | Selesai |
+| Dashboard Statistik Usaha (AM-13) | Selesai |
+| Lupa kata sandi | Selesai, email sungguhan belum diuji |
+| Blackbox testing | Selesai, hasilnya di `docs/pengujian/BLACKBOX.md` |
+| Panduan PDF (SRS 2.6 butir a) | Selesai. `docs/PANDUAN-PENGGUNA.pdf` untuk semua peran, dan versi tanpa bagian Admin bisa diunduh dari Pusat Bantuan |
+| UAT bersama pengguna | Formulir siap, pelaksanaannya belum |
+| Hosting | Belum. Daftar periksanya ada di `CATATAN.md` |
+
+## Yang masih `[ISI]`
+
+Diisi oleh pengelola, di folder `resources/views/statis/`.
+
+| Halaman | Yang kosong |
+|---|---|
+| Syarat & Ketentuan (`syarat.blade.php`) | Tanggal berlaku, nama pengelola, dan kontak |
+| Kebijakan Privasi (`privasi.blade.php`) | Tanggal berlaku, nama pengelola data, lama penyimpanan data, dan kontak permintaan data |
+| Pusat Bantuan (`bantuan.blade.php`) | Kontak pengelola |
 
 ## Pengembangan lanjutan
 
-- Validasi NIM ke data kampus. Butuh izin DAK, jadi tidak dijadwalkan di Sprint 4.
+- Validasi NIM ke data kampus. Butuh izin DAK, jadi belum dijadwalkan.
 - Kolom balasan di Forum B2B. SRS tidak mengaturnya, jadi pembaca menghubungi penulis lewat halaman usahanya.
 - Potongan biaya dari penjual saat pencairan. Untuk versi ini semua biaya ditanggung pengelola.
