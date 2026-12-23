@@ -115,6 +115,10 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::post('/pesanan/{order:order_number}/status', [Portal\PesananMasukController::class, 'status'])->name('pesanan.status');
         Route::post('/pesanan/{order:order_number}/ajukan-batal', [Portal\PesananMasukController::class, 'ajukanBatal'])->name('pesanan.ajukan-batal');
 
+        Route::get('/pencairan', [Portal\PencairanController::class, 'index'])->name('pencairan.index');
+        Route::post('/usaha/{business}/pencairan', [Portal\PencairanController::class, 'store'])->whereNumber('business')->name('pencairan.store');
+        Route::post('/pencairan/{pencairan}/batalkan', [Portal\PencairanController::class, 'batalkan'])->whereNumber('pencairan')->name('pencairan.batalkan');
+
         Route::get('/voucher', [Portal\VoucherController::class, 'index'])->name('voucher.index');
         Route::get('/usaha/{business}/voucher/tambah', [Portal\VoucherController::class, 'create'])->whereNumber('business')->name('voucher.create');
         Route::post('/usaha/{business}/voucher', [Portal\VoucherController::class, 'store'])->whereNumber('business')->name('voucher.store');

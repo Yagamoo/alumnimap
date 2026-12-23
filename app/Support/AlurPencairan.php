@@ -59,7 +59,10 @@ class AlurPencairan
     {
         self::pastikanAdmin($admin);
         self::ubah($pencairan, $admin, ['diajukan'], 'diproses', function (PencairanDana $p, Business $usaha) use ($admin) {
-            if ($peringatan = self::daftarPeringatan($usaha)) {
+            if ($p->nomorTerbaca() === null) {
+                throw new AksiPencairanDitolak('Nomor rekening tidak bisa dibaca, jadi pengajuan ini hanya bisa ditolak.');
+            }
+            if ($peringatan = self::peringatan($usaha, SaldoUsaha::hitung($usaha->id))) {
                 throw new AksiPencairanDitolak(implode(' ', $peringatan).' Pengajuan ini belum bisa diproses.');
             }
 
@@ -67,14 +70,25 @@ class AlurPencairan
         });
     }
 
-    /** @throws AksiPencairanDitolak */
-    public static function tolak(PencairanDana $pencairan, User $admin, string $alasan): void
+    /**
+     * Penolakan mengembalikan saldo. Jika sudah diproses, admin harus menyatakan uangnya belum ditransfer,
+     * supaya uang yang sama tidak ditarik dua kali.
+     *
+     * @throws AksiPencairanDitolak
+     */
+    public static function tolak(PencairanDana $pencairan, User $admin, string $alasan, bool $belumTransfer = false): void
     {
         self::pastikanAdmin($admin);
         if (trim($alasan) === '') {
             throw new AksiPencairanDitolak('Alasan penolakan wajib diisi.');
         }
-        self::ubah($pencairan, $admin, ['diajukan', 'diproses'], 'ditolak', fn () => ['diselesaikan_oleh' => $admin->id, 'alasan_penolakan' => trim($alasan)]);
+        self::ubah($pencairan, $admin, ['diajukan', 'diproses'], 'ditolak', function (PencairanDana $p) use ($admin, $alasan, $belumTransfer) {
+            if ($p->status === 'diproses' && ! $belumTransfer) {
+                throw new AksiPencairanDitolak('Pencairan ini sudah diproses. Konfirmasi dulu bahwa uangnya belum ditransfer.');
+            }
+
+            return ['diselesaikan_oleh' => $admin->id, 'alasan_penolakan' => trim($alasan)];
+        });
     }
 
     /**
@@ -96,7 +110,7 @@ class AlurPencairan
             if ($tanggal->isFuture() || $tanggal->lt($p->diajukan_at->copy()->startOfDay())) {
                 throw new AksiPencairanDitolak('Tanggal transfer tidak boleh di masa depan atau sebelum tanggal pengajuan.');
             }
-            if (! $konfirmasi && $peringatan = self::daftarPeringatan($usaha)) {
+            if (! $konfirmasi && $peringatan = self::peringatan($usaha, SaldoUsaha::hitung($usaha->id))) {
                 throw new PencairanPerluKonfirmasi(implode(' ', $peringatan).' Konfirmasi dulu jika uangnya memang sudah ditransfer.');
             }
 
@@ -107,21 +121,17 @@ class AlurPencairan
         });
     }
 
-    /** @return string[] keadaan yang perlu diketahui admin sebelum memproses atau mencatat transfer */
-    public static function peringatan(PencairanDana $pencairan): array
+    /**
+     * Keadaan yang perlu diketahui admin sebelum memproses atau mencatat transfer. Pengajuan yang aktif sudah ikut
+     * mengurangi saldo, jadi saldo negatif berarti dananya tidak cukup.
+     *
+     * @return string[]
+     */
+    public static function peringatan(Business $usaha, SaldoUsaha $saldo): array
     {
-        return self::daftarPeringatan($pencairan->business()->firstOrFail());
-    }
-
-    /** @return string[] */
-    private static function daftarPeringatan(Business $usaha): array
-    {
-        // Pengajuan yang diperiksa sudah ikut mengurangi saldo, jadi saldo negatif berarti dananya tidak cukup.
-        $tersedia = SaldoUsaha::hitung($usaha->id)->tersedia;
-
         return array_values(array_filter([
             self::disuspend($usaha) ? 'Usaha atau akun pemiliknya sedang disuspend.' : null,
-            $tersedia < 0 ? 'Saldo usaha kurang '.Rupiah::format(-$tersedia).' untuk pencairan ini.' : null,
+            $saldo->tersedia < 0 ? 'Saldo usaha kurang '.Rupiah::format(-$saldo->tersedia).' untuk pencairan ini.' : null,
         ]));
     }
 
@@ -173,7 +183,7 @@ class AlurPencairan
         }, 5);
     }
 
-    private static function disuspend(Business $usaha): bool
+    public static function disuspend(Business $usaha): bool
     {
         return $usaha->trashed() || $usaha->status_verifikasi === 'suspended' || $usaha->pemilikTidakAktif();
     }

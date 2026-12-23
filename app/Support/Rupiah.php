@@ -9,6 +9,6 @@ class Rupiah
 
     public static function format(float|int|string|null $angka): string
     {
-        return 'Rp '.number_format((float) $angka, 0, ',', '.');
+        return ($angka < 0 ? '-' : '').'Rp '.number_format(abs((float) $angka), 0, ',', '.');
     }
 }

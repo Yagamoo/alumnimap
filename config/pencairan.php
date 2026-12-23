@@ -6,4 +6,10 @@ return [
 
     // Jumlah terkecil tiap pengajuan (rupiah), kecuali usaha menarik seluruh saldonya.
     'minimal' => 50000,
+
+    // Pilihan tujuan di formulir. "Lainnya" ditambahkan otomatis.
+    'bank' => [
+        'Bank' => ['BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'BTN', 'CIMB Niaga', 'Permata', 'Danamon', 'Bank Jago', 'SeaBank', 'BPD DIY'],
+        'Dompet digital' => ['GoPay', 'OVO', 'DANA', 'ShopeePay', 'LinkAja'],
+    ],
 ];

@@ -4,11 +4,6 @@ namespace Tests\Feature\TahapF;
 
 use App\Exceptions\AksiPencairanDitolak;
 use App\Exceptions\PencairanPerluKonfirmasi;
-use App\Models\Business;
-use App\Models\Order;
-use App\Models\PencairanDana;
-use App\Models\Product;
-use App\Models\User;
 use App\Support\AlurPencairan;
 use App\Support\Pembayaran;
 use App\Support\SaldoUsaha;
@@ -16,70 +11,21 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\BuatData;
 use Tests\TestCase;
 
 class PencairanDanaTest extends TestCase
 {
-    use BuatData, RefreshDatabase;
-
-    private const REKENING = '0012345678';
-
-    private Business $usaha;
-
-    private Product $produk;
-
-    private User $penjual;
-
-    private User $admin;
-
-    private User $pembeli;
+    use DataPencairan, RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->travelTo('2026-12-23 10:00:00');
-        $this->usaha = $this->buatUsaha($this->buatAlumni());
-        $this->penjual = $this->usaha->alumniProfile->user;
-        $this->produk = $this->buatProduk($this->usaha);
-        $this->pembeli = $this->buatMasyarakat();
-        $this->admin = $this->buatAdmin();
-    }
-
-    /** Pesanan yang memenuhi semua syarat, kecuali yang diubah lewat $atribut. */
-    private function pesanan(int $total, array $atribut = [], ?string $midtrans = 'settlement'): Order
-    {
-        $o = $this->buatPesanan($this->pembeli, $this->produk, [
-            'total_harga' => $total, 'total_bayar' => $total, 'status_pesanan' => 'selesai', 'selesai_at' => now()->subDays(4), ...$atribut,
-        ]);
-        $o->payment()->create(['midtrans_order_id' => "M-{$o->id}", 'transaction_id' => "trx-{$o->id}", 'gross_amount' => $total, 'transaction_status' => $midtrans]);
-
-        return $o;
+        $this->siapkanPencairan();
     }
 
     private function saldo(): SaldoUsaha
     {
         return SaldoUsaha::hitung($this->usaha->id);
-    }
-
-    private function ajukan(int $jumlah, array $data = [], ?User $oleh = null): PencairanDana
-    {
-        return AlurPencairan::ajukan($this->usaha->fresh(), $oleh ?? $this->penjual, [
-            'jumlah' => $jumlah, 'nama_bank' => 'Bank Karangan', 'nomor_rekening' => self::REKENING, 'nama_pemilik' => 'Nama Karangan', ...$data,
-        ]);
-    }
-
-    private function transfer(PencairanDana $p, bool $konfirmasi = false, array $data = []): void
-    {
-        AlurPencairan::catatTransfer($p, $this->admin, ['tanggal_transfer' => '2026-12-23', 'nomor_referensi' => 'REF-1', ...$data], $konfirmasi);
-    }
-
-    private function diproses(int $jumlah): PencairanDana
-    {
-        $p = $this->ajukan($jumlah);
-        AlurPencairan::proses($p, $this->admin);
-
-        return $p->fresh();
     }
 
     private function assertDitolak(string $potongan, callable $aksi, string $kelas = AksiPencairanDitolak::class): void
@@ -353,7 +299,9 @@ class PencairanDanaTest extends TestCase
         $this->assertSame(['ditolak', 'Nama rekening berbeda', $this->admin->id], [$p->fresh()->status, $p->fresh()->alasan_penolakan, $p->fresh()->diselesaikan_oleh]);
 
         $q = $this->diproses(50000);
-        AlurPencairan::tolak($q, $this->admin, 'Transfer dikembalikan bank');
+        // Menolak mengembalikan saldo, jadi admin harus menyatakan uangnya belum dikirim.
+        $this->assertDitolak('belum ditransfer', fn () => AlurPencairan::tolak($q, $this->admin, 'Rekening tutup'));
+        AlurPencairan::tolak($q, $this->admin, 'Rekening tutup', belumTransfer: true);
         $this->assertSame('ditolak', $q->fresh()->status);
         $this->assertNotNull($q->fresh()->ditolak_at);
     }
@@ -399,7 +347,7 @@ class PencairanDanaTest extends TestCase
     {
         $o = $this->pesanan(100000);
         $p = $this->diproses(100000);
-        $this->assertSame([], AlurPencairan::peringatan($p));
+        $this->assertSame([], AlurPencairan::peringatan($this->usaha, $this->saldo()));
         $o->payment->update(['transaction_status' => 'refund']);
 
         $this->assertDitolak('Saldo', fn () => $this->transfer($p), PencairanPerluKonfirmasi::class);
@@ -446,6 +394,67 @@ class PencairanDanaTest extends TestCase
         $p = $this->diproses(100000);
         $this->transfer($p);
         $this->assertSame('ditransfer', $p->fresh()->status);
+    }
+
+    public function test_rekening_yang_tidak_bisa_dibaca_tidak_bisa_diproses_tetapi_bisa_ditolak(): void
+    {
+        $this->pesanan(100000);
+        $p = $this->ajukan(100000);
+        $this->assertSame([self::REKENING, '•••• 5678'], [$p->nomorTerbaca(), $p->nomorSamar()]);
+        $this->rusakkanRekening($p);
+        $p = $p->fresh();
+
+        $this->assertSame([null, 'Nomor rekening tidak bisa dibaca'], [$p->nomorTerbaca(), $p->nomorSamar()]);
+        $this->assertDitolak('tidak bisa dibaca', fn () => AlurPencairan::proses($p, $this->admin));
+        AlurPencairan::tolak($p, $this->admin, 'Ajukan ulang rekeningnya');
+        $this->assertSame('ditolak', $p->fresh()->status);
+    }
+
+    // ------------------------------------------------------------ Banyak usaha
+
+    public function test_saldo_banyak_usaha_sama_dengan_hitung_dan_jumlah_kuerinya_tetap(): void
+    {
+        $status = ['settlement', 'refund', 'chargeback', 'capture'];
+        $usaha = collect([$this->usaha]);
+        for ($i = 0; $i < 6; $i++) {
+            $usaha->push($this->buatUsaha($this->buatAlumni()));
+        }
+        foreach ($usaha->slice(0, 6)->values() as $i => $u) { // satu usaha sengaja tanpa pesanan
+            $produk = $this->buatProduk($u);
+            for ($j = 0; $j < 5; $j++) {
+                $o = $this->pesanan(100000 + $i * 7000 + $j * 11, [
+                    'selesai_at' => $j === 4 ? null : now()->subDays(($i + $j) % 6), 'status_pesanan' => $j === 3 ? 'dikirim' : 'selesai',
+                ], $status[($i * $j) % 4], $produk);
+                ($i + $j) % 5 === 0 && $o->masalah()->create(['jenis' => 'perlu_admin', 'alasan' => 'Uji']);
+            }
+            $this->pesanan(200000, [], 'settlement', $produk);
+            $p = $this->ajukan(60000 + $i, [], $u->alumniProfile->user, $u);
+            $i % 2 && AlurPencairan::proses($p, $this->admin);
+            $i === 3 && $this->transfer($p);
+        }
+
+        $kueri = function (callable $f): array {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $hasil = $f();
+
+            return [$hasil, count(DB::getQueryLog())];
+        };
+        [$banyak, $n7] = $kueri(fn () => SaldoUsaha::hitungBanyak($usaha->pluck('id')->all()));
+        [, $n1] = $kueri(fn () => SaldoUsaha::hitungBanyak([$this->usaha->id]));
+        [$semua, $nSemua] = $kueri(fn () => SaldoUsaha::semua());
+
+        $this->assertSame([2, 2, 2], [$n1, $n7, $nSemua]);
+        foreach ($usaha as $u) {
+            $this->assertEquals(SaldoUsaha::hitung($u->id), $banyak[$u->id]);
+        }
+        $this->assertCount(6, $semua);
+        $this->assertEquals($banyak->except($usaha->last()->id)->all(), $semua->all());
+        $this->assertSame($usaha->sum(fn ($u) => SaldoUsaha::hitung($u->id)->tersedia), $semua->sum('tersedia'));
+        $dasar = SaldoUsaha::pesananDihitung($usaha->pluck('id')->all());
+        foreach ($usaha as $u) {
+            $this->assertSame($banyak[$u->id]->nilaiDihitung, (int) ($dasar[$u->id] ?? collect())->sum('total_bayar'));
+        }
     }
 
     // ------------------------------------------------------------ Riwayat

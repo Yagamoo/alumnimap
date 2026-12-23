@@ -37,6 +37,7 @@
             ['Usaha Saya', route('portal.usaha.index'), 'store', 'portal.usaha.*', null],
             ['Tambah Usaha', route('portal.usaha.create'), 'plus', 'portal.usaha.create', null],
             ['Pesanan Masuk', route('portal.pesanan.index'), 'clipboard', 'portal.pesanan.*', $pesananBaru],
+            ['Pencairan Dana', route('portal.pencairan.index'), 'wallet', 'portal.pencairan.*', null],
             ['Produk', route('portal.produk.index'), 'shopping-bag', 'portal.produk.*', null],
             ['Voucher', route('portal.voucher.index'), 'tag', 'portal.voucher.*', null],
         ];
