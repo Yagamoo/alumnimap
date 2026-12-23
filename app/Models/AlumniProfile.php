@@ -33,6 +33,7 @@ class AlumniProfile extends Model
     {
         return Attribute::get(function () {
             $kode = config('amikom.singkatan.'.$this->prodi, strtoupper(substr($this->prodi, 0, 2)));
+
             return $kode." '".substr((string) $this->tahun_masuk, -2);
         });
     }
@@ -49,8 +50,23 @@ class AlumniProfile extends Model
         return strtolower(pathinfo((string) $this->file_ijazah, PATHINFO_EXTENSION)) === 'pdf' ? 'pdf' : 'image';
     }
 
-    public function user(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }
-    public function verifier(): BelongsTo { return $this->belongsTo(User::class, 'verified_by'); }
-    public function businesses(): HasMany { return $this->hasMany(Business::class, 'alumni_id'); }
-    public function b2bForums(): HasMany { return $this->hasMany(B2bForum::class, 'alumni_id'); }
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function businesses(): HasMany
+    {
+        return $this->hasMany(Business::class, 'alumni_id');
+    }
+
+    public function b2bForums(): HasMany
+    {
+        return $this->hasMany(B2bForum::class, 'alumni_id');
+    }
 }

@@ -48,11 +48,11 @@ return [
 
     'testimoni' => [
         ['nama' => 'Raden Arya, S.Kom', 'peran' => 'CEO PT Arkana Solusi • Alumni \'14', 'inisial' => 'RA',
-         'isi' => 'Berkat direktori AlumniMap, agensi kami mendapat vendor animasi 3D sesama alumni yang profesional dan berhasil mengerjakan proyek BUMN senilai 400 juta.'],
+            'isi' => 'Berkat direktori AlumniMap, agensi kami mendapat vendor animasi 3D sesama alumni yang profesional dan berhasil mengerjakan proyek BUMN senilai 400 juta.'],
         ['nama' => 'Dian Nugraha', 'peran' => 'Owner Titik Temu Roastery • Alumni \'19', 'inisial' => 'DN',
-         'isi' => 'Warung kopi saya di Seturan mengalami kenaikan kunjungan hingga 65% setelah terverifikasi di peta AlumniMap. Mahasiswa dan rekan alumni menjadikannya meeting point resmi.'],
+            'isi' => 'Warung kopi saya di Seturan mengalami kenaikan kunjungan hingga 65% setelah terverifikasi di peta AlumniMap. Mahasiswa dan rekan alumni menjadikannya meeting point resmi.'],
         ['nama' => 'Tania Wulandari', 'peran' => 'Procurement, Media Solusi • Alumni \'17', 'inisial' => 'TW',
-         'isi' => 'Fitur Forum Kemitraan B2B mempermudah pengadaan perlengkapan kantor. Semua transaksi tervalidasi aman dan langsung memberdayakan rekan alumnus.'],
+            'isi' => 'Fitur Forum Kemitraan B2B mempermudah pengadaan perlengkapan kantor. Semua transaksi tervalidasi aman dan langsung memberdayakan rekan alumnus.'],
     ],
 
     // ===== Sprint 2 =====

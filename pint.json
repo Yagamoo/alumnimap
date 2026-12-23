@@ -1,0 +1,8 @@
+{
+    "preset": "laravel",
+    "notPath": [
+        "#database/migrations/0001_01_01_#",
+        "#database/migrations/2026_12_07_#",
+        "#database/migrations/2026_12_16_#"
+    ]
+}

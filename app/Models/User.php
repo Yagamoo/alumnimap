@@ -70,9 +70,28 @@ class User extends Authenticatable
         return $this->alumniProfile?->no_wa ?? $this->masyarakat?->no_telp;
     }
 
-    public function masyarakat(): HasOne { return $this->hasOne(Masyarakat::class); }
-    public function alumniProfile(): HasOne { return $this->hasOne(AlumniProfile::class); }
-    public function orders(): HasMany { return $this->hasMany(Order::class); }
-    public function reviews(): HasMany { return $this->hasMany(Review::class); }
-    public function businessReports(): HasMany { return $this->hasMany(BusinessReport::class); }
+    public function masyarakat(): HasOne
+    {
+        return $this->hasOne(Masyarakat::class);
+    }
+
+    public function alumniProfile(): HasOne
+    {
+        return $this->hasOne(AlumniProfile::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function businessReports(): HasMany
+    {
+        return $this->hasMany(BusinessReport::class);
+    }
 }

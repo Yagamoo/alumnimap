@@ -28,7 +28,7 @@ class OrderSeeder extends Seeder
         $totalBayar = $totalHarga - $diskonNominal; // 117.000
 
         $order = Order::updateOrCreate(
-            ['order_number' => 'INV-' . now()->format('Ymd') . '-0001'],
+            ['order_number' => 'INV-'.now()->format('Ymd').'-0001'],
             [
                 'user_id' => $pembeli->id,
                 'business_id' => $business->id,

@@ -16,5 +16,8 @@ class BusinessCategory extends Model
         return config('amikom.warna_klaster.'.$this->slug, '#581C87');
     }
 
-    public function businesses(): HasMany { return $this->hasMany(Business::class, 'category_id'); }
+    public function businesses(): HasMany
+    {
+        return $this->hasMany(Business::class, 'category_id');
+    }
 }
