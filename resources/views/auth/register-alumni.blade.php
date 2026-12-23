@@ -19,9 +19,9 @@
                     <div class="max-w-xl">
                         <span class="inline-flex items-center gap-2 rounded-full bg-purple-50 px-3 py-1 text-[11px] font-semibold">
                             <span class="grid size-4 place-items-center rounded-full bg-purple-900 text-white"><x-icon name="graduation-cap" class="size-2.5" /></span>
-                            <span class="uppercase tracking-wide text-purple-900">AlumniMap AMIKOM Ecosystem</span>
+                            <span class="uppercase tracking-wide text-purple-900">Ekosistem AlumniMap AMIKOM</span>
                             <span class="size-1 rounded-full bg-emerald-600"></span>
-                            <span class="text-emerald-700">DAK Integrated Gateway</span>
+                            <span class="text-emerald-700">Diverifikasi DAK</span>
                         </span>
                         <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-[40px] sm:leading-tight">Pendaftaran Akun Alumni &amp; Usaha</h1>
                         <p class="mt-3 text-[17px] leading-relaxed text-slate-500">

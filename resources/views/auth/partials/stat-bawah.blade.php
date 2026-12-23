@@ -1,7 +1,7 @@
 @php
     $kartu = [
         ['network', 'text-purple-800', \App\Support\Statistik::format($stat['alumni']).' Alumni', 'Tersebar di '.$stat['provinsi'].' Provinsi & Global'],
-        ['circle-check', 'text-emerald-700', '100% Validated DAK', 'Kredensial resmi terakreditasi'],
+        ['circle-check', 'text-emerald-700', 'Diverifikasi DAK', 'Kredensial resmi terakreditasi'],
         ['store', 'text-purple-800', 'Jaringan Karir & Bisnis', 'Akses kolaborasi kemitraan'],
     ];
 @endphp

@@ -31,7 +31,7 @@
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">{{ $usaha->nama_usaha }}</h1>
-                        @if ($usaha->status_verifikasi === 'approved')<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700"><x-icon name="badge-check" class="size-3.5" /> DAK AMIKOM Verified</span>@endif
+                        @if ($usaha->status_verifikasi === 'approved')<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700"><x-icon name="badge-check" class="size-3.5" /> Terverifikasi DAK</span>@endif
                     </div>
                     @if ($usaha->slogan)<p class="text-sm italic text-slate-500">{{ $usaha->slogan }}</p>@endif
                     <p class="mt-1 text-sm text-slate-600">

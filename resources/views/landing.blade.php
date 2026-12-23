@@ -92,7 +92,7 @@
                     <span class="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
                         <span class="size-2 rounded-full bg-emerald-500"></span>
                         {{ \App\Support\Statistik::format($stat['usaha']) }} Usaha Aktif &amp; Terpetakan
-                        <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">GPS Realtime</span>
+                        <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Peta Digital</span>
                     </span>
 
                     {{-- Kampus --}}
@@ -293,7 +293,7 @@
                                     </div>
                                 @endif
                                 <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-emerald-700 shadow-sm">
-                                    <x-icon name="badge-check" class="size-3" /> DAK AMIKOM Verified
+                                    <x-icon name="badge-check" class="size-3" /> Terverifikasi DAK
                                 </span>
                                 <span class="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2 py-1 text-[10px] font-semibold text-white">
                                     <x-icon name="star" class="size-3 fill-amber-400 text-amber-400" />

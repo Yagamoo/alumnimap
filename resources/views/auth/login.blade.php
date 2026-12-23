@@ -15,7 +15,7 @@
                     <span class="size-1.5 rounded-full bg-emerald-600"></span>
                     Gerbang Masuk Tunggal Ekosistem Alumni
                     <span class="text-slate-300">|</span>
-                    <span class="font-semibold text-emerald-700">SSO Gateway v3.4</span>
+                    <span class="font-semibold text-emerald-700">Satu akun untuk semua layanan</span>
                 </span>
             </div>
 

@@ -36,6 +36,19 @@ class TampilanTest extends TestCase
             ->assertSee('Notifikasi status akan dikirim via WhatsApp.')->assertDontSee('Email terdaftar');
     }
 
+    public function test_label_halaman_publik_berbahasa_indonesia(): void
+    {
+        $usaha = $this->buatUsaha($this->buatAlumni(), 'approved');
+        $rute = [route('home'), route('login'), route('register.alumni'), route('register.masyarakat'), $usaha->url()];
+
+        foreach ($rute as $url) {
+            $isi = $this->get($url)->assertOk();
+            foreach (['Verified', 'Validated', 'Ecosystem', 'Gateway', 'Realtime'] as $kata) {
+                $isi->assertDontSee($kata);
+            }
+        }
+    }
+
     public function test_penomoran_halaman_berbahasa_indonesia(): void
     {
         $pemilik = $this->buatAlumni();
