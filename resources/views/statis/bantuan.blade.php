@@ -6,7 +6,7 @@
         $bagian = [
             'daftar' => 'Mendaftar akun', 'tambah-usaha' => 'Menambah usaha', 'membeli' => 'Membeli produk',
             'cek-bayar' => 'Mengecek status pembayaran', 'proses-pesanan' => 'Memproses pesanan (penjual)',
-            'pencairan' => 'Mencairkan dana (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'forum' => 'Memakai Forum B2B', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
+            'pencairan' => 'Mencairkan dana (penjual)', 'statistik' => 'Membaca statistik usaha (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'forum' => 'Memakai Forum B2B', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
         ];
     @endphp
     <nav aria-label="Daftar isi" class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
@@ -62,6 +62,15 @@
         <li>Admin mentransfer secara manual. Tanggal dan nomor referensinya tampil di riwayat.</li>
     </ol>
     <p>Jika saldo tertahan, alasannya tampil di halaman yang sama.</p>
+
+    <h2 id="statistik">{{ $bagian['statistik'] }}</h2>
+    <ul>
+        <li>Buka <b>Statistik</b> di dashboard, lalu pilih usaha dan rentangnya.</li>
+        <li><b>Kunjungan dan klik</b> dihitung sekali per sesi pengunjung. Kunjungan Anda sendiri dan admin tidak dihitung.</li>
+        <li><b>Pembanding</b> adalah periode sebelumnya dengan jumlah hari yang sama.</li>
+        <li><b>Nilai penjualan</b> memuat pesanan lunas menurut tanggal pesanan dibuat, termasuk yang masih diproses. Pesanan yang dibatalkan atau dananya ditarik bank tidak dihitung.</li>
+        <li>Nilai penjualan berbeda dari saldo. Dana yang bisa dicairkan ada di <b>Pencairan Dana</b>.</li>
+    </ul>
 
     <h2 id="pembatalan">{{ $bagian['pembatalan'] }}</h2>
     <ul>

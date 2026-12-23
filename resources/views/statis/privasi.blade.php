@@ -13,7 +13,7 @@
         <li><b>Pencairan dana:</b> jumlah, nama bank, nomor rekening, nama pemilik rekening, nomor referensi, dan bukti transfer jika ada.</li>
         <li><b>Forum B2B:</b> judul, kategori, isi, dan waktu postingan.</li>
         <li><b>Lainnya:</b> ulasan, laporan usaha, notifikasi, data sesi masuk, dan catatan tindakan admin serta pengajuan pencairan. Data sesi dan catatan itu memuat alamat IP.</li>
-        <li><b>Statistik usaha:</b> jumlah kunjungan dan klik per usaha, tanpa mencatat siapa yang mengunjungi.</li>
+        <li><b>Statistik usaha:</b> jumlah kunjungan dan klik per usaha, tanpa mencatat siapa yang mengunjungi. Data sesi Anda menandai usaha yang sudah dihitung, supaya tidak dihitung dua kali. Pemilik usaha juga melihat ringkasan penjualannya tanpa nama atau kontak pembeli.</li>
     </ul>
     <p>Lokasi Anda pada fitur "Dekat saya" hanya dipakai untuk mencari usaha terdekat dan tidak disimpan di database.</p>
 

@@ -1,6 +1,6 @@
 # Catatan AlumniMap
 
-Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan Sprint 4 Tahap G (Forum B2B).
+Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan Sprint 4 Tahap H (Statistik Usaha).
 
 ## Cara pasang
 
@@ -117,6 +117,15 @@ Halamannya di `/forum`. Semua akun yang masuk bisa membaca, alumni terverifikasi
 - Batas 5 postingan per jam dan larangan salinan 24 jam ada di `app/Http/Controllers/ForumController.php`. Postingan yang sudah dihapus tetap dihitung.
 - Kata terlarang memakai daftar yang sama dengan ulasan: `kata_terlarang` di `config/amikom.php`.
 - Penghapusan hanya menandai `deleted_at`. Jangan rollback migrasi `100016` di database yang dipakai: penandanya hilang dan postingan yang sudah dihapus tampil lagi.
+
+## Statistik usaha
+Halamannya di `/portal/statistik`. Rumusnya ada di `app/Support/StatistikUsaha.php`, dan dashboard alumni memakai rumus yang sama.
+
+- **Klik sebelum 23 Desember 2026 bisa lebih tinggi dari sebenarnya.** Dulu setiap klik rute dan kontak dicatat. Sekarang dihitung sekali per sesi per usaha per jenis, sama seperti kunjungan profil. Data lama tidak diubah, jadi perbandingan yang melewati tanggal itu bisa terlihat turun.
+- Pesanan yang dihitung sebagai penjualan ditentukan `SaldoUsaha::terjual()`. Ubah syaratnya di sana saja, supaya statistik dan saldo tidak berbeda.
+- Rentang selalu memuat hari ini atau bulan ini. Pembandingnya adalah hari sebanyak itu tepat sebelumnya, jadi pembanding 6 dan 12 bulan tidak selalu mulai tanggal 1.
+- Usaha yang sudah dihapus tidak ikut di "Semua usaha saya".
+- Rute klik dibatasi 60 permintaan per menit. Klik bersamaan dalam satu sesi diantrekan dengan kunci cache, jadi `CACHE_STORE` harus mendukung kunci (`database` mendukung).
 
 ## Menjalankan tes
 Jalankan tes satu per satu: tunggu `php artisan test` selesai sebelum menjalankannya lagi, termasuk di terminal lain. `Storage::fake` memakai folder yang sama (`storage/framework/testing/disks`), jadi dua proses tes yang berjalan bersamaan saling menghapus berkas. Yang gagal biasanya `BerkasPrivatTest`, dan itu bukan bug aplikasi.

@@ -118,6 +118,23 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 | Suspend dan hapus akun | Postingan akun yang disuspend atau dihapus hanya dilihat admin, dan tampil lagi jika akunnya diaktifkan |
 | ERD dan class diagram | `b2b_forums` mendapat kolom `deleted_at` (*soft delete*) |
 
+**AM-13 Dashboard Statistik Usaha (sudah dibuat di Sprint 4, 23 Desember 2026)**
+
+SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b butir 6 dan 6.2.
+
+| Bagian | Definisi |
+|---|---|
+| Hak akses | Alumni, hanya untuk usahanya sendiri, termasuk yang disuspend. Bisa memilih satu usaha atau semua usahanya |
+| Rentang | 7 hari, 30 hari (bawaan), 6 bulan, dan 12 bulan, termasuk hari ini atau bulan ini. Waktu mengikuti Asia/Jakarta |
+| Interaksi | Kunjungan profil, klik rute, dan klik kontak. Masing-masing dihitung sekali per sesi per usaha. Kunjungan dan klik pemilik dan admin tidak dihitung |
+| Pembanding | Periode tepat sebelumnya dengan jumlah hari yang sama. Jika nilainya nol, tampil "Belum ada pembanding" |
+| Pesanan yang dihitung | Lunas, tidak dibatalkan, dan dananya tidak ditarik bank (sama dengan aturan AM-18). Tanggalnya memakai waktu pesanan dibuat |
+| Nilai penjualan | Jumlah `total_bayar`, yaitu setelah diskon voucher. Berbeda dari saldo, karena memuat pesanan yang belum selesai atau masih dalam masa tunggu |
+| Ringkasan lain | Jumlah pesanan, rata-rata per pesanan, pesanan selesai, pesanan yang masih diproses, dan total diskon voucher |
+| Produk terlaris | Lima produk dengan jumlah barang terbanyak, dengan nama saat dipesan. Produk yang sudah dihapus tetap terhitung |
+| Ulasan | Rata-rata, jumlah, dan sebaran bintang 1 sampai 5 dari semua ulasan, tanpa batas rentang |
+| Privasi | Nama dan kontak pembeli tidak ditampilkan |
+
 **AM-18 Pencairan Dana (sudah dibuat, disetujui dosen, 23 Desember 2026)**
 
 | Bagian SRS | Isi yang ditambahkan |
@@ -186,7 +203,6 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 
 ## Ditunda ke Sprint 4
 
-- Statistik usaha lanjutan (AM-13), termasuk ringkasan penjualan. Dashboard alumni saat ini baru menampilkan kunjungan, klik rute, klik kontak, dan rating.
 - Lupa kata sandi, sesuai `resetPassword()` di class diagram.
 - Panduan penggunaan dalam format PDF (SRS 2.6 butir a).
 - UAT bersama pengguna.
