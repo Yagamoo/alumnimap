@@ -4,6 +4,9 @@
         ['Peta Usaha', route('peta'), request()->routeIs('peta')],
         ['Forum B2B', route('forum'), request()->routeIs('forum')],
     ];
+    if (auth()->user()?->bisaBelanja()) {
+        $menu[] = ['Pesanan Saya', route('pesanan.index'), request()->routeIs('pesanan.*')];
+    }
     if (auth()->check() && in_array(auth()->user()->role, ['admin', 'alumni'])) {
         $menu[] = ['Dashboard', auth()->user()->dashboardUrl(), false];
     }

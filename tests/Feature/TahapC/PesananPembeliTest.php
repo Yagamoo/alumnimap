@@ -42,7 +42,7 @@ class PesananPembeliTest extends TestCase
     {
         $this->get(route('pesanan.show', $this->pesanan))->assertOk()
             ->assertSee($this->pesanan->order_number)->assertSee('Kopi Susu')->assertSee('Rp 20.000')->assertSee('Ambil di tempat')
-            ->assertSee('24 Des 2026 10:00')->assertSee('Menunggu pembayaran')->assertSee('Pembayaran segera tersedia');
+            ->assertSee('24 Des 2026 10:00')->assertSee('Menunggu pembayaran')->assertSee('Bayar Sekarang');
 
         $penjual = $this->produk->business->alumniProfile->user;
         foreach ([$this->buatMasyarakat('Orang Lain'), $penjual, $this->buatAdmin()] as $user) {

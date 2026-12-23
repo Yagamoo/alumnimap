@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\RegisterMasyarakatController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\PetaController;
 use App\Http\Controllers\Portal;
@@ -39,6 +40,9 @@ Route::get('/usaha/{business}/{slug?}', [UsahaPublikController::class, 'show'])
 Route::post('/usaha/{business}/interaksi', [UsahaPublikController::class, 'interaksi'])
     ->whereNumber('business')->middleware('throttle:60,1')->name('usaha.interaksi');
 
+// Webhook Midtrans. Dikecualikan dari CSRF di bootstrap/app.php dan diamankan dengan signature.
+Route::post('/midtrans/notifikasi', MidtransController::class)->name('midtrans.notifikasi');
+
 Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
     Route::post('/usaha/{business}/ulasan', [UsahaPublikController::class, 'ulasan'])
         ->whereNumber('business')->middleware('throttle:6,1')->name('usaha.ulasan');
@@ -57,8 +61,13 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::post('/checkout/voucher', [CheckoutController::class, 'hitung'])->name('checkout.hitung');
         Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
+        Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
         Route::get('/pesanan/{order:order_number}', [PesananController::class, 'show'])->name('pesanan.show');
         Route::post('/pesanan/{order:order_number}/batalkan', [PesananController::class, 'batalkan'])->name('pesanan.batalkan');
+        Route::middleware('throttle:20,1')->group(function () {
+            Route::post('/pesanan/{order:order_number}/bayar', [PesananController::class, 'bayar'])->name('pesanan.bayar');
+            Route::post('/pesanan/{order:order_number}/cek-status', [PesananController::class, 'cekStatus'])->name('pesanan.cek-status');
+        });
     });
 
     // Arahkan ke dashboard sesuai peran

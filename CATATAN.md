@@ -53,3 +53,26 @@ Tanpa scheduler, batas bayar tetap diperiksa saat halaman usaha, keranjang, chec
 
 ## Bahasa tanggal
 `.env` harus berisi `APP_LOCALE=id`. Nilai `en` membuat tanggal tampil dalam bahasa Inggris.
+
+## Pembayaran Midtrans (sandbox)
+Isi `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, dan `MIDTRANS_IS_PRODUCTION=false` di `.env`, lalu jalankan `php artisan config:clear`. Server key tidak boleh dipakai di Blade atau JavaScript.
+
+Tanpa webhook, status tetap bisa disamakan lewat tombol **Cek Status Pembayaran** di detail pesanan.
+
+### Menerima webhook di komputer lokal
+Midtrans tidak bisa mengirim ke `localhost`, jadi butuh alamat publik sementara (tunnel):
+
+1. Jalankan aplikasi: `php artisan serve` (port 8000).
+2. Di terminal lain, jalankan salah satu tunnel yang sudah dipasang: `cloudflared tunnel --url http://localhost:8000` atau `ngrok http 8000`. Salin alamat `https://...` yang muncul.
+3. Buka dashboard Midtrans dan pastikan lingkungannya **Sandbox**. Buka **Settings > Payment > Notification URL** (di tampilan lama: **Settings > Configuration > Payment Notification URL**).
+4. Isi `https://alamat-tunnel/midtrans/notifikasi`, lalu simpan.
+5. Bayar satu pesanan. Halaman pesanan harus menjadi Lunas setelah dimuat ulang, tanpa menekan Cek Status.
+
+Hal yang perlu diingat:
+- Alamat ini berlaku untuk satu akun merchant. Jika akunnya dipakai project lain, catat alamat lamanya dan kembalikan setelah selesai.
+- Alamat tunnel gratis biasanya berubah setiap dijalankan, jadi perbarui di dashboard.
+- Selama tunnel menyala, aplikasi lokal bisa dibuka siapa pun yang tahu alamatnya. Matikan setelah selesai.
+- Balasan 403 berarti signature tidak cocok (biasanya server key berbeda). Balasan 500 berarti gangguan sementara dan Midtrans akan mengirim ulang.
+- Nomor pesanan yang sudah pernah dibayar tidak bisa dipakai lagi di akun Midtrans yang sama, misalnya setelah database diisi ulang.
+
+Kartu uji sandbox: `4811 1111 1111 1114` berhasil, `4911 1111 1111 1113` ditolak. CVV `123`, masa berlaku bulan apa pun di masa depan, OTP `112233`.

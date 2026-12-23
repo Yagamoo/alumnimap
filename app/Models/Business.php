@@ -262,6 +262,11 @@ class Business extends Model
         return ! $pemilik || $pemilik->isSuspended();
     }
 
+    public function bisaMenerimaPesanan(): bool
+    {
+        return $this->status_verifikasi === 'approved' && ! $this->pemilikTidakAktif();
+    }
+
     /** Alasan produk dan voucher usaha ini hanya bisa dilihat, atau null jika boleh dikelola. */
     public function alasanKatalogTerkunci(): ?string
     {

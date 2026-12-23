@@ -24,9 +24,37 @@ class PembatalanPesanan
             throw new InvalidArgumentException("Status pembatalan tidak dikenal: {$statusPembayaran}");
         }
 
-        $berhasil = DB::transaction(function () use ($order, $statusPembayaran) {
+        return self::akhiri($order, $statusPembayaran, fn (Order $o) => $o->status_pembayaran === 'pending');
+    }
+
+    /** Pembayaran yang sudah lunas ternyata ditolak. Hanya berlaku selama penjual belum memprosesnya. */
+    public static function batalkanLunasDitolak(Order $order): bool
+    {
+        return self::akhiri($order, 'deny', fn (Order $o) => $o->status_pembayaran === 'settlement' && $o->status_pesanan === 'baru');
+    }
+
+    /**
+     * Kebalikan pembatalan: kurangi lagi stok semua barang, atau tidak sama sekali.
+     * Dipanggil di dalam transaksi yang sudah mengunci baris pesanannya.
+     */
+    public static function ambilStokLagi(Order $order): bool
+    {
+        $items = $order->items()->orderBy('product_id')->get();
+        $produk = Product::whereIn('id', $items->pluck('product_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+        if ($items->contains(fn ($i) => ($produk[$i->product_id]->stock ?? 0) < $i->jumlah)) {
+            return false;
+        }
+        $items->each(fn ($i) => $produk[$i->product_id]->decrement('stock', $i->jumlah));
+
+        return true;
+    }
+
+    /** @param  callable(Order): bool  $boleh  diperiksa setelah baris pesanan terkunci */
+    private static function akhiri(Order $order, string $statusPembayaran, callable $boleh): bool
+    {
+        $berhasil = DB::transaction(function () use ($order, $statusPembayaran, $boleh) {
             $terkunci = Order::lockForUpdate()->findOrFail($order->id);
-            if ($terkunci->status_pembayaran !== 'pending') {
+            if (! $boleh($terkunci)) {
                 return false;
             }
 
@@ -48,11 +76,16 @@ class PembatalanPesanan
         return $berhasil;
     }
 
-    /** Akhiri pesanan pending yang lewat batas bayar. Dipakai command terjadwal dan halaman yang butuh stok terbaru. */
-    public static function akhiriYangLewat(?int $businessId = null): int
+    /**
+     * Akhiri pesanan lewat batas yang pembayarannya belum pernah dibuka. Aman dipakai halaman mana pun karena
+     * tidak memanggil Midtrans. Pesanan yang sudah punya token ditangani Pembayaran::segarkan().
+     */
+    public static function akhiriYangLewat(?int $businessId = null, ?int $userId = null): int
     {
         return Order::lewatBatas()
+            ->whereDoesntHave('payment', fn ($q) => $q->whereNotNull('snap_token'))
             ->when($businessId, fn ($q) => $q->where('business_id', $businessId))
+            ->when($userId, fn ($q) => $q->where('user_id', $userId))
             ->orderBy('id')->get()
             ->filter(fn (Order $o) => self::batalkan($o, 'expire'))->count();
     }

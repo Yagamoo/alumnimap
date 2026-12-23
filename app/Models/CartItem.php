@@ -40,7 +40,7 @@ class CartItem extends Model
 
         return match (true) {
             $produk->trashed() => 'Produk ini sudah dihapus penjual.',
-            ! $usaha || $usaha->status_verifikasi !== 'approved' || $usaha->pemilikTidakAktif() => 'Usaha ini sedang tidak menerima pesanan.',
+            ! $usaha?->bisaMenerimaPesanan() => 'Usaha ini sedang tidak menerima pesanan.',
             ! $produk->is_active => 'Produk ini sedang tidak dijual.',
             $produk->stock < 1 => 'Stok habis.',
             $produk->stock < $this->jumlah => 'Stok tersisa '.number_format($produk->stock, 0, ',', '.').'.',
