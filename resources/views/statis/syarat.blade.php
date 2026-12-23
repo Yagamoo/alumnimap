@@ -39,20 +39,32 @@
         <li>Admin menghubungi pembeli lewat nomor WhatsApp pada pesanan. Tanggal dan catatan pengembalian tampil di detail pesanan.</li>
     </ul>
 
-    <h2>6. Ulasan dan laporan</h2>
+    <h2>6. Pencairan dana untuk pemilik usaha</h2>
+    <ul>
+        <li>Semua pembayaran masuk ke akun Midtrans pengelola. Pemilik usaha mengajukan pencairan, lalu admin mentransfernya secara manual lewat bank.</li>
+        <li>Pesanan masuk saldo tersedia {{ config('pencairan.masa_tunggu_hari') }} hari setelah selesai, selama pembayarannya tidak bermasalah.</li>
+        <li>Pencairan minimal {{ \App\Support\Rupiah::format(config('pencairan.minimal')) }}, kecuali pemilik menarik seluruh saldo. Satu usaha hanya bisa punya satu pengajuan yang belum selesai.</li>
+        <li>Pengajuan bisa dibatalkan selama belum diproses admin. Admin bisa menolak pengajuan dengan alasan.</li>
+        <li>Pemilik usaha bertanggung jawab atas kebenaran nomor dan nama rekening yang diisi.</li>
+        <li>Jika bank menarik kembali dana yang sudah dicairkan, saldo usaha menjadi negatif. Pemilik belum bisa mengajukan pencairan baru sampai saldonya positif lagi, dan pengelola bisa menagihnya di luar aplikasi.</li>
+        <li>Saat ini tidak ada potongan biaya untuk pencairan.</li>
+    </ul>
+
+    <h2>7. Ulasan dan laporan</h2>
     <ul>
         <li>Setiap akun hanya bisa memberi satu ulasan untuk satu usaha, dan bisa mengubahnya. Pemilik tidak bisa mengulas usahanya sendiri.</li>
         <li>Ulasan tidak boleh memuat tautan atau kata kasar.</li>
         <li>Pengguna yang sudah masuk bisa melaporkan usaha. Admin meninjau laporan dan menentukan tindakannya.</li>
     </ul>
 
-    <h2>7. Suspend dan penghapusan</h2>
+    <h2>8. Suspend dan penghapusan</h2>
     <ul>
         <li>Admin bisa melakukan suspend pada usaha atau akun yang melanggar ketentuan. Usaha yang disuspend tidak tampil untuk publik, dan akun yang disuspend tidak bisa masuk.</li>
         <li>Suspend membatalkan pesanan yang belum dibayar. Pesanan yang sudah dibayar tetap diselesaikan dan ditangani admin.</li>
-        <li>Usaha dan akun tidak bisa dihapus selama masih punya pesanan aktif.</li>
+        <li>Usaha yang disuspend tidak bisa mengajukan pencairan, dan pengajuannya tidak diproses sampai usaha itu aktif kembali.</li>
+        <li>Usaha dan akun tidak bisa dihapus selama masih punya pesanan aktif, saldo yang belum nol, dana tertahan yang masih bisa cair, atau pencairan yang belum selesai.</li>
     </ul>
 
-    <h2>8. Kontak</h2>
+    <h2>9. Kontak</h2>
     <p>Pertanyaan tentang ketentuan ini: [ISI].</p>
 @endsection

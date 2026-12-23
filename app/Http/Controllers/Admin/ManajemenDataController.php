@@ -223,8 +223,10 @@ class ManajemenDataController extends Controller
             return back()->with('error', 'Akun admin tidak dapat dihapus.');
         }
 
+        $user->load('alumniProfile'); // di luar transaksi, supaya pembacaan pertama di dalamnya terjadi setelah semua terkunci
+
         $penghalang = DB::transaction(function () use ($user, $alasan) {
-            // Dikunci dulu, supaya checkout yang sedang berjalan selesai sebelum pesanannya dihitung.
+            // Dikunci dulu, supaya checkout dan pencairan yang sedang berjalan selesai sebelum dihitung.
             User::whereKey($user->id)->lockForUpdate()->first();
             $user->alumniProfile?->businesses()->orderBy('id')->lockForUpdate()->get();
             if ($penghalang = DampakPesanan::penghalangHapus($user, "Akun {$user->email}")) {

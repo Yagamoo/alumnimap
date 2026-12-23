@@ -19,6 +19,7 @@ class KlaimPublikTest extends TestCase
         'tls 1.3', 'terenkripsi dak', 'enkripsi berlapis', 'rp 14,2', "'14,2'", '98,4', 'usaha favorit', 'tender',
         'kerja sama korporasi', 'subkontrak', 'puluhan ribu', 'ribuan', 'bebas bot', 'respon tiket', '1x24', '1×24',
         'mancanegara', 'jangkauan global', 'berdaya saing global', 'testimoni', 'stat_mode', '884201', 'alumnimap@amikom',
+        'khusus alumni',
     ];
 
     public function test_klaim_lama_tidak_ada_di_kode_tampilan(): void
@@ -55,7 +56,7 @@ class KlaimPublikTest extends TestCase
     {
         $this->get(route('home'))->assertSee('Pembayaran diproses lewat Midtrans.')
             ->assertSee('Ijazah atau SKL diperiksa manual oleh admin DAK.')
-            ->assertSee('Segera hadir');
+            ->assertSee('Segera hadir: ruang diskusi alumni.');
         $this->get(route('login'))->assertSee('Pembayaran diproses lewat Midtrans.')
             ->assertSee('Ijazah atau SKL diperiksa manual oleh admin DAK.');
         $this->get(route('register.alumni'))->assertSee('Admin DAK akan memeriksa berkas Anda.');

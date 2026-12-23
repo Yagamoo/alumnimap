@@ -11,14 +11,14 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
-/** Ijazah dan NIB: disimpan terenkripsi (Crypt, AES-256-CBC) di disk privat dan didekripsi hanya di memori saat dibuka. */
+/** Ijazah, NIB, dan bukti transfer: disimpan terenkripsi (Crypt, AES-256-CBC) di disk privat dan didekripsi hanya di memori saat dibuka. */
 class BerkasPrivat
 {
     /** Awalan berkas terenkripsi, untuk membedakannya dari berkas lama yang masih polos. */
     public const TANDA = "ALUMNIMAP-ENC-1\n";
 
     /** Folder di disk privat yang diperiksa perintah berkas:enkripsi. private/ijazah berasal dari versi lama. */
-    private const FOLDER = ['ijazah', 'nib', 'private/ijazah'];
+    private const FOLDER = ['ijazah', 'nib', 'bukti-transfer', 'private/ijazah'];
 
     private const JENIS = ['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png'];
 

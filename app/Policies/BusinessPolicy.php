@@ -24,6 +24,12 @@ class BusinessPolicy
         return $this->milik($user, $business);
     }
 
+    /** Saldo dan pencairan hanya untuk pemilik. Usaha yang disuspend tetap boleh melihatnya. */
+    public function cairkan(User $user, Business $business): bool
+    {
+        return $this->milik($user, $business);
+    }
+
     public function view(User $user, Business $business): bool
     {
         return $this->milik($user, $business) || $user->isAdmin();

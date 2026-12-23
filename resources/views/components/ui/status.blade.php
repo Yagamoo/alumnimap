@@ -28,6 +28,11 @@
         'pesanan_dikirim' => ['Dikirim', 'bg-purple-50 text-purple-800'],
         'pesanan_selesai' => ['Selesai', 'bg-emerald-50 text-emerald-700'],
         'pesanan_dibatalkan' => ['Dibatalkan', 'bg-slate-100 text-slate-600'],
+        'cair_diajukan' => ['Diajukan', 'bg-blue-50 text-blue-700'],
+        'cair_diproses' => ['Diproses', 'bg-amber-50 text-amber-700'],
+        'cair_ditransfer' => ['Ditransfer', 'bg-emerald-50 text-emerald-700'],
+        'cair_ditolak' => ['Ditolak', 'bg-red-50 text-red-700'],
+        'cair_dibatalkan' => ['Dibatalkan', 'bg-slate-100 text-slate-600'],
         'dismissed' => ['Diabaikan', 'bg-slate-100 text-slate-600'],
     ];
     [$label, $kelas] = $peta[$status] ?? [ucfirst($status), 'bg-slate-100 text-slate-600'];

@@ -230,7 +230,7 @@
         $fitur = [
             ['crosshair', '#7C3AED', 'Peta Usaha Alumni', 'Lihat lokasi usaha alumni di peta dan buka petunjuk arahnya di Google Maps.'],
             ['circle-check', '#059669', 'Alumni Diverifikasi', 'Ijazah atau SKL diperiksa manual oleh admin DAK.'],
-            ['network', '#DB2777', 'Forum B2B', 'Segera hadir: ruang diskusi khusus alumni.'],
+            ['network', '#DB2777', 'Forum B2B', 'Segera hadir: ruang diskusi alumni.'],
             ['cart', '#D97706', 'Katalog & Transaksi', 'Beli produk alumni lewat keranjang. Pembayaran diproses lewat Midtrans.'],
         ];
     @endphp
