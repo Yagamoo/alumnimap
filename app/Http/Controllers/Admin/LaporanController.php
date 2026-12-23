@@ -40,13 +40,17 @@ class LaporanController extends Controller
         $catatan = $data['catatan_admin'] ?? null;
         $usaha = $report->business;
 
+        if ($data['aksi'] === 'suspend_usaha' && $usaha?->status_verifikasi !== 'approved') {
+            return back()->with('error', 'Hanya usaha terverifikasi yang dapat disuspend.');
+        }
+
         $status = match ($data['aksi']) {
             'investigasi' => 'investigasi',
             'abaikan' => 'dismissed',
             default => 'resolved',
         };
 
-        if ($data['aksi'] === 'suspend_usaha' && $usaha && $usaha->status_verifikasi !== 'suspended') {
+        if ($data['aksi'] === 'suspend_usaha') {
             $usaha->update(['status_verifikasi' => 'suspended', 'suspended_at' => now(), 'alasan_suspend' => "Laporan: {$report->labelAlasan()}"]);
             AuditLog::catat('usaha.suspend', $usaha, "Menyuspend usaha {$usaha->nama_usaha} karena laporan #{$report->id}");
         }

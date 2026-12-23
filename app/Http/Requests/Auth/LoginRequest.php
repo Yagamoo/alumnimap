@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\AlumniProfile;
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +13,13 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    private const MAKS_GAGAL = 5;
+
+    private const DETIK_KUNCI = 15 * 60;
+
+    /** Kegagalan berurutan diingat selama satu hari jika tidak ada login yang berhasil. */
+    private const DETIK_INGAT_GAGAL = 24 * 60 * 60;
+
     public function authorize(): bool
     {
         return true;
@@ -39,23 +47,27 @@ class LoginRequest extends FormRequest
      */
     public function authenticate(): void
     {
-        $this->ensureIsNotRateLimited();
+        $login = Str::lower(trim((string) $this->input('login')));
 
-        $login = trim((string) $this->input('login'));
+        $akun = filter_var($login, FILTER_VALIDATE_EMAIL)
+            ? User::where('email', $login)->first()
+            : AlumniProfile::where('nim', $login)->with('user')->first()?->user;
 
-        $email = filter_var($login, FILTER_VALIDATE_EMAIL)
-            ? $login
-            : AlumniProfile::where('nim', $login)->with('user')->first()?->user?->email;
+        // Satu hitungan per akun, baik lewat email maupun NIM. Akun yang tidak terdaftar
+        // diperlakukan sama supaya pesannya tidak membocorkan keberadaan akun.
+        $kunci = 'login:'.sha1($akun ? "akun:{$akun->id}" : "input:{$login}");
 
-        if (! $email || ! Auth::attempt(['email' => $email, 'password' => $this->input('password')], $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+        $this->pastikanTidakTerkunci($kunci);
+
+        if (! Auth::attempt(['email' => $akun?->email ?? $login, 'password' => $this->input('password')], $this->boolean('remember'))) {
+            $this->catatGagal($kunci);
 
             throw ValidationException::withMessages([
                 'login' => 'NIM/email atau kata sandi tidak sesuai.',
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey());
+        RateLimiter::clear("{$kunci}:gagal");
 
         // Akun yang dinonaktifkan tidak boleh masuk. Akun pending tetap boleh masuk.
         if (Auth::user()->status_akun === 'suspended') {
@@ -67,23 +79,30 @@ class LoginRequest extends FormRequest
         }
     }
 
-    public function ensureIsNotRateLimited(): void
+    /** Kegagalan kelima mengunci akun selama 15 menit, dihitung sejak kegagalan itu. */
+    private function catatGagal(string $kunci): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (RateLimiter::hit("{$kunci}:gagal", self::DETIK_INGAT_GAGAL) < self::MAKS_GAGAL) {
             return;
         }
 
+        RateLimiter::clear("{$kunci}:gagal");
+        RateLimiter::hit("{$kunci}:terkunci", self::DETIK_KUNCI);
         event(new Lockout($this));
 
-        $detik = RateLimiter::availableIn($this->throttleKey());
-
-        throw ValidationException::withMessages([
-            'login' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$detik} detik.",
-        ]);
+        $this->pastikanTidakTerkunci($kunci);
     }
 
-    public function throttleKey(): string
+    private function pastikanTidakTerkunci(string $kunci): void
     {
-        return Str::transliterate(Str::lower((string) $this->input('login')).'|'.$this->ip());
+        if (! RateLimiter::tooManyAttempts("{$kunci}:terkunci", 1)) {
+            return;
+        }
+
+        $menit = max(1, (int) ceil(RateLimiter::availableIn("{$kunci}:terkunci") / 60));
+
+        throw ValidationException::withMessages([
+            'login' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$menit} menit.",
+        ]);
     }
 }

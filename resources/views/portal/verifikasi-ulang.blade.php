@@ -8,7 +8,7 @@
         @csrf
         <input type="file" name="file_ijazah" accept=".pdf,.jpg,.jpeg,.png" required class="block w-full rounded-xl border border-slate-200 p-3 text-sm">
         @error('file_ijazah')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
-        <p class="text-xs text-slate-500">PDF, JPG, atau PNG, maksimal 4 MB. Berkas disimpan privat dan hanya dilihat admin DAK.</p>
+        <p class="text-xs text-slate-500">PDF, JPG, atau PNG, maksimal 2 MB. Berkas disimpan privat dan hanya dilihat admin DAK.</p>
         <button class="w-full rounded-full bg-purple-900 py-3 text-sm font-bold text-white">Kirim untuk Diverifikasi</button>
     </form>
 </div>

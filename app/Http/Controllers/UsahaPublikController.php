@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\BusinessAnalytic;
 use App\Models\BusinessReport;
 use App\Models\Review;
+use App\Rules\TanpaKataTerlarang;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -70,7 +71,7 @@ class UsahaPublikController extends Controller
 
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
-            'komentar' => ['nullable', 'string', 'min:10', 'max:500', 'not_regex:/(https?:\/\/|www\.|\.com|\.id\b)/i'],
+            'komentar' => ['nullable', 'string', 'min:10', 'max:500', 'not_regex:/(https?:\/\/|www\.|\.com|\.id\b)/i', new TanpaKataTerlarang],
         ], [
             'rating.required' => 'Pilih rating 1 sampai 5 bintang.',
             'rating.between' => 'Rating harus 1 sampai 5.',

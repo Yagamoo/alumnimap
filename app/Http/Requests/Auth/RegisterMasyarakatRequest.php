@@ -26,7 +26,7 @@ class RegisterMasyarakatRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nama' => ['required', 'string', 'max:150'],
+            'nama' => $this->aturanNama(),
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'no_telp' => ['required', 'regex:/^62\d{8,13}$/', 'max:20'],
             'gender' => ['required', 'in:L,P'],
@@ -38,6 +38,7 @@ class RegisterMasyarakatRequest extends FormRequest
     public function messages(): array
     {
         return array_merge($this->pesanUmum(), [
+            'nama.regex' => $this->pesanNama(),
             'no_telp.regex' => 'Nomor telepon tidak valid. Contoh: 0812 3456 7890.',
             'email.unique' => 'Email ini sudah terdaftar. Silakan masuk.',
             'gender.required' => 'Pilih jenis kelamin.',

@@ -169,7 +169,7 @@
                             <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">Unggah pindaian (scan) asli Ijazah atau Surat Keterangan Lulus (SKL) resmi AMIKOM.</p>
                             <div class="mt-4 flex flex-wrap justify-center gap-2 text-[11px] font-medium">
                                 <span class="rounded-md bg-slate-200/70 px-2 py-1 text-slate-600">Format: PDF, JPG, PNG</span>
-                                <span class="rounded-md bg-slate-200/70 px-2 py-1 text-slate-600">Maksimal: 5 MB</span>
+                                <span class="rounded-md bg-slate-200/70 px-2 py-1 text-slate-600">Maksimal: 2 MB</span>
                                 <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-emerald-700"><x-icon name="lock" class="size-3" /> Terenkripsi DAK</span>
                             </div>
                         </div>

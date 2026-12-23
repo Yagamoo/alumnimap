@@ -33,7 +33,7 @@
                         @if ($l->status_laporan === 'pending')<option value="investigasi">Tandai investigasi</option>@endif
                         <option value="selesai">Selesai (valid, ditangani)</option>
                         <option value="abaikan">Abaikan (tidak valid)</option>
-                        <option value="suspend_usaha">Suspend usaha</option>
+                        @if ($l->business?->status_verifikasi === 'approved')<option value="suspend_usaha">Suspend usaha</option>@endif
                         <option value="suspend_akun">Suspend akun pemilik</option>
                     </select>
                     <input type="text" name="catatan_admin" :required="aksi !== 'investigasi'" placeholder="Catatan admin" class="min-w-48 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">

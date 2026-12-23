@@ -5,7 +5,8 @@ Isi ZIP ini mengikuti struktur proyek Laravel. Salin ke root proyek (timpa file 
 ```bash
 npm install            # menambah alpinejs
 php artisan storage:link
-php artisan migrate:fresh --seed
+php artisan migrate            # jangan migrate:fresh: perintah itu menghapus semua data
+php artisan db:seed            # hanya untuk database baru yang masih kosong
 npm run dev            # atau: npm run build
 ```
 
@@ -25,7 +26,7 @@ AMIKOM_STAT_MODE=demo   # tampilkan angka desain (1.850+ usaha, 34 provinsi, 18.
 - `resources/css/app.css` dan `resources/js/app.js` ditimpa.
 
 ## Perilaku
-- Login satu input: email → `users.email`, selain itu → `alumni_profiles.nim`. Maks. 5 percobaan/menit per akun+IP. Akun `suspended` ditolak; akun `pending` boleh masuk.
+- Login satu input: email → `users.email`, selain itu → `alumni_profiles.nim`. Gagal 5 kali berurutan mengunci akun 15 menit (hitungan email dan NIM digabung). Akun `suspended` ditolak; akun `pending` boleh masuk.
 - Registrasi alumni: user (`pending`) + profil dibuat dalam satu transaksi; ijazah disimpan di disk privat `storage/app/private/private/ijazah/`. No. WA dinormalisasi ke `62…`.
 - Registrasi masyarakat: akun langsung `active` + `approved`. No. telepon dan gender opsional (sesuai kolom nullable).
 - Foto sampul usaha yang filenya belum ada diganti placeholder berwarna klaster.

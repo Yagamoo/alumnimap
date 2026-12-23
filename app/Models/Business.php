@@ -225,13 +225,38 @@ class Business extends Model
             'Titik koordinat peta' => filled($this->latitude) && filled($this->longitude),
             'Nomor WhatsApp bisnis' => filled($this->kontak_bisnis),
             'Email bisnis' => filled($this->email_bisnis),
-            'Nomor NIB' => filled($this->nomor_nib),
-            'Berkas NIB' => filled($this->file_nib),
         ];
 
         $kurang = array_keys(array_filter($cek, fn ($ok) => ! $ok));
 
         return ['persen' => (int) round((count($cek) - count($kurang)) / count($cek) * 100), 'kurang' => $kurang];
+    }
+
+    /**
+     * Syarat pengajuan yang belum terpenuhi. Harus sejalan dengan UsahaRequest::rules().
+     *
+     * @return string[]
+     */
+    public function kurangUntukDiajukan(): array
+    {
+        $cek = [
+            'klaster industri' => filled($this->category_id),
+            'bentuk usaha' => filled($this->bentuk_usaha),
+            'deskripsi (minimal 30 karakter)' => Str::length((string) $this->deskripsi) >= 30,
+            'provinsi' => filled($this->provinsi),
+            'kota/kabupaten' => filled($this->kota_kabupaten),
+            'alamat lengkap (minimal 10 karakter)' => Str::length((string) $this->alamat_lengkap) >= 10,
+            'titik peta' => filled($this->latitude) && filled($this->longitude),
+            'nomor WhatsApp' => filled($this->kontak_bisnis),
+            'NIB (nomor dan berkas harus lengkap)' => filled($this->nomor_nib) === filled($this->file_nib),
+        ];
+
+        return array_keys(array_filter($cek, fn ($ok) => ! $ok));
+    }
+
+    public function pemilikDisuspend(): bool
+    {
+        return (bool) $this->alumniProfile?->user?->isSuspended();
     }
 
     // ---------------------------------------------------------------- Relasi

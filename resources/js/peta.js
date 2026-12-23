@@ -20,7 +20,7 @@ export function petaTampil({ lat, lng, warna = '#581C87', zoom = 15 }) {
 export function usahaForm(cfg) {
     return {
         langkah: cfg.langkah ?? 1,
-        nama: '',
+        nama: cfg.nama ?? '',
         deskripsi: cfg.deskripsi ?? '',
         tags: cfg.tags ?? [],
         tagBaru: '',
@@ -46,6 +46,14 @@ export function usahaForm(cfg) {
             this.$watch('langkah', (v) => v === 2 && this.$nextTick(() => this.mulaiPeta()));
             if (this.langkah === 2) this.$nextTick(() => this.mulaiPeta());
             this.$watch('radius', () => this.gambarRadius());
+        },
+
+        /** Isian wajib bisa berada di langkah yang tersembunyi: buka langkahnya supaya pesan browser terlihat. */
+        keIsianSalah(e) {
+            const n = Number(e.target.closest('[data-langkah]')?.dataset.langkah);
+            if (!n || n === this.langkah) return;
+            this.langkah = n;
+            this.$nextTick(() => e.target.reportValidity());
         },
 
         tambahTag() {
@@ -138,7 +146,6 @@ export function usahaForm(cfg) {
                 'Titik koordinat peta': this.lat !== '' && this.lng !== '',
                 'Nomor WhatsApp bisnis': isi('kontak_bisnis'),
                 'Email bisnis': isi('email_bisnis'),
-                'Nomor NIB': isi('nomor_nib'),
             };
             const kunci = Object.keys(cek);
             this.kurang = kunci.filter((k) => !cek[k]);

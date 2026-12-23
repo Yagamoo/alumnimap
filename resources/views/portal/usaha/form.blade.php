@@ -23,6 +23,7 @@
     }
     $konfig = [
         'langkah' => $langkahError,
+        'nama' => (string) $v('nama_usaha', ''),
         'lat' => $v('latitude') !== null ? (float) $v('latitude') : null,
         'lng' => $v('longitude') !== null ? (float) $v('longitude') : null,
         'radius' => (int) $v('radius_layanan_km', 25),
@@ -53,7 +54,7 @@
         <ul class="mt-1 list-inside list-disc">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
 @endif
 
-<form method="POST" enctype="multipart/form-data" x-data="usahaForm(@js($konfig))"
+<form method="POST" enctype="multipart/form-data" x-data="usahaForm(@js($konfig))" @invalid.capture="keIsianSalah($event)"
       action="{{ $edit ? route('portal.usaha.update', $usaha) : route('portal.usaha.store') }}" class="grid gap-6 lg:grid-cols-3">
     @csrf
     @if ($edit) @method('PUT') @endif
@@ -73,15 +74,15 @@
         </ol>
 
         {{-- Langkah 1: Identitas --}}
-        <section x-show="langkah === 1" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+        <section x-show="langkah === 1" data-langkah="1" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
             <div><label class="{{ $label }}" for="nama_usaha">Nama Usaha *</label>
                 <input id="nama_usaha" name="nama_usaha" value="{{ $v('nama_usaha') }}" required maxlength="150" class="{{ $input }}" x-model="nama"></div>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div><label class="{{ $label }}" for="bentuk_usaha">Bentuk Usaha</label>
                     <select id="bentuk_usaha" name="bentuk_usaha" class="{{ $input }}"><option value="">Pilih…</option>
                         @foreach (config('amikom.bentuk_usaha') as $k => $t)<option value="{{ $k }}" @selected($v('bentuk_usaha') === $k)>{{ $k }} — {{ $t }}</option>@endforeach</select></div>
-                <div><label class="{{ $label }}" for="category_id">Klaster Industri</label>
-                    <select id="category_id" name="category_id" class="{{ $input }}"><option value="">Pilih…</option>
+                <div><label class="{{ $label }}" for="category_id">Klaster Industri *</label>
+                    <select id="category_id" name="category_id" required class="{{ $input }}"><option value="">Pilih…</option>
                         @foreach ($klaster as $k)<option value="{{ $k->id }}" @selected((int) $v('category_id') === $k->id)>{{ $k->nama_kategori }}</option>@endforeach</select></div>
                 <div><label class="{{ $label }}" for="tahun_berdiri">Tahun Berdiri</label>
                     <input id="tahun_berdiri" type="number" name="tahun_berdiri" value="{{ $v('tahun_berdiri') }}" min="1990" max="{{ date('Y') }}" class="{{ $input }}"></div>
@@ -108,12 +109,12 @@
                 <div><label class="{{ $label }}">Logo (JPG/PNG/WebP, maks. 2 MB)</label>
                     @if ($usaha->logoUrl())<img src="{{ $usaha->logoUrl() }}" alt="Logo saat ini" class="mb-2 size-16 rounded-xl object-cover">@endif
                     <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" class="block w-full text-sm"></div>
-                <div><label class="{{ $label }}">Foto Sampul</label>
+                <div><label class="{{ $label }}">Foto Sampul (JPG/PNG, maks. 3 MB)</label>
                     @if ($usaha->coverUrl())<img src="{{ $usaha->coverUrl() }}" alt="Sampul saat ini" class="mb-2 h-16 rounded-xl object-cover">@endif
-                    <input type="file" name="foto_sampul" accept=".jpg,.jpeg,.png,.webp" class="block w-full text-sm"></div>
+                    <input type="file" name="foto_sampul" accept=".jpg,.jpeg,.png" class="block w-full text-sm"></div>
             </div>
             <div>
-                <label class="{{ $label }}">Galeri Foto (maks. 4)</label>
+                <label class="{{ $label }}">Galeri Foto (maks. 4, JPG/PNG/WebP, masing-masing 2 MB)</label>
                 @if ($galeriLama->isNotEmpty())
                     <div class="mb-2 flex flex-wrap gap-3">
                         @foreach ($galeriLama as $g)
@@ -136,7 +137,8 @@
                 <div><label class="{{ $label }}" for="kecamatan">Kecamatan</label><input id="kecamatan" name="kecamatan" value="{{ $v('kecamatan') }}" class="{{ $input }}"></div>
                 <div><label class="{{ $label }}" for="kode_pos">Kode Pos</label><input id="kode_pos" name="kode_pos" value="{{ $v('kode_pos') }}" inputmode="numeric" maxlength="5" class="{{ $input }}"></div>
             </div>
-            <div><label class="{{ $label }}" for="alamat_lengkap">Alamat Lengkap</label><textarea id="alamat_lengkap" name="alamat_lengkap" rows="2" class="{{ $input }}">{{ $v('alamat_lengkap') }}</textarea></div>
+            <div><label class="{{ $label }}" for="alamat_lengkap">Alamat Lengkap</label><textarea id="alamat_lengkap" name="alamat_lengkap" rows="2" maxlength="500" class="{{ $input }}">{{ $v('alamat_lengkap') }}</textarea>
+                <p class="mt-1 text-xs text-slate-500">10–500 karakter untuk diajukan.</p></div>
 
             <div>
                 <div class="mb-1.5 flex items-center justify-between"><label class="{{ $label }} !mb-0">Titik Lokasi di Peta</label>
@@ -181,8 +183,9 @@
 
         {{-- Langkah 4: Legalitas --}}
         <section x-show="langkah === 4" x-cloak class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-            <div><label class="{{ $label }}" for="nomor_nib">Nomor Induk Berusaha (NIB) — 13 digit</label>
+            <div><label class="{{ $label }}" for="nomor_nib">Nomor Induk Berusaha (NIB) — opsional, 13 digit</label>
                 <input id="nomor_nib" name="nomor_nib" value="{{ $v('nomor_nib') }}" inputmode="numeric" maxlength="13" class="{{ $input }} font-mono"></div>
+            <p class="rounded-xl bg-purple-50 p-3 text-xs text-purple-900">NIB tidak wajib. Jika diisi, nomor dan berkasnya harus lengkap. Mengosongkan nomor NIB juga menghapus berkasnya.</p>
             <div><label class="{{ $label }}">Berkas NIB (PDF/JPG/PNG, maks. 4 MB)</label>
                 @if ($usaha->file_nib)<p class="mb-2 text-xs text-emerald-700">✓ Berkas sudah terunggah. <a href="{{ route('portal.usaha.nib', $usaha) }}" target="_blank" class="font-bold underline">Lihat</a> — unggah baru hanya jika ingin mengganti.</p>@endif
                 <input type="file" name="file_nib" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm">
@@ -196,8 +199,12 @@
                 <button type="button" x-show="langkah < 4" @click="langkah++" class="rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white">Lanjut</button>
             </div>
             <div class="flex gap-2">
-                <button name="aksi" value="draft" class="rounded-full border border-purple-200 bg-white px-5 py-2.5 text-sm font-bold text-purple-900">Simpan Draft</button>
-                <button name="aksi" value="ajukan" class="rounded-full bg-purple-900 px-5 py-2.5 text-sm font-bold text-white">Ajukan Verifikasi</button>
+                @if ($usaha->status_verifikasi === 'approved')
+                    <button name="aksi" value="draft" class="rounded-full bg-purple-900 px-5 py-2.5 text-sm font-bold text-white">Simpan Perubahan</button>
+                @else
+                    <button name="aksi" value="draft" class="rounded-full border border-purple-200 bg-white px-5 py-2.5 text-sm font-bold text-purple-900">Simpan Draft</button>
+                    <button name="aksi" value="ajukan" class="rounded-full bg-purple-900 px-5 py-2.5 text-sm font-bold text-white">Ajukan Verifikasi</button>
+                @endif
             </div>
         </div>
     </div>

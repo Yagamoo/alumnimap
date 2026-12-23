@@ -5,7 +5,7 @@
         <div class="relative">
             <x-icon name="lock" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
             <input id="password" name="password" x-model="password" :type="show ? 'text' : 'password'" type="password" required autocomplete="new-password"
-                   placeholder="Minimal 8 karakter"
+                   placeholder="8–64 karakter"
                    @class([
                        'w-full rounded-xl border bg-slate-100 py-3.5 pl-12 pr-12 text-[15px] text-slate-900 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-400',
                        'border-red-300' => $errors->has('password'),
@@ -27,6 +27,7 @@
                 @endfor
             </div>
         </div>
+        <p class="mt-2 text-xs text-slate-500">8–64 karakter, memuat huruf besar, huruf kecil, angka, dan karakter khusus (misalnya @, #, $, !).</p>
         <x-form.error name="password" />
     </div>
 

@@ -15,7 +15,7 @@ Alpine.data('passwordStrength', () => ({
         if (p.length >= 8) s++;
         if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
         if (/\d/.test(p)) s++;
-        if (/[^A-Za-z0-9]/.test(p) || p.length >= 12) s++;
+        if (/[^\p{L}\p{N}\s]/u.test(p)) s++;
         return s;
     },
     get label() {
@@ -64,8 +64,8 @@ Alpine.data('ijazahUpload', () => ({
             this.error = 'Format berkas harus PDF, JPG, atau PNG.';
             return this.reset();
         }
-        if (f.size > 5 * 1024 * 1024) {
-            this.error = 'Ukuran berkas maksimal 5 MB.';
+        if (f.size > 2 * 1024 * 1024) {
+            this.error = 'Ukuran berkas maksimal 2 MB.';
             return this.reset();
         }
         if (this.url) URL.revokeObjectURL(this.url);

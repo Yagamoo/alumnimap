@@ -62,7 +62,7 @@ class LandingDemoSeeder extends Seeder
                 'alumni_id' => $profil[$o]->id, 'category_id' => $kategori[$slug],
                 'deskripsi' => $desk, 'provinsi' => $prov, 'kota_kabupaten' => $kota, 'kecamatan' => $kec,
                 'alamat_lengkap' => "$kec, $kota, $prov", 'latitude' => $lat, 'longitude' => $lng,
-                'jam_operasional' => '09:00 - 17:00 WIB', 'kontak_bisnis' => '081234567890',
+                'jam_operasional' => '09:00 - 17:00 WIB', 'kontak_bisnis' => '6281234567890',
                 'foto_sampul' => 'businesses/covers/'.Str::slug($nama).'.jpg',
                 'tags' => $tags, 'status_verifikasi' => 'approved', 'is_featured' => $feat,
             ]);

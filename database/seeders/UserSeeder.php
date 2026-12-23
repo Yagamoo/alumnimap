@@ -48,7 +48,7 @@ class UserSeeder extends Seeder
                 'tahun_masuk' => 2021,
                 'tahun_lulus' => 2025,
                 'file_ijazah' => 'private/ijazah/jihan-ijazah.pdf',
-                'no_wa' => '081234567890',
+                'no_wa' => '6281234567890',
                 'status_verifikasi' => 'approved',
             ]
         );
@@ -75,7 +75,7 @@ class UserSeeder extends Seeder
                 'tahun_masuk' => 2022,
                 'tahun_lulus' => 2026,
                 'file_ijazah' => 'private/ijazah/iqbal-ijazah.pdf',
-                'no_wa' => '081298765432',
+                'no_wa' => '6281298765432',
                 'status_verifikasi' => 'pending',
             ]
         );
@@ -96,7 +96,7 @@ class UserSeeder extends Seeder
             ['user_id' => $masyarakatUser->id],
             [
                 'nama' => 'Budi Santoso',
-                'no_telp' => '085612345678',
+                'no_telp' => '6285612345678',
                 'gender' => 'L',
             ]
         );

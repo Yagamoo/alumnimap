@@ -99,14 +99,9 @@ class UsahaController extends Controller
         Gate::authorize('update', $business);
         abort_unless(in_array($business->status_verifikasi, ['draft', 'rejected']), 403);
 
-        $kurang = collect([
-            'category_id' => 'klaster industri', 'deskripsi' => 'deskripsi', 'alamat_lengkap' => 'alamat lengkap',
-            'latitude' => 'titik peta', 'kontak_bisnis' => 'nomor WhatsApp', 'nomor_nib' => 'nomor NIB', 'file_nib' => 'berkas NIB',
-        ])->filter(fn ($label, $kolom) => blank($business->{$kolom}))->values();
-
-        if ($kurang->isNotEmpty()) {
+        if ($kurang = $business->kurangUntukDiajukan()) {
             return redirect()->route('portal.usaha.edit', $business)
-                ->with('error', 'Lengkapi dulu: '.$kurang->implode(', ').'.');
+                ->with('error', 'Lengkapi dulu: '.implode(', ', $kurang).'.');
         }
 
         $business->update(['status_verifikasi' => 'pending', 'alasan_penolakan' => null]);
@@ -146,7 +141,7 @@ class UsahaController extends Controller
         return $b->nama_usaha !== $r->input('nama_usaha')
             || ($r->filled('latitude') && round((float) $b->latitude, 5) !== round((float) $r->input('latitude'), 5))
             || ($r->filled('longitude') && round((float) $b->longitude, 5) !== round((float) $r->input('longitude'), 5))
-            || ($r->filled('nomor_nib') && $b->nomor_nib !== $r->input('nomor_nib'))
+            || ($b->nomor_nib ?: null) !== $r->input('nomor_nib')
             || $r->hasFile('file_nib');
     }
 
@@ -170,10 +165,12 @@ class UsahaController extends Controller
             }
         }
 
+        // Berkas lama dihapus saat diganti atau saat nomor NIB dikosongkan.
+        if ($b->file_nib && ($r->hasFile('file_nib') || blank($b->nomor_nib))) {
+            Storage::disk('local')->delete($b->file_nib);
+            $b->file_nib = null;
+        }
         if ($r->hasFile('file_nib')) {
-            if ($b->file_nib) {
-                Storage::disk('local')->delete($b->file_nib);
-            }
             $b->file_nib = $r->file('file_nib')->store('nib', 'local');
         }
 

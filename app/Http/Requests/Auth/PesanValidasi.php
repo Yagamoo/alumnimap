@@ -17,13 +17,27 @@ trait PesanValidasi
             'confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'accepted' => 'Anda harus menyetujui pernyataan ini.',
             'password.min' => 'Kata sandi minimal :min karakter.',
-            'password.regex' => 'Kata sandi harus memuat huruf besar, huruf kecil, dan angka.',
+            'password.regex' => 'Kata sandi harus memuat huruf besar, huruf kecil, angka, dan karakter khusus (misalnya @, #, $, !).',
         ];
     }
 
-    /** Aturan kata sandi: min 8, huruf besar, huruf kecil, angka. */
+    /** Aturan kata sandi: 8-64 karakter, huruf besar, huruf kecil, angka, karakter khusus. */
     protected function aturanPassword(): array
     {
-        return ['required', 'string', 'min:8', 'regex:/[a-z]/', 'regex:/[A-Z]/', 'regex:/\d/', 'confirmed'];
+        return [
+            'required', 'string', 'min:8', 'max:64',
+            'regex:/[a-z]/', 'regex:/[A-Z]/', 'regex:/\d/', 'regex:/[^\p{L}\p{N}\s]/u', 'confirmed',
+        ];
+    }
+
+    /** Nama orang: huruf, spasi, titik, koma, apostrof, tanda hubung (gelar seperti "S.Kom." diterima). */
+    protected function aturanNama(): array
+    {
+        return ['required', 'string', 'max:150', "regex:/^(?=.*\p{L})[\p{L}\p{M} .,'’\-]+$/u"];
+    }
+
+    protected function pesanNama(): string
+    {
+        return 'Nama hanya boleh berisi huruf, spasi, titik, koma, apostrof, dan tanda hubung.';
     }
 }

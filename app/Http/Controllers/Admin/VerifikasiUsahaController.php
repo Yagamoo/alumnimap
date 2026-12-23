@@ -17,6 +17,8 @@ class VerifikasiUsahaController extends Controller
 {
     private const TAB = ['menunggu' => 'pending', 'terverifikasi' => 'approved', 'ditolak' => 'rejected'];
 
+    private const BUKAN_PENDING = 'Hanya usaha yang menunggu verifikasi yang dapat disetujui atau ditolak.';
+
     public function index(Request $request): View
     {
         $tab = array_key_exists($request->query('tab'), self::TAB) || $request->query('tab') === 'semua' ? $request->query('tab') : 'menunggu';
@@ -56,6 +58,12 @@ class VerifikasiUsahaController extends Controller
     public function setujui(Request $request, Business $business): RedirectResponse
     {
         $data = $request->validate(['catatan_internal' => ['nullable', 'string', 'max:1000']]);
+        if ($business->status_verifikasi !== 'pending') {
+            return back()->with('error', self::BUKAN_PENDING);
+        }
+        if ($business->pemilikDisuspend()) {
+            return back()->with('error', 'Usaha tidak dapat disetujui karena akun pemiliknya sedang disuspend.');
+        }
         $this->setujuiSatu($business, $data['catatan_internal'] ?? null);
 
         return back()->with('success', "Usaha {$business->nama_usaha} disetujui dan tampil di peta.");
@@ -68,6 +76,9 @@ class VerifikasiUsahaController extends Controller
             'catatan_internal' => ['nullable', 'string', 'max:1000'],
         ], ['alasan_penolakan.required' => 'Alasan penolakan wajib diisi.', 'alasan_penolakan.min' => 'Alasan penolakan minimal 5 karakter.']);
 
+        if ($business->status_verifikasi !== 'pending') {
+            return back()->with('error', self::BUKAN_PENDING);
+        }
         $this->tolakSatu($business, $data['alasan_penolakan'], $data['catatan_internal'] ?? null);
 
         return back()->with('success', "Usaha {$business->nama_usaha} ditolak.");
@@ -82,12 +93,21 @@ class VerifikasiUsahaController extends Controller
             'alasan_penolakan' => ['required_if:aksi,tolak', 'nullable', 'string', 'min:5', 'max:500'],
         ], ['ids.required' => 'Pilih minimal satu usaha.', 'alasan_penolakan.required_if' => 'Alasan penolakan wajib diisi.']);
 
-        $usaha = Business::whereIn('id', $data['ids'])->where('status_verifikasi', 'pending')->get();
+        $setujui = $data['aksi'] === 'setujui';
+        [$dilewati, $usaha] = Business::with('alumniProfile.user')
+            ->whereIn('id', $data['ids'])->where('status_verifikasi', 'pending')->get()
+            ->partition(fn (Business $b) => $setujui && $b->pemilikDisuspend());
+
         foreach ($usaha as $b) {
-            $data['aksi'] === 'setujui' ? $this->setujuiSatu($b) : $this->tolakSatu($b, $data['alasan_penolakan']);
+            $setujui ? $this->setujuiSatu($b) : $this->tolakSatu($b, $data['alasan_penolakan']);
         }
 
-        return back()->with('success', $usaha->count().' usaha '.($data['aksi'] === 'setujui' ? 'disetujui' : 'ditolak').'.');
+        $pesan = $usaha->count().' usaha '.($setujui ? 'disetujui' : 'ditolak').'.';
+        if ($dilewati->isNotEmpty()) {
+            $pesan .= " {$dilewati->count()} usaha dilewati karena akun pemiliknya disuspend.";
+        }
+
+        return back()->with($usaha->isEmpty() && $dilewati->isNotEmpty() ? 'error' : 'success', $pesan);
     }
 
     private function setujuiSatu(Business $b, ?string $catatan = null): void

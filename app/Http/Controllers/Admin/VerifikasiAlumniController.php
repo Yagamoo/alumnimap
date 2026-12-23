@@ -16,6 +16,8 @@ class VerifikasiAlumniController extends Controller
 {
     private const TAB = ['menunggu' => 'pending', 'terverifikasi' => 'approved', 'ditolak' => 'rejected'];
 
+    private const BUKAN_PENDING = 'Hanya alumni yang menunggu verifikasi yang dapat disetujui atau ditolak.';
+
     public function index(Request $request): View
     {
         $tab = array_key_exists($request->query('tab'), self::TAB) || $request->query('tab') === 'semua' ? $request->query('tab') : 'menunggu';
@@ -65,6 +67,9 @@ class VerifikasiAlumniController extends Controller
     public function setujui(Request $request, AlumniProfile $profile): RedirectResponse
     {
         $data = $request->validate(['catatan_internal' => ['nullable', 'string', 'max:1000']]);
+        if ($profile->status_verifikasi !== 'pending') {
+            return back()->with('error', self::BUKAN_PENDING);
+        }
         $this->setujuiSatu($profile, $data['catatan_internal'] ?? null);
 
         return back()->with('success', "Alumni {$profile->nama_lengkap} disetujui.");
@@ -77,6 +82,9 @@ class VerifikasiAlumniController extends Controller
             'catatan_internal' => ['nullable', 'string', 'max:1000'],
         ], ['alasan_penolakan.required' => 'Alasan penolakan wajib diisi.', 'alasan_penolakan.min' => 'Alasan penolakan minimal 5 karakter.']);
 
+        if ($profile->status_verifikasi !== 'pending') {
+            return back()->with('error', self::BUKAN_PENDING);
+        }
         $this->tolakSatu($profile, $data['alasan_penolakan'], $data['catatan_internal'] ?? null);
 
         return back()->with('success', "Alumni {$profile->nama_lengkap} ditolak.");
@@ -107,7 +115,11 @@ class VerifikasiAlumniController extends Controller
                 'verified_at' => now(), 'verified_by' => auth()->id(),
                 'catatan_internal' => $catatan ?? $p->catatan_internal,
             ]);
-            $p->user->update(['status_verifikasi' => 'approved', 'status_akun' => 'active']);
+            // Persetujuan ijazah tidak mencabut suspend akun.
+            $p->user->update([
+                'status_verifikasi' => 'approved',
+                'status_akun' => $p->user->isSuspended() ? 'suspended' : 'active',
+            ]);
             AuditLog::catat('alumni.setujui', $p, "Menyetujui alumni {$p->nama_lengkap} (NIM {$p->nim})");
         });
         Whatsapp::alumniDisetujui($p->nama_lengkap, $p->no_wa);

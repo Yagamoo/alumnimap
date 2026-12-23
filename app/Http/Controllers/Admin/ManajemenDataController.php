@@ -92,6 +92,10 @@ class ManajemenDataController extends Controller
     {
         $data = $request->validate(['alasan' => ['required', 'string', 'min:5', 'max:500']], ['alasan.required' => 'Alasan suspend wajib diisi.']);
 
+        if ($business->status_verifikasi !== 'approved') {
+            return back()->with('error', 'Hanya usaha terverifikasi yang dapat disuspend.');
+        }
+
         $business->update(['status_verifikasi' => 'suspended', 'suspended_at' => now(), 'alasan_suspend' => $data['alasan']]);
         AuditLog::catat('usaha.suspend', $business, "Menyuspend usaha {$business->nama_usaha}: {$data['alasan']}");
         if ($p = $business->alumniProfile) {
@@ -103,6 +107,13 @@ class ManajemenDataController extends Controller
 
     public function aktifkanUsaha(Business $business): RedirectResponse
     {
+        if ($business->status_verifikasi !== 'suspended') {
+            return back()->with('error', 'Hanya usaha yang sedang disuspend yang dapat diaktifkan.');
+        }
+        if ($business->pemilikDisuspend()) {
+            return back()->with('error', 'Akun pemilik usaha ini masih disuspend. Aktifkan akunnya terlebih dahulu.');
+        }
+
         $business->update(['status_verifikasi' => 'approved', 'suspended_at' => null, 'alasan_suspend' => null]);
         AuditLog::catat('usaha.aktifkan', $business, "Mengaktifkan kembali usaha {$business->nama_usaha}");
 

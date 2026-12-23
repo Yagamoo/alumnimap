@@ -19,6 +19,12 @@ class UsahaRequest extends FormRequest
         return $this->input('aksi') === 'ajukan';
     }
 
+    /** Data wajib lengkap saat diajukan dan pada setiap penyimpanan usaha yang sudah tampil di peta. */
+    private function harusLengkap(): bool
+    {
+        return $this->ajukan() || $this->usaha()?->status_verifikasi === 'approved';
+    }
+
     /** Usaha yang sedang diedit (null saat tambah). */
     public function usaha(): ?Business
     {
@@ -49,7 +55,7 @@ class UsahaRequest extends FormRequest
 
     public function rules(): array
     {
-        $wajib = $this->ajukan() ? 'required' : 'nullable';
+        $wajib = $this->harusLengkap() ? 'required' : 'nullable';
         $ada = $this->usaha();
         $gambar = ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048']; // SVG sengaja tidak diizinkan (risiko XSS)
 
@@ -57,7 +63,7 @@ class UsahaRequest extends FormRequest
             'aksi' => ['required', 'in:draft,ajukan'],
             'nama_usaha' => ['required', 'string', 'min:3', 'max:150'],
             'bentuk_usaha' => [$wajib, Rule::in(array_keys(config('amikom.bentuk_usaha')))],
-            'category_id' => [$wajib, 'nullable', 'exists:business_categories,id'],
+            'category_id' => ['required', 'exists:business_categories,id'],
             'tahun_berdiri' => ['nullable', 'integer', 'between:1990,'.date('Y')],
             'jumlah_karyawan' => ['nullable', Rule::in(array_keys(config('amikom.jumlah_karyawan')))],
             'slogan' => ['nullable', 'string', 'max:150'],
@@ -66,7 +72,7 @@ class UsahaRequest extends FormRequest
             'tags.*' => ['string', 'max:30'],
 
             'logo' => ['nullable', 'file', ...$gambar],
-            'foto_sampul' => ['nullable', 'file', ...$gambar],
+            'foto_sampul' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png', 'max:3072'],
             'galeri' => ['nullable', 'array', 'max:4'],
             'galeri.*' => ['file', ...$gambar],
             'hapus_galeri' => ['nullable', 'array'],
@@ -76,7 +82,7 @@ class UsahaRequest extends FormRequest
             'kota_kabupaten' => [$wajib, 'nullable', 'string', 'max:100'],
             'kecamatan' => ['nullable', 'string', 'max:100'],
             'kode_pos' => ['nullable', 'digits:5'],
-            'alamat_lengkap' => [$wajib, 'nullable', 'string', 'max:500'],
+            'alamat_lengkap' => [$wajib, 'nullable', 'string', ...($this->harusLengkap() ? ['min:10'] : []), 'max:500'],
             // Koordinat dibatasi wilayah Indonesia
             'latitude' => [$wajib, 'nullable', 'numeric', 'between:-11,6'],
             'longitude' => [$wajib, 'nullable', 'numeric', 'between:95,141'],
@@ -87,9 +93,10 @@ class UsahaRequest extends FormRequest
             'link_website_sosmed' => ['nullable', 'url', 'max:255'],
             'instagram' => ['nullable', 'string', 'max:60', 'regex:/^@?[A-Za-z0-9._]+$/'],
 
-            'nomor_nib' => [$wajib, 'nullable', 'digits:13'],
+            // NIB opsional, tetapi nomor dan berkasnya harus lengkap berpasangan.
+            'nomor_nib' => [Rule::requiredIf($this->hasFile('file_nib')), 'nullable', 'digits:13'],
             'file_nib' => [
-                $this->ajukan() && ! $ada?->file_nib ? 'required' : 'nullable',
+                $this->filled('nomor_nib') && ! $ada?->file_nib ? 'required' : 'nullable',
                 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096',
             ],
 
@@ -107,22 +114,44 @@ class UsahaRequest extends FormRequest
             'kota_kabupaten' => 'kota/kabupaten', 'alamat_lengkap' => 'alamat lengkap', 'latitude' => 'titik peta (latitude)',
             'longitude' => 'titik peta (longitude)', 'kontak_bisnis' => 'nomor WhatsApp bisnis', 'email_bisnis' => 'email bisnis',
             'link_website_sosmed' => 'tautan website', 'nomor_nib' => 'nomor NIB', 'file_nib' => 'berkas NIB',
-            'foto_sampul' => 'foto sampul', 'kode_pos' => 'kode pos', 'radius_layanan_km' => 'radius layanan',
+            'logo' => 'logo', 'foto_sampul' => 'foto sampul', 'galeri.*' => 'foto galeri', 'slogan' => 'slogan', 'tags.*' => 'tag layanan',
+            'provinsi' => 'provinsi', 'kecamatan' => 'kecamatan', 'instagram' => 'username Instagram', 'kode_pos' => 'kode pos', 'radius_layanan_km' => 'radius layanan',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'required' => ':Attribute wajib diisi untuk mengajukan verifikasi.',
-            'nama_usaha.required' => 'Nama usaha wajib diisi.',
+            'required' => ':Attribute wajib diisi.',
+            'category_id.required' => 'Klaster industri wajib dipilih.',
+            'nomor_nib.required' => 'Nomor NIB wajib diisi jika berkas NIB diunggah.',
+            'file_nib.required' => 'Berkas NIB wajib diunggah jika nomor NIB diisi.',
             'min' => ':Attribute minimal :min karakter.',
-            'max.string' => ':Attribute maksimal :max karakter.',
-            'max.file' => 'Ukuran :attribute maksimal :max KB.',
+            // Aturan ukuran memakai larik per tipe data; kunci seperti "max.string" tidak dikenali Laravel.
+            'max' => [
+                'string' => ':Attribute maksimal :max karakter.',
+                'array' => ':Attribute maksimal :max buah.',
+                'file' => 'Ukuran :attribute maksimal :max KB.',
+                'numeric' => ':Attribute maksimal :max.',
+            ],
+            'logo.max' => 'Ukuran logo maksimal 2 MB.',
+            'foto_sampul.max' => 'Ukuran foto sampul maksimal 3 MB.',
+            'galeri.*.max' => 'Ukuran setiap foto galeri maksimal 2 MB.',
+            'file_nib.max' => 'Ukuran berkas NIB maksimal 4 MB.',
+            'uploaded' => ':Attribute gagal diunggah. Periksa ukuran berkasnya.',
+            'file' => ':Attribute harus berupa berkas.',
+            'string' => ':Attribute harus berupa teks.',
+            'integer' => ':Attribute harus berupa angka bulat.',
+            'numeric' => ':Attribute harus berupa angka.',
+            'in' => ':Attribute tidak valid.',
+            'exists' => ':Attribute tidak ditemukan.',
+            'date_format' => 'Format jam operasional harus JJ:MM.',
             'image' => ':Attribute harus berupa gambar.',
             'mimes' => 'Format :attribute harus :values.',
             'digits' => ':Attribute harus :digits digit angka.',
-            'between.numeric' => ':Attribute di luar jangkauan wilayah Indonesia.',
+            'between' => ':Attribute harus antara :min dan :max.',
+            'latitude.between' => ':Attribute di luar wilayah Indonesia.',
+            'longitude.between' => ':Attribute di luar wilayah Indonesia.',
             'kontak_bisnis.regex' => 'Nomor WhatsApp tidak valid.',
             'instagram.regex' => 'Username Instagram tidak valid.',
             'url' => 'Format :attribute tidak valid (awali dengan https://).',

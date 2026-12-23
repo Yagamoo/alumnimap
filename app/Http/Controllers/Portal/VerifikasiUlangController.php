@@ -27,8 +27,8 @@ class VerifikasiUlangController extends Controller
         abort_unless($profil->status_verifikasi === 'rejected', 403);
 
         $request->validate(
-            ['file_ijazah' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096']],
-            ['file_ijazah.required' => 'Berkas ijazah wajib diunggah.', 'file_ijazah.mimes' => 'Format berkas harus PDF, JPG, atau PNG.', 'file_ijazah.max' => 'Ukuran berkas maksimal 4 MB.']
+            ['file_ijazah' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048']],
+            ['file_ijazah.required' => 'Berkas ijazah wajib diunggah.', 'file_ijazah.mimes' => 'Format berkas harus PDF, JPG, atau PNG.', 'file_ijazah.max' => 'Ukuran berkas maksimal 2 MB.']
         );
 
         $path = $request->file('file_ijazah')->store('ijazah', 'local');
