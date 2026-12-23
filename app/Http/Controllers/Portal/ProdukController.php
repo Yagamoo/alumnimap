@@ -50,7 +50,13 @@ class ProdukController extends Controller
 
     public function update(ProdukRequest $request, Product $product): RedirectResponse
     {
-        $this->simpan($request, $product);
+        $stokTerbaru = $this->simpan($request, $product);
+
+        if ($stokTerbaru !== null) {
+            return back()
+                ->withInput(['stock' => $stokTerbaru, 'stock_awal' => $stokTerbaru] + $request->except('foto'))
+                ->withErrors(['stock' => "Stok berubah menjadi {$stokTerbaru} sejak form ini dibuka, kemungkinan karena ada pesanan. Perubahan belum disimpan. Stok terbaru sudah diisikan, periksa lagi lalu simpan."]);
+        }
 
         return $this->keDaftar($product->business_id, 'Perubahan produk tersimpan.');
     }
@@ -91,13 +97,32 @@ class ProdukController extends Controller
         Gate::authorize('kelolaKatalog', $product->business ?? abort(404));
     }
 
-    private function simpan(ProdukRequest $request, Product $product): void
+    /**
+     * Stok hanya ditulis jika penjual memang mengubahnya, supaya tidak menimpa pengurangan karena pesanan.
+     *
+     * @return ?int stok terbaru jika bentrok (tidak ada yang disimpan), atau null jika tersimpan
+     */
+    private function simpan(ProdukRequest $request, Product $product): ?int
     {
-        DB::transaction(function () use ($request, $product) {
-            $product->fill($request->safe()->except('foto'))->save();
+        return DB::transaction(function () use ($request, $product) {
+            $data = $request->safe()->except(['foto', 'stock_awal']);
+
+            if ($product->exists) {
+                $product = Product::lockForUpdate()->findOrFail($product->id);
+                $awal = (int) $request->validated('stock_awal');
+                if ((int) $data['stock'] === $awal) {
+                    unset($data['stock']);
+                } elseif ($product->stock !== $awal) {
+                    return $product->stock;
+                }
+            }
+
+            $product->fill($data)->save();
             foreach ($request->file('foto', []) as $berkas) {
                 $product->fotoProducts()->create(['foto_produk' => $berkas->store('produk', 'public')]);
             }
+
+            return null;
         });
     }
 

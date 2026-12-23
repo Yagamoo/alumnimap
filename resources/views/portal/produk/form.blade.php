@@ -28,8 +28,9 @@
             <x-form.error name="harga" /></div>
         <div><label class="{{ $label }}" for="stock">Stok *</label>
             <input id="stock" type="number" name="stock" value="{{ old('stock', $produk->stock) }}" required min="0" max="{{ \App\Http\Requests\Portal\ProdukRequest::MAKS_STOK }}" step="1" class="{{ $input }}">
+            @if ($produk->exists)<input type="hidden" name="stock_awal" value="{{ old('stock_awal', $produk->stock) }}">@endif
             <p class="mt-1 text-xs text-slate-500">Isi 0 jika habis. Produk tetap tampil dengan label "Stok habis".</p>
-            <x-form.error name="stock" /></div>
+            <x-form.error name="stock" /><x-form.error name="stock_awal" /></div>
     </div>
     <div><label class="{{ $label }}" for="foto">Tambah Foto (jpg, jpeg, png, maks. 2 MB per foto)</label>
         @if ($sisa > 0)

@@ -121,7 +121,7 @@ class ProdukTest extends TestCase
         Storage::disk('public')->assertExists($produk->fotoProducts->pluck('foto_produk')->all());
 
         $this->get(route('portal.produk.edit', $produk))->assertOk()->assertSee('value="85000"', false);
-        $this->put(route('portal.produk.update', $produk), $this->isian(['nama_produk' => 'Nama Baru', 'stock' => 0, 'is_active' => '0']))->assertSessionHasNoErrors();
+        $this->put(route('portal.produk.update', $produk), $this->isian(['stock_awal' => 15, 'nama_produk' => 'Nama Baru', 'stock' => 0, 'is_active' => '0']))->assertSessionHasNoErrors();
         $produk->refresh();
         $this->assertSame(['Nama Baru', 0, false], [$produk->nama_produk, $produk->stock, $produk->is_active]);
     }
@@ -144,6 +144,47 @@ class ProdukTest extends TestCase
         $this->tambah(['harga' => '999999999', 'stock' => '1000000'])->assertSessionHasNoErrors();
     }
 
+    // ------------------------------------------------------------ Stok saat ada pesanan masuk
+
+    public function test_stok_yang_tidak_diubah_penjual_tidak_menimpa_stok_terbaru(): void
+    {
+        $produk = $this->buatProduk($this->usaha, ['stock' => 10]);
+        $this->get(route('portal.produk.edit', $produk))->assertSee('name="stock_awal" value="10"', false);
+        $produk->decrement('stock', 3); // pesanan masuk saat form terbuka
+
+        $this->put(route('portal.produk.update', $produk), $this->isian(['nama_produk' => 'Nama Baru', 'stock' => 10, 'stock_awal' => 10]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['Nama Baru', 7], [$produk->fresh()->nama_produk, $produk->fresh()->stock]);
+    }
+
+    public function test_perubahan_stok_ditolak_jika_stok_sudah_berbeda_dan_stok_terbaru_ditampilkan(): void
+    {
+        $produk = $this->buatProduk($this->usaha, ['stock' => 10]);
+        $produk->decrement('stock', 3);
+        $edit = route('portal.produk.edit', $produk);
+
+        $this->from($edit)->put(route('portal.produk.update', $produk), $this->isian(['nama_produk' => 'Nama Baru', 'stock' => 20, 'stock_awal' => 10, 'foto' => $this->foto(1)]))
+            ->assertRedirect($edit)->assertSessionHasErrors('stock');
+        $this->assertSame(['Kopi Susu', 7, 0], [$produk->fresh()->nama_produk, $produk->fresh()->stock, $produk->fotoProducts()->count()]);
+        $this->get($edit)->assertSee('name="stock_awal" value="7"', false)->assertSee('name="stock" value="7"', false)->assertSee('Nama Baru');
+
+        // Mengirim ulang dengan stok terbaru sebagai acuan berhasil.
+        $this->put(route('portal.produk.update', $produk), $this->isian(['stock' => 20, 'stock_awal' => 7]))->assertSessionHasNoErrors();
+        $this->assertSame(20, $produk->fresh()->stock);
+    }
+
+    public function test_kesalahan_di_kolom_lain_tidak_menghilangkan_stok_awal(): void
+    {
+        $produk = $this->buatProduk($this->usaha, ['stock' => 10]);
+        $edit = route('portal.produk.edit', $produk);
+        $this->from($edit)->put(route('portal.produk.update', $produk), $this->isian(['harga' => '1', 'stock' => 10, 'stock_awal' => 10]))->assertSessionHasErrors('harga');
+        $produk->decrement('stock', 3);
+
+        $this->get($edit)->assertSee('name="stock_awal" value="10"', false);
+        $this->put(route('portal.produk.update', $produk), $this->isian(['stock_awal' => null]))->assertSessionHasErrors('stock_awal');
+    }
+
     // ------------------------------------------------------------ Foto
 
     public function test_format_dan_ukuran_foto_diperiksa(): void
@@ -164,9 +205,9 @@ class ProdukTest extends TestCase
         $this->tambah(['foto' => $this->foto(4)])->assertSessionHasNoErrors();
         $produk = Product::sole();
 
-        $this->put(route('portal.produk.update', $produk), $this->isian(['foto' => $this->foto(2)]))->assertSessionHasErrors('foto');
-        $this->put(route('portal.produk.update', $produk), $this->isian(['foto' => $this->foto(1)]))->assertSessionHasNoErrors();
-        $this->put(route('portal.produk.update', $produk), $this->isian(['foto' => $this->foto(1)]))->assertSessionHasErrors('foto');
+        $this->put(route('portal.produk.update', $produk), $this->isian(['stock_awal' => 15, 'foto' => $this->foto(2)]))->assertSessionHasErrors('foto');
+        $this->put(route('portal.produk.update', $produk), $this->isian(['stock_awal' => 15, 'foto' => $this->foto(1)]))->assertSessionHasNoErrors();
+        $this->put(route('portal.produk.update', $produk), $this->isian(['stock_awal' => 15, 'foto' => $this->foto(1)]))->assertSessionHasErrors('foto');
 
         $this->assertSame(5, $produk->fotoProducts()->count());
     }

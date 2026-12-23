@@ -32,6 +32,8 @@ class ProdukRequest extends FormRequest
             'deskripsi_produk' => ['nullable', 'string', 'max:2000'],
             'harga' => ['bail', 'required', 'integer', 'between:100,'.Rupiah::MAKS],
             'stock' => ['bail', 'required', 'integer', 'between:0,'.self::MAKS_STOK],
+            // Stok saat form dibuka, untuk mengenali perubahan karena pesanan.
+            'stock_awal' => $this->route('product') ? ['required', 'integer'] : ['exclude'],
             'is_active' => ['required', 'boolean'],
             'foto' => ['nullable', 'array', 'max:'.max(0, $sisaFoto)],
             'foto.*' => ['bail', 'file', 'mimes:jpg,jpeg,png', 'image', 'max:2048'],
@@ -51,6 +53,8 @@ class ProdukRequest extends FormRequest
             'stock.required' => 'Stok wajib diisi.',
             'stock.integer' => 'Stok harus bilangan bulat.',
             'stock.between' => 'Stok harus antara 0 dan 1.000.000.',
+            'stock_awal.required' => 'Data stok tidak lengkap. Muat ulang halaman ini.',
+            'stock_awal.integer' => 'Data stok tidak valid. Muat ulang halaman ini.',
             'is_active.required' => 'Status produk wajib dipilih.',
             'is_active.boolean' => 'Status produk tidak valid.',
             'foto.array' => 'Foto produk tidak valid.',

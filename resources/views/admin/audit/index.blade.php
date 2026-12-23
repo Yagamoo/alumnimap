@@ -19,7 +19,7 @@
         <tbody class="divide-y divide-slate-100">
         @forelse ($log as $l)
             <tr>
-                <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{{ $l->created_at?->timezone('Asia/Jakarta')->format('d M Y H:i') }}</td>
+                <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{{ $l->created_at?->translatedFormat('d M Y H:i') }}</td>
                 <td class="px-4 py-3">{{ $l->user?->display_name ?? 'Sistem' }}</td>
                 <td class="px-4 py-3 font-semibold text-slate-800">{{ $l->meta()[0] }}</td>
                 <td class="px-4 py-3 text-slate-600">{{ $l->keterangan }}</td>
