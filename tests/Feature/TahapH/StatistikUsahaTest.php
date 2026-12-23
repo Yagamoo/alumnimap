@@ -318,5 +318,8 @@ class StatistikUsahaTest extends TestCase
         $r = $this->actingAs($this->penjual)->get(route('portal.dashboard'))->assertOk()->assertSee(route('portal.statistik'), false)->assertSee('Lihat statistik');
         $this->assertSame([5, 1, 0], [$r->viewData('stat')['dilihat'], $r->viewData('stat')['rute'], $r->viewData('stat')['kontak']]);
         $this->assertSame([2, 0, 0, 0, 0, 3], array_column($r->viewData('grafik')['titik'], 'nilai'));
+
+        $this->catat('view_profile', '2026-12-23 08:00:00', 1200);
+        $this->get(route('portal.dashboard'))->assertSee('1.205');
     }
 }

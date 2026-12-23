@@ -29,8 +29,8 @@
 
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <x-ui.stat label="Usaha Aktif" :nilai="$stat['aktif']" ikon="store" warna="emerald" :catatan="'dari '.$stat['usaha'].' usaha'" />
-    <x-ui.stat label="Profil Dilihat" :nilai="$stat['dilihat']" ikon="eye" catatan="6 bulan terakhir" />
-    <x-ui.stat label="Klik Rute / Kontak" :nilai="$stat['rute'].' / '.$stat['kontak']" ikon="navigation" warna="blue" catatan="6 bulan terakhir" />
+    <x-ui.stat label="Profil Dilihat" :nilai="\App\Support\Statistik::format($stat['dilihat'])" ikon="eye" catatan="6 bulan terakhir" />
+    <x-ui.stat label="Klik Rute / Kontak" :nilai="\App\Support\Statistik::format($stat['rute']).' / '.\App\Support\Statistik::format($stat['kontak'])" ikon="navigation" warna="blue" catatan="6 bulan terakhir" />
     <x-ui.stat label="Rating Rata-rata" :nilai="$stat['ulasan'] ? number_format($stat['rating'], 1, ',', '') : '–'" ikon="star" warna="amber" :catatan="$stat['ulasan'].' ulasan'" />
 </div>
 
