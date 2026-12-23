@@ -5,6 +5,8 @@ Lembar ini diisi saat pengujian bersama pengguna. **Semua hasil masih kosong kar
 ## Petunjuk untuk pendamping
 
 ### Menyiapkan akun uji
+Lingkungan yang sudah disiapkan dan cara memakainya ada di [PERSIAPAN-UAT.md](PERSIAPAN-UAT.md).
+
 1. Pakai database khusus uji, bukan database yang berisi data asli. Pastikan Midtrans dalam mode sandbox.
 2. Siapkan satu akun per peserta. Jangan memakai satu akun bergantian, karena keranjang dan pesanannya akan tercampur.
 
@@ -12,7 +14,7 @@ Lembar ini diisi saat pengujian bersama pengguna. **Semua hasil masih kosong kar
 |---|---|
 | Masyarakat | Minimal 5 usaha terverifikasi dengan produk, dan satu kode voucher aktif. Peserta mendaftar sendiri |
 | Alumni | Akun alumni yang sudah disetujui, satu usaha terverifikasi, satu pesanan lunas yang belum diproses, dan saldo minimal Rp 50.000 |
-| Admin | Akun admin, satu alumni dan satu usaha yang menunggu, satu permintaan pembatalan, satu pengajuan pencairan, satu laporan, dan satu postingan forum yang melanggar |
+| Admin | Akun admin, satu alumni dan satu usaha yang menunggu, satu permintaan pembatalan, dua pengajuan pencairan (satu Diajukan, satu Diproses untuk D5), satu laporan, dan satu postingan forum yang melanggar |
 
 3. Untuk ijazah, siapkan gambar bertuliskan "CONTOH". Jangan memakai ijazah asli.
 4. Untuk pembayaran, siapkan kartu uji sandbox yang tertulis di CATATAN.md. Pendamping boleh membacakan nomornya.
