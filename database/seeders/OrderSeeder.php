@@ -58,6 +58,7 @@ class OrderSeeder extends Seeder
         MidtransPayment::updateOrCreate(
             ['order_id' => $order->id],
             [
+                'midtrans_order_id' => $order->order_number,
                 'snap_token' => 'sample-snap-token-alumnimap',
                 'transaction_id' => 'MID-TRX-20261207-0001',
                 'payment_type' => 'qris',

@@ -11,6 +11,7 @@ use App\Models\PromoVoucher;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * Semua perubahan pesanan yang berasal dari Midtrans. Pola tiap alur: hubungi Midtrans dulu tanpa
@@ -40,6 +41,9 @@ class Pembayaran
         if ($order->status_pembayaran !== 'pending' || ! $order->batas_bayar_at || $order->sudahLewatBatas()) {
             throw new PembayaranDitolak('Pesanan ini sudah tidak bisa dibayar.');
         }
+        if ($order->penanganan) {
+            throw new PembayaranDitolak('Pembayaran pesanan ini sedang ditinjau admin, jadi belum bisa dibayar lagi.');
+        }
         if ($token = $order->payment?->snap_token) {
             return $token;
         }
@@ -47,18 +51,20 @@ class Pembayaran
             throw new PembayaranDitolak('Sisa waktu bayar kurang dari '.self::MENIT_MINIMAL.' menit, jadi pembayaran baru tidak bisa dimulai. Silakan buat pesanan baru.');
         }
 
-        $baru = Midtrans::buatToken($order);
+        // Akhiran acak membuat nomornya tetap unik di akun Midtrans walau database diisi ulang.
+        $id = $order->order_number.'-'.Str::lower(Str::random(6));
+        $baru = Midtrans::buatToken($order, $id);
 
-        return DB::transaction(function () use ($order, $baru) {
+        return DB::transaction(function () use ($order, $id, $baru) {
             $terkunci = Order::lockForUpdate()->findOrFail($order->id);
             if ($terkunci->status_pembayaran !== 'pending') {
                 throw new PembayaranDitolak('Pesanan ini sudah tidak bisa dibayar.');
             }
-            $bayar = self::barisBayar($terkunci);
-            $bayar->snap_token ??= $baru; // permintaan bersamaan memakai token yang tersimpan lebih dulu
-            $bayar->save();
 
-            return $bayar->snap_token;
+            // Permintaan bersamaan memakai token yang tersimpan lebih dulu, lengkap dengan nomornya.
+            return $terkunci->payment()->firstOrCreate([], [
+                'midtrans_order_id' => $id, 'snap_token' => $baru, 'gross_amount' => $terkunci->total_bayar, 'transaction_status' => 'pending',
+            ])->snap_token;
         }, 5);
     }
 
@@ -69,7 +75,7 @@ class Pembayaran
      */
     public static function terimaNotifikasi(array $isi): void
     {
-        $order = Order::where('order_number', $isi['order_id'])->first();
+        $order = MidtransPayment::where('midtrans_order_id', $isi['order_id'])->first()?->order;
         if (! $order) {
             Log::info('Notifikasi Midtrans untuk pesanan yang tidak dikenal diabaikan.');
 
@@ -91,7 +97,7 @@ class Pembayaran
         $terhubung = true;
         if ($order->payment?->snap_token) {
             try {
-                if ($isi = Midtrans::status($order->order_number)) {
+                if ($isi = Midtrans::status($order->payment->midtrans_order_id)) {
                     self::terapkan($order, $isi, pasti: true);
                 }
             } catch (MidtransGagal $e) {
@@ -134,11 +140,12 @@ class Pembayaran
     public static function batalkan(Order $order): string
     {
         if ($order->status_pembayaran === 'pending' && $order->payment?->snap_token) {
+            $id = $order->payment->midtrans_order_id;
             try {
-                $isi = Midtrans::status($order->order_number);
+                $isi = Midtrans::status($id);
                 $terbuka = $isi && ! self::uangMasuk($isi) && ! in_array($isi['transaction_status'], self::GAGAL, true);
-                if ($terbuka && ! Midtrans::batalkan($order->order_number)) {
-                    $isi = Midtrans::status($order->order_number);
+                if ($terbuka && ! Midtrans::batalkan($id)) {
+                    $isi = Midtrans::status($id);
                     $terbuka = $isi && ! self::uangMasuk($isi) && ! in_array($isi['transaction_status'], self::GAGAL, true);
                     if ($terbuka) {
                         return 'gagal';
@@ -177,14 +184,14 @@ class Pembayaran
     {
         return DB::transaction(function () use ($order, $isi, $pasti) {
             $order = Order::lockForUpdate()->findOrFail($order->id);
-            $bayar = self::barisBayar($order);
+            $bayar = $order->payment()->firstOrFail();
             $status = $isi['transaction_status'];
             $masuk = self::uangMasuk($isi);
             $sama = $bayar->transaction_id === $isi['transaction_id'];
             $pernahMasuk = $sama && self::uangMasuk($bayar->raw_response ?? []);
 
             if ($masuk && ! self::nominalCocok($order, $isi)) {
-                Log::warning("Nominal Midtrans untuk {$order->order_number} tidak sama dengan total bayar. Diabaikan.");
+                self::tandai($order, 'perlu_admin', 'Uang yang diterima '.Rupiah::format($isi['gross_amount']).', berbeda dari total bayar '.Rupiah::format($order->total_bayar).'.');
 
                 return null;
             }
@@ -219,7 +226,7 @@ class Pembayaran
 
             if (in_array($status, ['expire', 'cancel'], true)) {
                 if (! $pasti) {
-                    return $order->order_number; // pembeli mungkin sudah pindah ke transaksi lain
+                    return $isi['order_id']; // pembeli mungkin sudah pindah ke transaksi lain
                 }
                 PembatalanPesanan::batalkan($order, $status);
             }
@@ -293,12 +300,6 @@ class Pembayaran
     private static function tungguHabis(Order $order): bool
     {
         return $order->batas_bayar_at->copy()->addHours(self::JAM_TUNGGU_MIDTRANS)->lt(now());
-    }
-
-    private static function barisBayar(Order $order): MidtransPayment
-    {
-        return $order->payment()->first()
-            ?? $order->payment()->make(['gross_amount' => $order->total_bayar, 'transaction_status' => 'pending']);
     }
 
     private static function catat(MidtransPayment $bayar, array $isi): void

@@ -15,8 +15,12 @@ class Midtrans
 
     private const DETIK_TUNGGU = 8;
 
-    /** @throws MidtransGagal */
-    public static function buatToken(Order $order): string
+    /**
+     * @param  string  $id  nomor pesanan di Midtrans, berbeda dari nomor invoice
+     *
+     * @throws MidtransGagal
+     */
+    public static function buatToken(Order $order, string $id): string
     {
         $menit = Checkout::JAM_BAYAR * 60;
         $barang = $order->items->map(fn ($i) => [
@@ -28,7 +32,7 @@ class Midtrans
         }
 
         $token = self::kirim('POST', config('midtrans.snap_url').'/v1/transactions', [
-            'transaction_details' => ['order_id' => $order->order_number, 'gross_amount' => (int) $order->total_bayar],
+            'transaction_details' => ['order_id' => $id, 'gross_amount' => (int) $order->total_bayar],
             'item_details' => $barang,
             'customer_details' => ['first_name' => $order->nama_pembeli, 'phone' => $order->no_wa_pembeli],
             'credit_card' => ['secure' => true],
@@ -43,7 +47,7 @@ class Midtrans
     }
 
     /**
-     * Status transaksi menurut nomor pesanan atau transaction_id.
+     * Status transaksi menurut midtrans_order_id atau transaction_id.
      *
      * @return ?array null jika pembeli belum memilih metode bayar
      *

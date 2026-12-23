@@ -67,7 +67,7 @@ class PembayaranTest extends TestCase
     private function isi(string $status, array $ubah = []): array
     {
         $d = [
-            'transaction_status' => $status, 'transaction_id' => 'trx-1', 'order_id' => $this->pesanan->order_number, 'gross_amount' => '18000.00',
+            'transaction_status' => $status, 'transaction_id' => 'trx-1', 'order_id' => $this->idMidtrans(), 'gross_amount' => '18000.00',
             'status_code' => ['pending' => '201', 'deny' => '202', 'expire' => '407'][$status] ?? '200', 'payment_type' => 'credit_card',
             'fraud_status' => 'accept', 'transaction_time' => '2026-12-23 10:05:00', ...$ubah,
         ];
@@ -77,12 +77,21 @@ class PembayaranTest extends TestCase
 
     private function webhook(string $status, array $ubah = [], int $kode = 200): void
     {
+        if (! $this->pesanan->payment()->exists()) {
+            $this->pasangToken();
+        }
         $this->postJson('/midtrans/notifikasi', $this->isi($status, $ubah))->assertStatus($kode);
     }
 
     private function pasangToken(): void
     {
-        $this->pesanan->payment()->create(['snap_token' => 'token-1', 'gross_amount' => 18000]);
+        $this->pesanan->payment()->create(['midtrans_order_id' => $this->idMidtrans(), 'snap_token' => 'token-1', 'gross_amount' => 18000]);
+        $this->pesanan->unsetRelation('payment');
+    }
+
+    private function idMidtrans(): string
+    {
+        return $this->pesanan->order_number.'-uji123';
     }
 
     /** Status pembayaran, status pesanan, stok, pemakaian voucher, dan penanda. */
@@ -101,7 +110,7 @@ class PembayaranTest extends TestCase
 
     private function nomor(string $aksi): string
     {
-        return "{$this->pesanan->order_number}/{$aksi}";
+        return "{$this->idMidtrans()}/{$aksi}";
     }
 
     // ------------------------------------------------------------ Token Snap
@@ -118,7 +127,8 @@ class PembayaranTest extends TestCase
         $this->assertSame('token-baru', $this->pesanan->payment->snap_token);
         Http::assertSentCount(1);
         Http::assertSent(function (Request $r) {
-            $this->assertSame(['order_id' => $this->pesanan->order_number, 'gross_amount' => 18000], $r['transaction_details']);
+            $this->assertSame(['order_id' => $this->pesanan->payment->midtrans_order_id, 'gross_amount' => 18000], $r['transaction_details']);
+            $this->assertMatchesRegularExpression("/^{$this->pesanan->order_number}-[a-z0-9]{6}$/", $r['transaction_details']['order_id']);
             $this->assertSame(18000, collect($r['item_details'])->sum(fn ($i) => $i['price'] * $i['quantity']));
             $this->assertSame(['start_time' => '2026-12-23 10:00:00 +0700', 'duration' => 1440, 'unit' => 'minutes'], $r['expiry']);
             $this->assertSame(['duration' => 1320, 'unit' => 'minutes'], $r['page_expiry']);
@@ -191,7 +201,6 @@ class PembayaranTest extends TestCase
 
     public function test_hanya_lunas_jika_semua_syarat_terpenuhi(): void
     {
-        $this->webhook('settlement', ['gross_amount' => '17999.00']);
         $this->webhook('settlement', ['status_code' => '201']);
         $this->webhook('capture', ['fraud_status' => 'challenge', 'status_code' => '201']);
         $this->webhook('capture', ['fraud_status' => 'deny']);
@@ -200,6 +209,35 @@ class PembayaranTest extends TestCase
         $this->assertKeadaan('pending', 'baru', 9, 2);
 
         $this->webhook('capture');
+        $this->assertKeadaan('settlement', 'baru', 9, 3);
+    }
+
+    public function test_nominal_berbeda_ditandai_untuk_admin_tanpa_mengubah_status_bayar(): void
+    {
+        $this->webhook('settlement', ['gross_amount' => '17999.00']);
+        $this->webhook('settlement', ['gross_amount' => '17999.00']);
+        $this->assertKeadaan('pending', 'baru', 9, 2, 'perlu_admin');
+        $this->get(route('pesanan.show', $this->pesanan))->assertSee('sedang ditinjau admin')->assertDontSee('Lanjutkan Pembayaran');
+
+        // Selama ditinjau, pembeli tidak bisa membayar lagi atau membatalkan.
+        $this->post(route('pesanan.bayar', $this->pesanan))->assertSessionHas('error')->assertSessionMissing('buka_snap');
+        $this->post(route('pesanan.batalkan', $this->pesanan))->assertSessionHas('error');
+        $this->assertKeadaan('pending', 'baru', 9, 2, 'perlu_admin');
+    }
+
+    public function test_nomor_invoice_saja_tidak_dikenali_webhook(): void
+    {
+        $this->webhook('settlement', ['order_id' => $this->pesanan->order_number]);
+
+        $this->assertKeadaan('pending', 'baru', 9, 2);
+    }
+
+    public function test_pembayaran_lama_tetap_memakai_nomor_invoice(): void
+    {
+        $this->pasangToken();
+        $this->pesanan->payment()->update(['midtrans_order_id' => $this->pesanan->order_number]);
+        $this->webhook('settlement', ['order_id' => $this->pesanan->order_number]);
+
         $this->assertKeadaan('settlement', 'baru', 9, 3);
     }
 

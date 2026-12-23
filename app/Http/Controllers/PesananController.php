@@ -75,6 +75,10 @@ class PesananController extends Controller
             return $this->keDetail($order)->with('error', 'Pesanan ini sudah tidak bisa dibatalkan.');
         }
 
+        if ($order->penanganan) {
+            return $this->keDetail($order)->with('error', 'Pembayaran pesanan ini sedang ditinjau admin, jadi belum bisa dibatalkan.');
+        }
+
         [$jenis, $pesan] = match (Pembayaran::batalkan($order)) {
             'batal' => ['success', "Pesanan {$order->order_number} dibatalkan."],
             'lunas' => ['error', 'Pembayaran pesanan ini ternyata sudah diterima, jadi pesanan tidak dibatalkan.'],

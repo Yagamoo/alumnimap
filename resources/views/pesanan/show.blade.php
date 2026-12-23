@@ -5,6 +5,7 @@
     $pending = $pesanan->status_pembayaran === 'pending';
     $token = $pesanan->payment?->snap_token;
     $lewat = $pesanan->sudahLewatBatas();
+    $bisaBayar = $pending && ! $lewat && ! $pesanan->penanganan;
     $wa = $pesanan->business?->whatsappLink();
 @endphp
 <div class="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6">
@@ -24,7 +25,7 @@
         @endif
         @if ($pending && $lewat)
             <p class="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Batas bayar sudah lewat. Pembayaran Anda sedang diperiksa karena layanan pembayaran belum bisa dihubungi.</p>
-        @elseif ($pending)
+        @elseif ($bisaBayar)
             @if ($pesanan->payment?->transaction_status === 'deny')
                 <p role="alert" class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800"><b>Pembayaran terakhir gagal.</b> Pesanan masih aktif. Coba lagi dengan kartu atau metode lain sebelum batas bayar.</p>
             @endif
@@ -58,7 +59,7 @@
     </section>
 
     <div class="flex flex-wrap gap-3">
-        @if ($pending && ! $lewat)
+        @if ($bisaBayar)
             <form method="POST" action="{{ route('pesanan.bayar', $pesanan) }}">@csrf
                 <button class="rounded-full bg-purple-900 px-6 py-2.5 text-sm font-bold text-white hover:bg-purple-800">{{ $token ? 'Lanjutkan Pembayaran' : 'Bayar Sekarang' }}</button></form>
         @endif
@@ -67,13 +68,13 @@
                 <button class="rounded-full border border-purple-200 px-5 py-2.5 text-sm font-semibold text-purple-900">Cek Status Pembayaran</button></form>
         @endif
         @if ($wa)<a href="{{ $wa }}" target="_blank" rel="noopener" class="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700">Hubungi Penjual</a>@endif
-        @if ($pending && ! $lewat)
+        @if ($bisaBayar)
             <form method="POST" action="{{ route('pesanan.batalkan', $pesanan) }}" onsubmit="return confirm('Batalkan pesanan ini?')">@csrf
                 <button class="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600">Batalkan Pesanan</button></form>
         @endif
     </div>
 </div>
-@if (session('buka_snap') && $token && $pending && ! $lewat)
+@if (session('buka_snap') && $token && $bisaBayar)
     <p id="snap-gagal" hidden role="alert" class="mx-auto mb-8 max-w-2xl rounded-xl bg-red-50 p-3 text-sm text-red-800">Halaman pembayaran gagal dimuat. Periksa koneksi internet Anda, lalu tekan Lanjutkan Pembayaran lagi.</p>
     <script src="{{ config('midtrans.snap_url') }}/snap.js" data-client-key="{{ config('midtrans.client_key') }}"></script>
     <script>
