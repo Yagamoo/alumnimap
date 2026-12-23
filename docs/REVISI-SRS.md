@@ -2,16 +2,16 @@
 
 Dokumen ini membandingkan SRS (`26.22.2590_Dokumen Software Requirement Specification.pdf`) dengan aplikasi pada akhir Sprint 3, 23 Desember 2026. PDF asli tidak diubah. Setiap baris sudah dicocokkan dengan teks atau gambar di PDF dan dengan kode.
 
-Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **Riwayat Revisi** SRS yang saat ini masih kosong. Nomor gambar, tabel, dan bagian mengikuti penomoran SRS.
+Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain masih usulan, dan tim yang memutuskan mana yang diterima. Setelah itu, catat di halaman **Riwayat Revisi** SRS yang saat ini masih kosong. Nomor gambar, tabel, dan bagian mengikuti penomoran SRS.
 
 ## A. Teknologi
 
 | No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
 |---|---|---|---|---|
 | 1 | 2.5 butir b | "framework Laravel versi 12" | Laravel 13 (terpasang 13.45) dengan PHP 8.3 | Versi yang dipakai proyek. Dokumen Perencanaan Sprint juga sudah menulis Laravel 13. |
-| 2 | 3.3 butir a | Peramban harus kompatibel dengan "Google Maps" | Peramban harus kompatibel dengan Leaflet dan peta OpenStreetMap | Peta memakai Leaflet dengan ubin OpenStreetMap, tanpa kunci API dan tanpa biaya. |
-| 3 | 4.4.1 (teks dan Gambar 4.2), Gambar 4.4, 4.6.1 (teks dan Gambar 4.7) | Aplikasi mengambil data dari "API Maps"; Controller memanggil `getApiMaps()` | Server mengirim data usaha dalam bentuk JSON (`/peta/data`), sedangkan ubin peta dimuat peramban langsung dari OpenStreetMap | Controller tidak memanggil API peta. |
-| 4 | 5.1.2.3 butir b | Pertukaran data dengan "Google Maps API" memakai HTTPS | Ganti dengan "server ubin OpenStreetMap" | Sama dengan baris 2. |
+| 2 | 3.3 butir a | Peramban harus kompatibel dengan "Google Maps" | **Disetujui dosen, 23 Desember 2026.** Peramban harus kompatibel dengan Leaflet dan peta OpenStreetMap | Peta memakai Leaflet dengan ubin OpenStreetMap, tanpa kunci API dan tanpa biaya. |
+| 3 | 4.4.1 (teks dan Gambar 4.2), Gambar 4.4, 4.6.1 (teks dan Gambar 4.7) | Aplikasi mengambil data dari "API Maps"; Controller memanggil `getApiMaps()` | **Disetujui dosen, 23 Desember 2026.** Server mengirim data usaha dalam bentuk JSON (`/peta/data`), sedangkan ubin peta dimuat peramban langsung dari OpenStreetMap | Controller tidak memanggil API peta. |
+| 4 | 5.1.2.3 butir b | Pertukaran data dengan "Google Maps API" memakai HTTPS | **Disetujui dosen, 23 Desember 2026.** Ganti dengan "server ubin OpenStreetMap" | Sama dengan baris 2. |
 | 5 | 2.5 butir d | Navigasi rute berpindah ke Google Maps | **Tetap.** Tegaskan bahwa Google Maps hanya dibuka sebagai tautan keluar, bukan API | Tombol Rute membuka tautan petunjuk arah Google Maps. Tanpa penjelasan ini, baris 2 dan butir d tampak bertentangan. |
 
 ## B. Data dan validasi
@@ -25,7 +25,7 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 | 10 | 6.1.b butir 1, 6.2.b butir 1 | Login hanya dengan alamat email | Satu kolom menerima email atau NIM | Alumni bisa masuk dengan NIM. Lima kegagalan dari email dan NIM milik akun yang sama dihitung bersama. |
 | 11 | 6.1.c butir 4, 6.2.c butir 3 | Latitude -90 sampai 90, longitude -180 sampai 180 | Latitude -11 sampai 6, longitude 95 sampai 141 | Usaha yang didaftarkan berada di Indonesia. Rentang sempit juga menangkap latitude dan longitude yang tertukar. |
 | 12 | 6.2.c butir 1 | Semua kolom wajib diisi lengkap "sebelum mengirimkan data ke dalam database" | Usaha bisa disimpan sebagai **draft** dengan nama dan kategori saja. Bentuk usaha, deskripsi, provinsi, kota, alamat, koordinat, dan nomor WhatsApp baru wajib saat diajukan, dan tetap wajib untuk usaha yang sudah disetujui | Formulirnya panjang, jadi alumni bisa mengisinya bertahap. Status `draft` ditambahkan. |
-| 13 | 6.1.c (belum ada) | NIB tidak disebut | Tambahkan: NIB **opsional**, 13 digit, disertai berkas PDF/JPG/JPEG/PNG maksimal 4 MB. Jika salah satunya diisi, keduanya wajib | Usaha mikro belum tentu punya NIB. Admin tetap melihat kelengkapannya saat verifikasi. |
+| 13 | 6.1.c (belum ada) | NIB tidak disebut | **Disetujui dosen, 23 Desember 2026.** Tambahkan: NIB **opsional**, 13 digit, disertai berkas PDF/JPG/JPEG/PNG maksimal 4 MB. Jika salah satunya diisi, keduanya wajib | Usaha mikro belum tentu punya NIB. Admin tetap melihat kelengkapannya saat verifikasi. |
 | 14 | 6.1.a butir 3 | NIM angka dan titik, 8 sampai 15 karakter | Format tetap `NN.NN.NNNN`, contoh 26.22.2589 | Contoh di SRS sudah berformat ini, dan aplikasi memeriksanya secara tepat. |
 | 15 | 6.1.a butir 7, 6.1.e butir 3 | Nomor WhatsApp diawali 08 atau 62, 10 sampai 15 digit | Tambahkan: nomor disimpan dalam bentuk `62…` | Satu bentuk dibutuhkan untuk tautan dan pengiriman WhatsApp. |
 
@@ -58,7 +58,7 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 | `audit_logs` | `user_id`, `aksi`, `target_tipe`, `target_id`, `keterangan`, `ip_address` | users 1:M |
 | `masalah_pesanan` | `order_id`, `jenis` (`perlu_refund`, `perlu_admin`, `permintaan_batal`), `status` (`terbuka`, `selesai`), `kunci`, `alasan`, `diajukan_oleh`, `keputusan`, `catatan`, `tanggal_refund`, `diselesaikan_oleh`, `diselesaikan_at` | orders 1:M, users 1:M (pengaju dan admin) |
 | `notifikasi` | `user_id`, `kunci`, `judul`, `pesan`, `tautan`, `dibaca_at` | users 1:M |
-| `pencairan_dana` (AM-18, menunggu persetujuan dosen) | `business_id`, `diajukan_oleh`, `jumlah`, `nama_bank`, `nomor_rekening` (terenkripsi), `nama_pemilik`, `status` (`diajukan`, `diproses`, `ditransfer`, `ditolak`, `dibatalkan`), `alasan_penolakan`, `tanggal_transfer`, `nomor_referensi`, `bukti_transfer`, `catatan_admin`, `diproses_oleh`, `diselesaikan_oleh`, dan waktu tiap status | businesses 1:M, users 1:M (pengaju dan admin) |
+| `pencairan_dana` (AM-18, disetujui dosen, 23 Desember 2026) | `business_id`, `diajukan_oleh`, `jumlah`, `nama_bank`, `nomor_rekening` (terenkripsi), `nama_pemilik`, `status` (`diajukan`, `diproses`, `ditransfer`, `ditolak`, `dibatalkan`), `alasan_penolakan`, `tanggal_transfer`, `nomor_referensi`, `bukti_transfer`, `catatan_admin`, `diproses_oleh`, `diselesaikan_oleh`, dan waktu tiap status | businesses 1:M, users 1:M (pengaju dan admin) |
 | `nomor_invoice` | `tanggal`, `terakhir` | tidak ada (penghitung nomor per hari) |
 | `masyarakat` (hanya kurang di class diagram) | `user_id`, `nama`, `no_telp`, `gender` | users 1:1 |
 | `foto_products` (hanya kurang di class diagram) | `product_id`, `foto_produk` | products 1:M |
@@ -96,12 +96,22 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 | 45 | 4.1.c butir 3, 6.2.g (belum ada) | Akibat suspend pada pesanan tidak diatur | Suspend membatalkan pesanan yang belum dibayar. Pesanan yang sudah lunas tetap harus diselesaikan, dan admin yang memprosesnya | Pembeli yang sudah membayar tidak boleh dirugikan. |
 | 46 | 4.1.b butir 3, 4.1.c butir 3, 6.2.c, 6.2.g (belum ada) | Syarat hapus tidak diatur | Usaha atau akun tidak bisa dihapus selama ada pesanan aktif: belum dibayar, lunas tetapi belum selesai, atau masih punya masalah terbuka | Menjaga pembayaran dan riwayat pesanan. |
 | 47 | 2.3 Tabel 2.1 dan 4.1, dibandingkan dengan dokumen Konsep | Kode AM berbeda antardokumen (lihat tabel di bawah) | Pakai kode SRS sebagai acuan, lalu perbarui dokumen Konsep | SRS dan Perencanaan Sprint sudah sama. Hanya Konsep yang berbeda. |
-| 48 | 4.2 (teks) dan Gambar 4.1, dibandingkan dengan Tabel 2.1, Tabel 2.2, dan 4.1.b | Use case memberi akses Forum B2B kepada Masyarakat, bagian lain hanya kepada Alumni | **Usulan tim, menunggu persetujuan dosen:** Forum B2B hanya untuk Alumni. Hapus garis Masyarakat ke Forum pada Gambar 4.1 dan sebutannya di teks 4.2 | Tabel fitur, tabel hak akses, dan dokumen Konsep menyebut forum sebagai jejaring antar-alumni. |
+| 48 | 4.2 (teks), Gambar 4.1, Tabel 2.1, Tabel 2.2, 4.1.a, dan 4.1.b | Use case memberi akses Forum B2B kepada Masyarakat, bagian lain hanya kepada Alumni | **Disetujui dosen, 23 Desember 2026.** Alumni terverifikasi bisa membaca dan menulis. Masyarakat yang sudah login hanya bisa membaca. Tamu tidak bisa membuka forum. Garis Masyarakat ke Forum pada Gambar 4.1 **tetap ada**, tetapi hanya untuk membaca (rincian di bawah) | Forum tetap menjadi ruang diskusi antar-alumni, dan akses Masyarakat di use case tetap berlaku. |
 | 49 | 4.2 (teks) | "memiliki 16 use case" | 20 use case sesuai Gambar 4.1 saat ini (termasuk Login), lalu sesuaikan setelah baris 44 | Jumlah di teks tidak sama dengan gambar. |
 | 50 | 4.1.a, 4.1.b, Tabel 2.1 (belum ada) | Pengelolaan produk, voucher, dan pesanan masuk tidak punya kode AM | Masukkan Katalog Produk dan Voucher ke AM-09, serta Pesanan Masuk ke AM-07, atau beri kode baru | Perencanaan Sprint 3 mengerjakannya, tetapi tabel fitur tidak menyebut produk dan voucher. |
-| 62 | Tabel 2.1, Tabel 2.2, 4.1.b, 4.1.c (belum ada) | Penerusan dana ke penjual tidak disebut | **Menunggu persetujuan dosen:** tambahkan **AM-18 Pencairan Dana** untuk Alumni dan Admin (rincian di bawah) | Semua pembayaran masuk ke satu akun Midtrans pengelola, jadi harus ada cara penjual menerima uangnya. |
+| 62 | Tabel 2.1, Tabel 2.2, 4.1.b, 4.1.c (belum ada) | Penerusan dana ke penjual tidak disebut | **Disetujui dosen, 23 Desember 2026.** Tambahkan **AM-18 Pencairan Dana** untuk Alumni dan Admin (rincian di bawah) | Semua pembayaran masuk ke satu akun Midtrans pengelola, jadi harus ada cara penjual menerima uangnya. |
 
-**AM-18 Pencairan Dana (sudah dibuat, menunggu persetujuan dosen)**
+**AM-12 Forum B2B (disetujui dosen, 23 Desember 2026, dibuat di Sprint 4)**
+
+| Bagian SRS | Isi yang disesuaikan |
+|---|---|
+| Tabel 2.1 | AM-12 tetap di Alumni Amikom sebagai "Forum Jejaring B2B Alumni (membaca dan menulis)". Tambahkan baris Masyarakat Umum: AM-12, "Forum Jejaring B2B Alumni (hanya membaca, wajib login)" |
+| Tabel 2.2 | Hak akses Masyarakat Umum: tambahkan "membaca forum jejaring B2B setelah login". Hak akses Alumni Amikom: "forum jejaring B2B" menjadi "membaca dan menulis di forum jejaring B2B setelah terverifikasi" |
+| 4.1.a | Tambahkan butir 8: "Membaca forum B2B setelah login, tanpa menulis (AM-12)" |
+| 4.1.b butir 5 | "Berdiskusi di forum B2B (AM-12)" menjadi "Membaca dan menulis di forum B2B setelah terverifikasi (AM-12)" |
+| 4.2 (teks) dan Gambar 4.1 | Garis Masyarakat ke Forum tetap ada. Tegaskan bahwa Masyarakat hanya membaca, dan hanya Alumni terverifikasi yang menulis |
+
+**AM-18 Pencairan Dana (sudah dibuat, disetujui dosen, 23 Desember 2026)**
 
 | Bagian SRS | Isi yang ditambahkan |
 |---|---|
@@ -113,6 +123,7 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 | Aturan pengajuan | Minimal Rp 50.000 kecuali menarik seluruh saldo; satu pengajuan aktif per usaha; tidak bisa jika usaha atau akun disuspend, atau saldo negatif |
 | Validasi pengajuan (6.1) | Jumlah berupa rupiah bulat; bank dipilih dari daftar atau diketik; nomor rekening 5 sampai 30 digit angka; nama pemilik tanpa angka; kata sandi akun wajib benar, dan 5 kali salah mengunci pengajuan selama 15 menit |
 | Validasi admin (6.2) | Alasan penolakan wajib. Menolak yang sudah Diproses wajib disertai pernyataan bahwa uangnya belum ditransfer. Tanggal transfer tidak di masa depan dan tidak sebelum pengajuan. Nomor referensi wajib dan tidak boleh berisi nomor rekening tujuan. Nomor rekening yang diketik di alasan atau catatan disamarkan sebelum disimpan. Bukti opsional PDF/JPG/JPEG/PNG maksimal 2 MB |
+| Biaya | Biaya Midtrans dan biaya transfer ditanggung pengelola. Penjual menerima jumlah yang diajukan secara utuh, dan pembeli tidak dikenai biaya tambahan |
 | Setelah Diproses | Jika saldo turun atau usaha disuspend, transfer tetap bisa dicatat, tetapi admin harus mengonfirmasi peringatannya |
 | Syarat hapus (melengkapi baris 46) | Usaha dan akun tidak bisa dihapus selama saldo belum nol, ada dana belum selesai, dalam masa tunggu, atau ditinjau admin, atau ada pencairan aktif. Dana yang ditarik bank dan pesanan tanpa tanggal selesai tidak menghalangi |
 | Keamanan | Nomor rekening dan bukti transfer dienkripsi (AES-256). Nomor lengkap hanya dilihat admin selama Diajukan dan Diproses. Semua tindakan masuk audit log tanpa nomor rekening |
@@ -147,7 +158,7 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 ## Keterbatasan sistem
 
 - **Pencairan dana ditransfer manual.** Admin mentransfer lewat bank di luar aplikasi, lalu mencatatnya. Aplikasi tidak mencocokkannya dengan mutasi bank, jadi catatan yang salah tidak terdeteksi otomatis.
-- **Biaya pencairan belum diatur.** Biaya Midtrans dan biaya transfer ditanggung pengelola sampai ada keputusan.
+- **Biaya Midtrans dan biaya transfer ditanggung pengelola** untuk versi ini. Biaya itu tidak dibebankan ke pembeli, karena PBI 23/6/PBI/2021 pasal 52 melarang penyedia barang atau jasa mengenakan biaya tambahan (*surcharge*) kepada pengguna jasa.
 - **`partial_refund` mengeluarkan seluruh nilai pesanan dari saldo**, termasuk bagian yang tidak dikembalikan ke pembeli.
 - **Saldo negatif hanya bisa tertutup oleh penjualan berikutnya.** Ini terjadi jika bank menarik dana yang sudah dicairkan. Penagihan ke penjual dilakukan di luar aplikasi.
 - **Pesanan selesai tanpa tanggal selesai tidak bisa dicairkan.** Ini hanya terjadi pada data lama, dan jumlahnya tampil di halaman admin.
@@ -168,7 +179,7 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 
 ## Ditunda ke Sprint 4
 
-- Forum B2B (AM-12) khusus Alumni. Ini usulan tim dan menunggu persetujuan dosen (baris 48).
+- Forum B2B (AM-12): alumni terverifikasi membaca dan menulis, masyarakat yang sudah login hanya membaca, dan tamu tidak bisa membuka (baris 48).
 - Statistik usaha lanjutan (AM-13), termasuk ringkasan penjualan. Dashboard alumni saat ini baru menampilkan kunjungan, klik rute, klik kontak, dan rating.
 - Lupa kata sandi, sesuai `resetPassword()` di class diagram.
 - Panduan penggunaan dalam format PDF (SRS 2.6 butir a).
@@ -177,3 +188,4 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 ## Pengembangan lanjutan
 
 - Validasi NIM ke data kampus. Butuh izin DAK, jadi tidak dijadwalkan di Sprint 4.
+- Potongan biaya dari penjual saat pencairan. Untuk versi ini semua biaya ditanggung pengelola.
