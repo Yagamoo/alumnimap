@@ -213,7 +213,7 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 - **Cadangan lama bisa memuat berkas yang belum terenkripsi.** Semua ijazah di penyimpanan aplikasi sudah terenkripsi sejak 23 Desember 2026, dan unggahan baru langsung dienkripsi. Salinan yang dibuat sebelum itu harus dijaga atau dihapus secara terpisah.
 - **Berkas terenkripsi bergantung pada `APP_KEY`.** Jika kunci itu hilang, ijazah, NIB, dan bukti transfer tidak bisa dibuka lagi.
 - **Nomor rekening juga bergantung pada `APP_KEY`.** Jika kunci berubah tanpa `APP_PREVIOUS_KEYS`, nomornya tampil sebagai "tidak bisa dibaca". Pengajuan itu hanya bisa ditolak, lalu diajukan ulang.
-- **Email sungguhan belum diuji.** Lupa kata sandi diuji dengan email tiruan. Akun pengirimnya diisi oleh pengelola.
+- **Email sungguhan baru diuji manual oleh pengembang.** Pada 23 Desember 2026, lupa kata sandi dicoba dengan Gmail: email masuk dan kata sandi berhasil diganti. Uji otomatisnya memakai email tiruan, dan pengiriman dari hosting belum diuji.
 - **Halaman pendaftaran masih memberi tahu jika email sudah terdaftar** (6.2.a). Halaman lupa kata sandi tidak membocorkannya.
 - **UAT belum dilaksanakan.** Formulirnya sudah ada di `docs/pengujian/UAT.md` dan masih kosong.
 - **Syarat & Ketentuan dan Kebijakan Privasi masih draf.** Keduanya menunggu persetujuan pengelola, dan kontak, tanggal berlaku, serta lama penyimpanan data masih kosong.
@@ -224,7 +224,7 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 |---|---|
 | Forum B2B (AM-12) | Selesai |
 | Dashboard Statistik Usaha (AM-13) | Selesai |
-| Lupa kata sandi | Selesai, email sungguhan belum diuji |
+| Lupa kata sandi | Selesai. Gmail sungguhan diuji manual oleh pengembang, 23 Desember 2026 |
 | Blackbox testing | Selesai, hasilnya di `docs/pengujian/BLACKBOX.md` |
 | Panduan PDF (SRS 2.6 butir a) | Selesai. `docs/PANDUAN-PENGGUNA.pdf` untuk semua peran, dan versi tanpa bagian Admin bisa diunduh dari Pusat Bantuan |
 | UAT bersama pengguna | Formulir siap, pelaksanaannya belum |

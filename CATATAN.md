@@ -134,6 +134,8 @@ Isi `FONNTE_TOKEN` di `.env`, lalu jalankan `php artisan config:clear`. Jika kos
 ## Email (lupa kata sandi)
 Aplikasi mengirim dua email: tautan atur ulang, dan pemberitahuan setelah kata sandi diubah. Kodenya di `app/Support/ResetKataSandi.php`.
 
+Pengiriman lewat Gmail sudah diuji manual oleh pengembang pada 23 Desember 2026: email masuk dan kata sandi berhasil diganti. Dari hosting belum diuji.
+
 ### Mengisi akun Gmail
 1. Aktifkan Verifikasi 2 Langkah di akun Google, lalu buat **Sandi Aplikasi** di https://myaccount.google.com/apppasswords. Sandi Gmail biasa tidak bisa dipakai.
 2. Isi di `.env`:

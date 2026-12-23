@@ -9,7 +9,7 @@ Diuji pada 23 Desember 2026 di branch `sprint-4`.
 - Hak akses dan serangan juga dikirim langsung ke server, bukan hanya lewat tombol.
 - Semua nama, email, dan pesanan adalah data contoh. Pada 390 px dipakai akun dan usaha kembar, misalnya "Kopi Senja HP".
 - Bukti adalah nama tangkapan layar di folder `backup-alumnimap/uji-J/foto`, di luar repositori.
-- Pembayaran memakai Midtrans **sandbox**. Email ditulis ke log uji, dan WhatsApp dimatikan.
+- Pembayaran memakai Midtrans **sandbox**. Dalam uji otomatis, email ditulis ke log uji dan WhatsApp dimatikan.
 
 ## Ringkasan
 
@@ -19,8 +19,10 @@ Diuji pada 23 Desember 2026 di branch `sprint-4`.
 | Validasi formulir (SRS 6.1 dan 6.2) | 35 | 0 | 0 |
 | Keamanan | 14 | 0 | 0 |
 | Kinerja | 13 | 0 | 0 |
-| Yang belum diuji | 0 | 0 | 9 |
-| **Jumlah** | **146** | **0** | **9** |
+| Yang belum diuji | 0 | 0 | 8 |
+| **Jumlah** | **146** | **0** | **8** |
+
+Jumlah "belum diuji" turun dari 9 menjadi 8 karena lupa kata sandi lewat Gmail sudah diuji manual oleh pengembang (bagian 5). Pengujian itu bukan bagian dari uji otomatis, jadi jumlah lolos tetap 146.
 
 ## 1. Skenario tiap fitur
 
@@ -307,16 +309,21 @@ Pemeriksaan bawaan peramban dimatikan, supaya yang diuji adalah pemeriksaan di s
 
 Tanpa kompresi, beranda, peta, dan detail usaha melewati 3 detik. Dengan gzip hanya peta yang masih melewatinya, karena memuat pustaka dan gambar peta. Karena itu kompresi masuk daftar periksa hosting di `CATATAN.md`. Kunjungan berikutnya lebih ringan karena berkasnya tersimpan di peramban. SRS menulis "koneksi internet standar" tanpa angka, jadi hasil ini dicatat sebagai keterbatasan dan tidak dihitung di ringkasan.
 
-## 5. Belum diuji
+## 5. Diuji manual oleh pengembang
+
+| Hal | Tanggal | Hasil |
+|---|---|---|
+| Lupa kata sandi dengan Gmail sungguhan | 23 Desember 2026 | Email masuk dan kata sandi berhasil diganti |
+
+## 6. Belum diuji
 
 | No | Hal | Keterangan | Status |
 |---|---|---|---|
 | 1 | Pembayaran produksi (uang sungguhan), refund, dan chargeback asli | Baru memakai sandbox | Belum diuji |
-| 2 | Email sungguhan lewat Gmail | Email ditulis ke log uji, tidak dikirim | Belum diuji |
-| 3 | WhatsApp sungguhan lewat Fonnte | Token dikosongkan saat uji | Belum diuji |
-| 4 | Hosting dan HTTPS (SRS 3.4 dan 5.1.2.3 butir b) | Aplikasi belum dipasang di hosting | Belum diuji |
-| 5 | Ketersediaan 99% (SRS 5.1.2.1 butir d) | Butuh pemantauan di hosting | Belum diuji |
-| 6 | Waktu webhook asli, target 5 detik (SRS 5.1.2.1 butir f) | Webhook asli berhasil, tetapi waktunya tidak dicatat | Belum diuji |
-| 7 | Banyak pengguna bersamaan | Hanya diukur satu pengunjung | Belum diuji |
-| 8 | Firefox, Safari, dan HP sungguhan | Hanya Chromium, dengan lebar layar 390 px untuk HP | Belum diuji |
-| 9 | UAT bersama pengguna | Formulirnya ada di UAT.md, belum diisi | Belum diuji |
+| 2 | WhatsApp sungguhan lewat Fonnte | Token dikosongkan saat uji | Belum diuji |
+| 3 | Hosting dan HTTPS (SRS 3.4 dan 5.1.2.3 butir b) | Aplikasi belum dipasang di hosting | Belum diuji |
+| 4 | Ketersediaan 99% (SRS 5.1.2.1 butir d) | Butuh pemantauan di hosting | Belum diuji |
+| 5 | Waktu webhook asli, target 5 detik (SRS 5.1.2.1 butir f) | Webhook asli berhasil, tetapi waktunya tidak dicatat | Belum diuji |
+| 6 | Banyak pengguna bersamaan | Hanya diukur satu pengunjung | Belum diuji |
+| 7 | Firefox, Safari, dan HP sungguhan | Hanya Chromium, dengan lebar layar 390 px untuk HP | Belum diuji |
+| 8 | UAT bersama pengguna | Formulirnya ada di UAT.md, belum diisi | Belum diuji |
