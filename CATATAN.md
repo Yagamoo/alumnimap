@@ -16,12 +16,13 @@ npm run build                  # atau: npm run dev selama mengembangkan
 ```
 
 ## Halaman yang belum ada
-Dua tautan masih mengarah ke pesan "akan hadir di sprint berikutnya" (lihat bagian akhir `routes/web.php`):
+Dua tautan masih mengarah ke beranda dengan pesan (lihat bagian akhir `routes/web.php`):
 
-- Forum B2B: `/segera/forum`
-- Lupa kata sandi: `/segera/password-request`
+- Forum B2B: `/segera/forum` ("segera hadir")
+- Lupa kata sandi: `/segera/password-request` ("belum tersedia")
 
-Tautan Kebijakan Privasi, Syarat & Ketentuan, Pedoman Verifikasi, Pusat Bantuan, dan Indeks Pertumbuhan Alumni di footer dan formulir pendaftaran masih kosong (`#`) dan belum punya halaman.
+## Halaman statis
+Syarat & Ketentuan (`/syarat-ketentuan`), Kebijakan Privasi (`/kebijakan-privasi`), dan Pusat Bantuan (`/bantuan`) ada di `resources/views/statis/`. Dua yang pertama masih draf dan menunggu persetujuan pengelola. Cari `[ISI]` di folder itu untuk bagian yang harus dilengkapi pengelola: nama pengelola, tanggal berlaku, lama penyimpanan data, dan kontak. Setelah disetujui, hapus `['draf' => true]` di baris pertama berkasnya.
 
 ## Perilaku
 - Login satu input: email → `users.email`, selain itu → `alumni_profiles.nim`. Gagal 5 kali berurutan mengunci akun 15 menit (hitungan email dan NIM digabung). Akun `suspended` ditolak; akun `pending` boleh masuk.

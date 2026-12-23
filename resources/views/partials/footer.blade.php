@@ -5,13 +5,12 @@
             ['Katalog & Direktori Bisnis', route('direktori')],
             ['Forum B2B (segera hadir)', route('forum')],
             ['Pendaftaran Usaha Baru', route('usaha.create')],
-            ['Indeks Pertumbuhan Alumni', '#'],
         ],
         'Bantuan & Regulasi' => [
-            ['Pedoman Verifikasi Profil', '#'],
-            ['Kebijakan Privasi', '#'],
-            ['Syarat & Ketentuan', '#'],
-            ['Pusat Bantuan & FAQ', '#'],
+            ['Pedoman Verifikasi Alumni', route('bantuan').'#daftar'],
+            ['Kebijakan Privasi', route('privasi')],
+            ['Syarat & Ketentuan', route('syarat')],
+            ['Pusat Bantuan', route('bantuan')],
         ],
     ];
 @endphp
@@ -49,11 +48,6 @@
 
         <div class="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
             <p>&copy; {{ date('Y') }} AlumniMap Amikom. Direktori usaha alumni Universitas AMIKOM Yogyakarta.</p>
-            <div class="flex gap-6">
-                <a href="#" class="hover:text-purple-900">Privasi</a>
-                <a href="#" class="hover:text-purple-900">Legalitas</a>
-                <a href="#" class="hover:text-purple-900">Peta Situs</a>
-            </div>
         </div>
     </div>
 </footer>

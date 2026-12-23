@@ -216,8 +216,8 @@
                         <label @class(['flex cursor-pointer gap-3 rounded-2xl bg-slate-100/80 px-5 py-4 text-sm leading-relaxed text-slate-600', 'ring-1 ring-red-300' => $errors->has('setuju')])>
                             <input type="checkbox" name="setuju" value="1" @checked(old('setuju')) required class="mt-0.5 size-4.5 shrink-0 rounded accent-purple-900">
                             <span>Saya menyatakan dengan sesungguhnya bahwa data diri, riwayat akademik, dan berkas ijazah yang saya lampirkan adalah benar dan sah milik saya pribadi. Saya menyetujui
-                                <a href="#" class="font-semibold text-purple-900 underline-offset-2 hover:underline">Syarat &amp; Ketentuan</a> serta
-                                <a href="#" class="font-semibold text-purple-900 underline-offset-2 hover:underline">Kebijakan Privasi</a> AlumniMap AMIKOM.</span>
+                                <a href="{{ route('syarat') }}" target="_blank" rel="noopener" class="font-semibold text-purple-900 underline-offset-2 hover:underline">Syarat &amp; Ketentuan</a> serta
+                                <a href="{{ route('privasi') }}" target="_blank" rel="noopener" class="font-semibold text-purple-900 underline-offset-2 hover:underline">Kebijakan Privasi</a> AlumniMap AMIKOM.</span>
                         </label>
                         <x-form.error name="setuju" />
                     </div>

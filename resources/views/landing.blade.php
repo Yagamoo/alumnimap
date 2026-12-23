@@ -356,7 +356,7 @@
                            class="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-purple-900 shadow-lg transition hover:bg-purple-50">
                             <x-icon name="store" class="size-4" /> Daftarkan Usaha Saya Sekarang
                         </a>
-                        <a href="#" class="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/10">
+                        <a href="{{ route('bantuan') }}#tambah-usaha" class="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/10">
                             <x-icon name="info" class="size-4" /> Pelajari Persyaratan &amp; Dokumen
                         </a>
                     </div>

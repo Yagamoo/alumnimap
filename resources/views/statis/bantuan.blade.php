@@ -1,0 +1,68 @@
+@extends('statis.kerangka')
+@section('title', 'Pusat Bantuan')
+@section('ringkas', 'Langkah singkat memakai AlumniMap Amikom.')
+@section('isi')
+    @php
+        $bagian = [
+            'daftar' => 'Mendaftar akun', 'tambah-usaha' => 'Menambah usaha', 'membeli' => 'Membeli produk',
+            'cek-bayar' => 'Mengecek status pembayaran', 'proses-pesanan' => 'Memproses pesanan (penjual)',
+            'pembatalan' => 'Membatalkan pesanan', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
+        ];
+    @endphp
+    <nav aria-label="Daftar isi" class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+        <p class="!mt-0 text-sm font-bold text-slate-900">Daftar isi</p>
+        <ul class="!list-none !pl-0 text-sm sm:columns-2">
+            @foreach ($bagian as $id => $judul)<li><a href="{{ route('bantuan') }}#{{ $id }}">{{ $judul }}</a></li>@endforeach
+        </ul>
+    </nav>
+
+    <h2 id="daftar">{{ $bagian['daftar'] }}</h2>
+    <ul>
+        <li><b>Masyarakat umum:</b> isi <a href="{{ route('register.masyarakat') }}">formulir pendaftaran</a>. Akun langsung aktif.</li>
+        <li><b>Alumni:</b> isi <a href="{{ route('register.alumni') }}">formulir alumni</a> dan unggah ijazah atau SKL (PDF, JPG, atau PNG, maksimal 2 MB). Admin DAK akan memeriksa berkas Anda.</li>
+        <li>Alumni bisa masuk dengan email atau NIM. Status verifikasi tampil di dashboard.</li>
+        <li>Jika ditolak, baca alasannya di dashboard, lalu pilih <b>Unggah ulang ijazah</b>.</li>
+    </ul>
+
+    <h2 id="tambah-usaha">{{ $bagian['tambah-usaha'] }}</h2>
+    <ol>
+        <li>Pastikan akun alumni Anda sudah disetujui, lalu pilih <b>Tambah Usaha</b> di dashboard.</li>
+        <li>Isi profil usaha, lokasi di peta, dan kontak. Foto sampul (JPG atau PNG, maksimal 3 MB) boleh ditambahkan.</li>
+        <li>NIB tidak wajib. Jika diisi, nomor 13 digit dan berkasnya (PDF, JPG, atau PNG, maksimal 4 MB) harus lengkap.</li>
+        <li>Pilih <b>Simpan Draft</b> untuk melanjutkan nanti, atau <b>Ajukan Verifikasi</b> jika sudah lengkap.</li>
+        <li>Setelah disetujui admin, usaha dan produknya tampil untuk publik. Kelola produk dan voucher dari halaman usaha Anda di dashboard.</li>
+    </ol>
+
+    <h2 id="membeli">{{ $bagian['membeli'] }}</h2>
+    <ol>
+        <li>Masuk, buka halaman usaha, lalu pilih <b>Tambah ke Keranjang</b>. Satu keranjang hanya untuk satu usaha.</li>
+        <li>Di checkout, pilih ambil di tempat atau kirim lewat kurir. Masukkan kode voucher jika punya.</li>
+        <li>Pilih <b>Buat Pesanan</b>, lalu <b>Bayar Sekarang</b>. Pembayaran diproses lewat Midtrans.</li>
+        <li>Bayar dalam {{ \App\Support\Checkout::JAM_BAYAR }} jam. Setelah itu pesanan dibatalkan otomatis.</li>
+    </ol>
+    <p>Ongkir belum termasuk total. Sepakati dengan penjual lewat WhatsApp.</p>
+
+    <h2 id="cek-bayar">{{ $bagian['cek-bayar'] }}</h2>
+    <p>Buka <b>Pesanan Saya</b>, pilih pesanannya, lalu tekan <b>Cek Status Pembayaran</b>. Pakai tombol ini jika Anda sudah membayar tetapi statusnya belum berubah.</p>
+
+    <h2 id="proses-pesanan">{{ $bagian['proses-pesanan'] }}</h2>
+    <ol>
+        <li>Buka <b>Pesanan Masuk</b> di dashboard. Hanya pesanan yang sudah lunas yang tampil.</li>
+        <li>Tekan <b>Proses Pesanan</b> saat mulai menyiapkan barang.</li>
+        <li>Tekan <b>Tandai Siap Diambil</b> atau <b>Tandai Dikirim</b>, sesuai pilihan pembeli.</li>
+        <li>Tekan <b>Selesaikan Pesanan</b> setelah barang diterima.</li>
+    </ol>
+
+    <h2 id="pembatalan">{{ $bagian['pembatalan'] }}</h2>
+    <ul>
+        <li><b>Belum dibayar:</b> pembeli menekan <b>Batalkan Pesanan</b> di detail pesanan.</li>
+        <li><b>Sudah dibayar:</b> pembeli menghubungi penjual. Penjual menekan <b>Ajukan Pembatalan</b> dan menulis alasannya, lalu admin yang memutuskan.</li>
+        <li>Jika disetujui, admin mengembalikan dana secara manual dan mencatatnya di detail pesanan.</li>
+    </ul>
+
+    <h2 id="laporkan">{{ $bagian['laporkan'] }}</h2>
+    <p>Masuk, buka halaman usaha, lalu pilih <b>Laporkan usaha ini</b>. Pilih alasannya dan jelaskan singkat. Admin meninjau setiap laporan.</p>
+
+    <h2 id="kontak">{{ $bagian['kontak'] }}</h2>
+    <p>Email atau nomor yang bisa dihubungi: [ISI].</p>
+@endsection

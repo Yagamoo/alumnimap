@@ -13,7 +13,6 @@
                     <li><a class="hover:text-brand" href="{{ route('peta') }}">Katalog &amp; Direktori Bisnis</a></li>
                     <li><a class="hover:text-brand" href="{{ route('forum') }}">Forum B2B (segera hadir)</a></li>
                     <li><a class="hover:text-brand" href="{{ route('register.alumni') }}">Pendaftaran Usaha Baru</a></li>
-                    <li><a class="hover:text-brand" href="{{ route('peta') }}">Indeks Pertumbuhan Alumni</a></li>
                 </ul>
             </div>
             <div>

@@ -41,6 +41,11 @@ Route::get('/usaha/{business}/{slug?}', [UsahaPublikController::class, 'show'])
 Route::post('/usaha/{business}/interaksi', [UsahaPublikController::class, 'interaksi'])
     ->whereNumber('business')->middleware('throttle:60,1')->name('usaha.interaksi');
 
+// Halaman statis
+Route::view('/syarat-ketentuan', 'statis.syarat')->name('syarat');
+Route::view('/kebijakan-privasi', 'statis.privasi')->name('privasi');
+Route::view('/bantuan', 'statis.bantuan')->name('bantuan');
+
 // Webhook Midtrans. Dikecualikan dari CSRF di bootstrap/app.php dan diamankan dengan signature.
 Route::post('/midtrans/notifikasi', MidtransController::class)->name('midtrans.notifikasi');
 
