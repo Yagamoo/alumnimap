@@ -18,6 +18,7 @@ use App\Http\Controllers\UsahaPublikController;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\TanpaJejak;
+use App\Http\Middleware\TuntaskanRespons;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('home');
@@ -27,7 +28,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/masuk', [LoginController::class, 'store'])->name('login.store');
 
     Route::get('/lupa-kata-sandi', [LupaKataSandiController::class, 'create'])->name('password.request');
-    Route::post('/lupa-kata-sandi', [LupaKataSandiController::class, 'store'])->name('password.email');
+    Route::post('/lupa-kata-sandi', [LupaKataSandiController::class, 'store'])->middleware(TuntaskanRespons::class)->name('password.email');
 
     Route::redirect('/daftar', '/daftar/alumni')->name('register');
     Route::get('/daftar/alumni', [RegisterAlumniController::class, 'create'])->name('register.alumni');
@@ -39,7 +40,7 @@ Route::middleware('guest')->group(function () {
 // Bisa dibuka walau sedang masuk, supaya tautan dari email tidak diarahkan ke beranda.
 Route::middleware(TanpaJejak::class)->group(function () {
     Route::get('/atur-ulang-kata-sandi', [LupaKataSandiController::class, 'edit'])->name('password.reset');
-    Route::post('/atur-ulang-kata-sandi', [LupaKataSandiController::class, 'update'])->name('password.update');
+    Route::post('/atur-ulang-kata-sandi', [LupaKataSandiController::class, 'update'])->middleware(TuntaskanRespons::class)->name('password.update');
 });
 
 Route::post('/keluar', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');

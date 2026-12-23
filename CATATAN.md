@@ -116,7 +116,7 @@ Aplikasi mengirim dua email: tautan atur ulang, dan pemberitahuan setelah kata s
 - `MAIL_MAILER=log` menulis isi email, termasuk tautannya, ke `storage/logs`. Pakai hanya di komputer sendiri.
 - Satu akun hanya dikirimi satu tautan per menit. Satu alamat IP dibatasi 10 permintaan per 15 menit, jadi beberapa orang di jaringan yang sama berbagi jatah itu.
 - `SESSION_DRIVER` harus tetap `database`. Dengan driver lain, perangkat yang sedang masuk tidak ikut keluar saat kata sandi diubah.
-- Email dikirim setelah respons selesai, tanpa antrean. Di hosting, pakai PHP-FPM atau LiteSpeed. Di server lain, browser bisa ikut menunggu pengiriman, sehingga lama jawabannya membocorkan email mana yang terdaftar.
+- Email dikirim setelah respons selesai, tanpa antrean. `app/Http/Middleware/TuntaskanRespons.php` membuat browser tidak ikut menunggu; tanpa itu, lama jawaban membocorkan email mana yang terdaftar. `php artisan serve` hanya melayani satu permintaan sekaligus, jadi halaman berikutnya tetap tertahan sampai email terkirim. Jangan pakai `artisan serve` di hosting. Ukur ulang jika mengganti server atau memasang proxy.
 
 ## Pesanan Masuk, pesanan bermasalah, dan notifikasi
 

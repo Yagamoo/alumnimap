@@ -113,6 +113,13 @@ class LupaKataSandiTest extends TestCase
         Mail::assertSent(TautanKataSandi::class, 1);
     }
 
+    public function test_browser_diberi_tahu_jawaban_sudah_lengkap(): void
+    {
+        foreach ([$this->minta(), $this->minta('tidakada@contoh.test'), $this->simpan($this->token())] as $r) {
+            $this->assertSame([(string) strlen($r->getContent()), 'close'], [$r->headers->get('Content-Length'), $r->headers->get('Connection')]);
+        }
+    }
+
     public function test_alumni_pending_dan_admin_juga_bisa_meminta(): void
     {
         $this->minta($this->buatAlumni('pending', 'pending')->user->email);
