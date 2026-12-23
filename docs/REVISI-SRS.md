@@ -1,0 +1,140 @@
+# Usulan Revisi SRS AlumniMap
+
+Dokumen ini membandingkan SRS (`26.22.2590_Dokumen Software Requirement Specification.pdf`) dengan aplikasi pada akhir Sprint 3, 23 Desember 2026. PDF asli tidak diubah. Setiap baris sudah dicocokkan dengan teks atau gambar di PDF dan dengan kode.
+
+Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **Riwayat Revisi** SRS yang saat ini masih kosong. Nomor gambar, tabel, dan bagian mengikuti penomoran SRS.
+
+## A. Teknologi
+
+| No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
+|---|---|---|---|---|
+| 1 | 2.5 butir b | "framework Laravel versi 12" | Laravel 13 (terpasang 13.45) dengan PHP 8.3 | Versi yang dipakai proyek. Dokumen Perencanaan Sprint juga sudah menulis Laravel 13. |
+| 2 | 3.3 butir a | Peramban harus kompatibel dengan "Google Maps" | Peramban harus kompatibel dengan Leaflet dan peta OpenStreetMap | Peta memakai Leaflet dengan ubin OpenStreetMap, tanpa kunci API dan tanpa biaya. |
+| 3 | 4.4.1 (teks dan Gambar 4.2), Gambar 4.4, 4.6.1 (teks dan Gambar 4.7) | Aplikasi mengambil data dari "API Maps"; Controller memanggil `getApiMaps()` | Server mengirim data usaha dalam bentuk JSON (`/peta/data`), sedangkan ubin peta dimuat peramban langsung dari OpenStreetMap | Controller tidak memanggil API peta. |
+| 4 | 5.1.2.3 butir b | Pertukaran data dengan "Google Maps API" memakai HTTPS | Ganti dengan "server ubin OpenStreetMap" | Sama dengan baris 2. |
+| 5 | 2.5 butir d | Navigasi rute berpindah ke Google Maps | **Tetap.** Tegaskan bahwa Google Maps hanya dibuka sebagai tautan keluar, bukan API | Tombol Rute membuka tautan petunjuk arah Google Maps. Tanpa penjelasan ini, baris 2 dan butir d tampak bertentangan. |
+
+## B. Data dan validasi
+
+| No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
+|---|---|---|---|---|
+| 6 | 6.1.a butir 4 | Nama lengkap "hanya bisa terdiri dari huruf dan spasi", maksimal 150 karakter | Huruf, spasi, titik, koma, apostrof, dan tanda hubung; minimal satu huruf; maksimal 150 karakter | Nama sah sering memuat gelar atau tanda baca, misalnya "Budi Santoso, S.Kom., M.Cs.". |
+| 7 | 6.1.e butir 3 | Nama pembeli "huruf dan spasi" maksimal 100 karakter | Aturan sama dengan baris 6, maksimal 100 karakter | Nama di checkout terisi dari nama akun, jadi aturannya harus sama. |
+| 8 | 6.1.a butir 6, 6.2.a butir 3, 5.1.2.3 butir d | Bukti alumni berupa "KTP, Ijazah, KTM" | Hanya ijazah atau Surat Keterangan Lulus (SKL), format PDF/JPG/JPEG/PNG, maksimal 2 MB | KTP dan KTM tidak membuktikan kelulusan, dan menyimpan KTP menambah risiko data pribadi. |
+| 9 | 6.1.b butir 1, 6.2.b butir 1 | Login hanya dengan alamat email | Satu kolom menerima email atau NIM | Alumni bisa masuk dengan NIM. Lima kegagalan dari email dan NIM milik akun yang sama dihitung bersama. |
+| 10 | 6.1.c butir 4, 6.2.c butir 3 | Latitude -90 sampai 90, longitude -180 sampai 180 | Latitude -11 sampai 6, longitude 95 sampai 141 | Usaha yang didaftarkan berada di Indonesia. Rentang sempit juga menangkap latitude dan longitude yang tertukar. |
+| 11 | 6.2.c butir 1 | Semua kolom wajib diisi lengkap "sebelum mengirimkan data ke dalam database" | Usaha bisa disimpan sebagai **draft** dengan nama dan kategori saja. Bentuk usaha, deskripsi, provinsi, kota, alamat, koordinat, dan nomor WhatsApp baru wajib saat diajukan, dan tetap wajib untuk usaha yang sudah disetujui | Formulirnya panjang, jadi alumni bisa mengisinya bertahap. Status `draft` ditambahkan. |
+| 12 | 6.1.c (belum ada) | NIB tidak disebut | Tambahkan: NIB **opsional**, 13 digit, disertai berkas PDF/JPG/JPEG/PNG maksimal 4 MB. Jika salah satunya diisi, keduanya wajib | Usaha mikro belum tentu punya NIB. Admin tetap melihat kelengkapannya saat verifikasi. |
+| 13 | 6.1.a butir 3 | NIM angka dan titik, 8 sampai 15 karakter | Format tetap `NN.NN.NNNN`, contoh 26.22.2589 | Contoh di SRS sudah berformat ini, dan aplikasi memeriksanya secara tepat. |
+| 14 | 6.1.a butir 7, 6.1.e butir 3 | Nomor WhatsApp diawali 08 atau 62, 10 sampai 15 digit | Tambahkan: nomor disimpan dalam bentuk `62…` | Satu bentuk dibutuhkan untuk tautan dan pengiriman WhatsApp. |
+
+## C. Basis data dan diagram
+
+| No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
+|---|---|---|---|---|
+| 15 | 4.5.1 Gambar 4.5 (ERD) | Belum memuat keranjang, audit, masalah pesanan, notifikasi, dan penghitung invoice | Tambahkan `cart_items`, `audit_logs`, `masalah_pesanan`, `notifikasi`, dan `nomor_invoice` (rincian di bawah) | Tabel ini ada di basis data. `masyarakat` dan `foto_products` sudah ada di ERD. |
+| 16 | 4.5.2 Gambar 4.6 (Class Diagram) dan teksnya | Tidak memuat `masyarakat` dan `foto_products`; foto produk ditulis sebagai kolom di `products` | Tambahkan `masyarakat`, `foto_products`, dan semua tabel pada baris 15; hapus kolom foto dari `products` | ERD dan class diagram belum sama. Satu produk bisa punya sampai 5 foto. |
+| 17 | 4.5.1 Gambar 4.5, entitas Orders | Tidak punya `ID_Business` | Tambahkan `business_id` beserta relasi Businesses 1:M Orders | Setiap pesanan milik satu usaha. Class diagram sudah memuat kolom ini, ERD belum. |
+| 18 | Gambar 4.5 dan 4.6, tabel `orders` | Hanya status pembayaran, nominal, dan data pembeli | Tambahkan `status_pesanan`, `metode_penyerahan`, `alamat_pengiriman`, `catatan_pembeli`, `batas_bayar_at`, `kunci_checkout`, `diproses_at`, `siap_diambil_at`, `dikirim_at`, `selesai_at`, `dibatalkan_at` | Dibutuhkan untuk alur pesanan, batas bayar, dan pencegahan pesanan ganda. |
+| 19 | Gambar 4.5 dan 4.6, tabel `midtrans_payments` | Tidak ada nomor pesanan versi Midtrans | Tambahkan `midtrans_order_id` (unik): nomor invoice ditambah akhiran acak | Midtrans menolak nomor yang pernah dipakai, sedangkan nomor invoice harus tetap mudah dibaca. |
+| 20 | Gambar 4.5 dan 4.6, tabel `order_items` | Hanya mengacu ke produk | Tambahkan `nama_produk` sebagai salinan saat pesanan dibuat | Riwayat pesanan tidak berubah saat produk diganti nama atau dihapus. |
+| 21 | 4.5.1 Gambar 4.5, Alumni_Profiles dan Businesses | Gambar dan teks sudah 1:M | **Tetap 1:M.** Samakan semua bagian lain dengan ini | Satu alumni boleh punya banyak usaha, dan aplikasi mendukungnya. |
+| 22 | 4.5.1 Gambar 4.5, Business_Categories dan Businesses | Gambar menulis 1:1, teks menulis 1:M | Ubah gambar menjadi 1:M | Satu kategori dipakai banyak usaha. |
+| 23 | 4.5.1 Gambar 4.5, Products dan Order_Items | Gambar menulis 1:1 | Ubah menjadi 1:M | Satu produk bisa dipesan berkali-kali. |
+| 24 | 4.5.1 Gambar 4.5 dan teks "Usaha, Produk & Statistik" | Reviews dihubungkan ke Products | Hubungkan Reviews ke Businesses (1:M) | Fiturnya "Ulasan & Rating Usaha" (AM-05), entitas Reviews di ERD sudah memuat `ID_Business`, dan class diagram memakai `business_id`. Satu akun hanya punya satu ulasan per usaha dan bisa mengubahnya. |
+| 25 | 4.5.1 teks "Usaha, Produk & Statistik" | Kalimatnya menghubungkan Business_Report, Business_Analytics, dan Promo_Voucher dengan produk | Tulis bahwa ketiganya terhubung ke Businesses | Gambar 4.5 sudah menghubungkannya ke Businesses; hanya kalimatnya yang keliru. |
+| 26 | Gambar 4.5 dan 4.6, tabel `businesses`, `alumni_profiles`, `users` | Belum memuat kolom yang ditambahkan selama pengembangan | Tambahkan kolom pada daftar di bawah, serta status `draft` dan `suspended` untuk usaha | Skema terbaru harus terbaca dari SRS. |
+
+**Tabel tambahan**
+
+| Tabel | Kolom utama | Relasi |
+|---|---|---|
+| `cart_items` | `user_id`, `product_id`, `jumlah` | users 1:M, products 1:M |
+| `audit_logs` | `user_id`, `aksi`, `target_tipe`, `target_id`, `keterangan`, `ip_address` | users 1:M |
+| `masalah_pesanan` | `order_id`, `jenis` (`perlu_refund`, `perlu_admin`, `permintaan_batal`), `status` (`terbuka`, `selesai`), `kunci`, `alasan`, `diajukan_oleh`, `keputusan`, `catatan`, `tanggal_refund`, `diselesaikan_oleh`, `diselesaikan_at` | orders 1:M, users 1:M (pengaju dan admin) |
+| `notifikasi` | `user_id`, `kunci`, `judul`, `pesan`, `tautan`, `dibaca_at` | users 1:M |
+| `nomor_invoice` | `tanggal`, `terakhir` | tidak ada (penghitung nomor per hari) |
+| `masyarakat` (hanya kurang di class diagram) | `user_id`, `nama`, `no_telp`, `gender` | users 1:1 |
+| `foto_products` (hanya kurang di class diagram) | `product_id`, `foto_produk` | products 1:M |
+
+**Kolom tambahan pada tabel lama**
+
+- `users`: `suspended_at`, `alasan_suspend`, `deleted_at`.
+- `alumni_profiles`: `jenjang`, `tahun_masuk`, `alasan_penolakan`, `catatan_internal`, `agreed_at`, `verified_at`, `verified_by`.
+- `businesses`: `bentuk_usaha`, `tahun_berdiri`, `jumlah_karyawan`, `slogan`, `provinsi`, `kota_kabupaten`, `kecamatan`, `kode_pos`, `email_bisnis`, `instagram`, `radius_layanan_km`, `nomor_nib`, `file_nib`, `galeri`, `tags`, `foto_sampul`, `jadwal_operasional`, `alasan_penolakan`, `catatan_internal`, `verified_at`, `verified_by`, `suspended_at`, `alasan_suspend`, `deleted_at`.
+- `products`: `is_active`, `deleted_at`.
+- `business_reports`: `catatan_admin`, `handled_by`, `handled_at`, dan status `investigasi`.
+
+## D. Pesanan dan pembayaran
+
+| No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
+|---|---|---|---|---|
+| 27 | 4.3.3 Tabel 4.3 (langkah "Menerima Pesanan" dan "Pengambilan atau Pengiriman"), 4.6.3 dan Gambar 4.9 | Pickup atau jasa kirim dipilih **setelah** membayar dan menunggu konfirmasi alumni | Pembeli memilih **ambil di tempat** atau **kurir** saat checkout. Alamat 10 sampai 500 karakter wajib untuk kurir | Penjual langsung tahu cara menyerahkan barang, tanpa menunggu balasan. |
+| 28 | 4.3.3, 6.1.e, 6.2.e (belum ada) | Ongkos kirim tidak disebut | Ongkir disepakati pembeli dan penjual lewat WhatsApp, dan **tidak termasuk** `total_bayar`. Keterangan ini tampil di checkout dan detail pesanan | Aplikasi tidak terhubung dengan jasa kirim. |
+| 29 | 4.3.3, 4.4.3 (belum ada) | Keranjang tidak punya batasan usaha | Satu keranjang hanya untuk satu usaha. Jika pembeli menambah produk usaha lain, aplikasi menawarkan mengganti isi keranjang | Satu pembayaran harus menuju satu penjual dan satu pesanan. |
+| 30 | 6.1.e, 6.2.e (belum ada) | Tidak ada batas waktu bayar | Batas bayar 24 jam sejak pesanan dibuat. Setelah itu pesanan kedaluwarsa | Stok tidak boleh tertahan oleh pesanan yang tidak dibayar. |
+| 31 | 6.2.e butir 1 | Hanya memeriksa ketersediaan produk | Stok berkurang saat pesanan dibuat, dan kembali saat pesanan kedaluwarsa atau dibatalkan | Mencegah dua pembeli memesan stok terakhir yang sama. |
+| 32 | 6.2.e butir 2 | `jumlah_terpakai` voucher bertambah saat settlement | **Tetap**, tambahkan: pesanan yang masih menunggu pembayaran ikut memesan kuota voucher | Tanpa ini, kuota bisa terpakai melebihi batas. |
+| 33 | 4.3.3 Tabel 4.3, 4.6.3 | Status hanya "sedang disiapkan" dan "selesai (Done)" | Baru, Diproses, Siap Diambil (pickup) atau Dikirim (kurir), Selesai, dan Dibatalkan. Penjual hanya melihat pesanan yang sudah lunas | Alur lengkap yang dipakai penjual dan pembeli. |
+| 34 | 4.3.3, 4.6.3, 6.2.e (belum ada) | Pembatalan pesanan lunas tidak diatur | Penjual mengajukan pembatalan beserta alasannya, admin menyetujui atau menolak. Jika disetujui, stok kembali dan pesanan masuk daftar Perlu Refund. Selama menunggu keputusan, pesanan tidak bisa diproses | Uang sudah diterima, jadi keputusan sepihak penjual tidak cukup. |
+| 35 | Sama dengan baris 34 | Refund tidak diatur | Admin mengembalikan dana secara manual di luar aplikasi, lalu mencatat tanggal dan catatannya. Pembeli melihat catatan itu | Refund otomatis tidak termasuk lingkup Sprint 3. |
+| 36 | Sama dengan baris 34 | Pembayaran yang masuk terlambat tidak diatur | Pembayaran setelah kedaluwarsa diterima jika usaha masih aktif dan stok masih ada. Jika tidak, atau jika pesanan sudah dibatalkan, masuk daftar Perlu Refund. Nominal yang berbeda ditandai untuk diperiksa admin | Uang yang sudah masuk tidak boleh hilang tanpa catatan. |
+| 37 | 5.1.2.1 butir f | Status diperbarui lewat webhook, maksimal 5 detik | Tambahkan tombol **Cek Status Pembayaran** sebagai cadangan | Webhook bisa terlambat atau gagal. Target 5 detik belum pernah diukur dengan webhook asli. |
+| 38 | 4.3.3 Tabel 4.3, Pre-condition | Pengguna terhubung internet dan membuka website | Tambahkan: pengguna sudah login | Keranjang dan pesanan terikat pada akun. Gambar 4.1 juga sudah menghubungkan Pembayaran dengan Login. |
+
+## E. Admin, hak akses, dan kode fitur
+
+| No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
+|---|---|---|---|---|
+| 39 | 4.2 (teks) dan Gambar 4.1 | Teks menyebut "Menghapus Data Alumni atau Usaha", gambar menyebut "Suspend Data Alumni/Usaha" | Tulis dua use case terpisah: **Suspend** (sementara, bisa diaktifkan lagi) dan **Hapus** (permanen bagi pengguna, tidak ada tombol untuk mengembalikan) | Keduanya berbeda akibatnya. Dokumen Konsep juga membedakannya pada fitur Manajemen Data Terpusat. |
+| 40 | 4.1.c butir 3, 6.2.g (belum ada) | Akibat suspend pada pesanan tidak diatur | Suspend membatalkan pesanan yang belum dibayar. Pesanan yang sudah lunas tetap harus diselesaikan, dan admin yang memprosesnya | Pembeli yang sudah membayar tidak boleh dirugikan. |
+| 41 | 4.1.b butir 3, 4.1.c butir 3, 6.2.c, 6.2.g (belum ada) | Syarat hapus tidak diatur | Usaha atau akun tidak bisa dihapus selama ada pesanan aktif: belum dibayar, lunas tetapi belum selesai, atau masih punya masalah terbuka | Menjaga pembayaran dan riwayat pesanan. |
+| 42 | 2.3 Tabel 2.1 dan 4.1, dibandingkan dengan dokumen Konsep | Kode AM berbeda antardokumen (lihat tabel di bawah) | Pakai kode SRS sebagai acuan, lalu perbarui dokumen Konsep | SRS dan Perencanaan Sprint sudah sama. Hanya Konsep yang berbeda. |
+| 43 | 4.2 (teks) dan Gambar 4.1, dibandingkan dengan Tabel 2.1, Tabel 2.2, dan 4.1.b | Use case memberi akses Forum B2B kepada Masyarakat, bagian lain hanya kepada Alumni | Forum B2B **hanya untuk Alumni**. Hapus garis Masyarakat ke Forum pada Gambar 4.1 dan sebutannya di teks 4.2 | Tabel fitur, tabel hak akses, dan dokumen Konsep menyebut forum sebagai jejaring antar-alumni. Perlu disepakati sebelum Sprint 4. |
+| 44 | 4.2 (teks) | "memiliki 16 use case" | 20 use case sesuai Gambar 4.1 saat ini (termasuk Login), lalu sesuaikan setelah baris 39 | Jumlah di teks tidak sama dengan gambar. |
+| 45 | 4.1.a, 4.1.b, Tabel 2.1 (belum ada) | Pengelolaan produk, voucher, dan pesanan masuk tidak punya kode AM | Masukkan Katalog Produk dan Voucher ke AM-09, serta Pesanan Masuk ke AM-07, atau beri kode baru | Perencanaan Sprint 3 mengerjakannya, tetapi tabel fitur tidak menyebut produk dan voucher. |
+
+**Kode fitur di SRS dan Konsep**
+
+| Fitur | SRS dan Perencanaan | Konsep |
+|---|---|---|
+| Eksplorasi peta, pencarian, detail, rute, ulasan, laporan | AM-01 sampai AM-06 | AM-01 sampai AM-06 |
+| Integrasi pembayaran | AM-07 | AM-17 |
+| Tambah, edit, hapus usaha, status verifikasi | AM-08 sampai AM-11 | AM-07 sampai AM-10 |
+| Forum B2B | AM-12 | AM-11 |
+| Statistik usaha | AM-13 | AM-12 |
+| Verifikasi alumni, verifikasi usaha, manajemen data, dashboard admin | AM-14 sampai AM-17 | AM-13 sampai AM-16 |
+
+## F. Salah ketik
+
+| No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
+|---|---|---|---|---|
+| 46 | 4.1 butir c | "Hapus data barang" | "Admin" | Isinya adalah kebutuhan fungsional admin (AM-14 sampai AM-17). |
+| 47 | 2.5 butir b | "arsitektur MVS (Model-View-Controller)" | "MVC" | Singkatan salah. |
+| 48 | 5.1.1 butir c | "Eksplor Beta" | "Eksplor Peta" | Salah ketik nama menu. |
+| 49 | 6.1.e butir 1 | "INV-YYYMMDD-XXXX" | "INV-YYYYMMDD-XXXX" | Tahun empat digit, contoh INV-20261223-0001. |
+| 50 | 6.2.d butir 2 | "is_aktif = true" | "is_active = true" | Nama kolom di ERD dan basis data adalah `is_active`. |
+| 51 | 4.3.2 (judul), Tabel 4.2, Daftar Isi, Daftar Tabel | "Tambah Data Alumni" | "Tambah Data Usaha Alumni" | Nama use case di tabelnya sudah "Tambah Data Usaha Alumni". |
+| 52 | 5.1.2.1 butir f | "rela-time" | "real-time" | Salah ketik. |
+| 53 | 5.1.2.3 butir f | "(CRSF)" | "(CSRF)" | Singkatan dari Cross-Site Request Forgery. |
+| 54 | 6.2.b butir 3 | "penguncian semetar", "5 kalo" | "penguncian sementara", "5 kali" | Salah ketik. |
+| 55 | 6.2.e butir 1 | "sever-side calculation" | "server-side calculation" | Salah ketik. |
+| 56 | 2.5 butir c | "Baris data yang digunakan adalah MySQL" | "Basis data" | Salah ketik. |
+
+## Keterbatasan sistem
+
+- **Penerusan dana ke penjual belum diatur dan belum dikerjakan.** Semua pembayaran masuk ke satu akun Midtrans milik pengelola. SRS tidak menjelaskan kapan dan bagaimana dana diteruskan ke penjual.
+- **Refund dilakukan di luar aplikasi.** Aplikasi hanya mencatat keputusan, tanggal, dan catatan refund.
+- **Admin hanya menerima notifikasi di aplikasi.** Akun admin tidak menyimpan nomor WhatsApp.
+- **WhatsApp dan webhook asli belum diuji.** Webhook diuji dengan permintaan tiruan yang bertanda tangan benar. Pembayaran diuji langsung di Midtrans **sandbox**, dan statusnya diambil lewat pengecekan status, bukan webhook.
+- **Belum pernah memakai pembayaran sungguhan.** Mode produksi Midtrans belum dicoba.
+- **Batas bayar bergantung pada scheduler.** Jika scheduler mati, pesanan kedaluwarsa baru dibatalkan saat halaman terkait dibuka.
+- **Target kinerja belum diukur.** Ini mencakup muat halaman 3 detik, pencarian 1,5 detik, webhook 5 detik, dan ketersediaan 99% (5.1.2.1).
+- **Belum dipasang di hosting.** HTTPS (3.4 butir a dan 5.1.2.3 butir b) baru bisa dipenuhi setelah itu.
+- **Beberapa halaman belum ada.** Lupa kata sandi masih berupa pesan "akan hadir". Tautan Syarat & Ketentuan, Kebijakan Privasi, dan Pusat Bantuan masih kosong, padahal pendaftar diminta menyetujui dua yang pertama, dan SRS 2.6 butir b meminta bantuan online.
+
+## Ditunda ke Sprint 4
+
+- Forum B2B (AM-12), setelah hak aksesnya disepakati (baris 43).
+- Statistik usaha lanjutan (AM-13). Dashboard alumni saat ini baru menampilkan ringkasan kunjungan, klik rute, klik kontak, dan rating.
+- UAT bersama pengguna.
