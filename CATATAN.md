@@ -30,3 +30,13 @@ AMIKOM_STAT_MODE=demo   # tampilkan angka desain (1.850+ usaha, 34 provinsi, 18.
 - Registrasi alumni: user (`pending`) + profil dibuat dalam satu transaksi; ijazah disimpan di disk privat `storage/app/private/private/ijazah/`. No. WA dinormalisasi ke `62…`.
 - Registrasi masyarakat: akun langsung `active` + `approved`. No. telepon dan gender opsional (sesuai kolom nullable).
 - Foto sampul usaha yang filenya belum ada diganti placeholder berwarna klaster.
+
+## Batas unggahan PHP
+Form usaha dapat memuat logo, foto sampul, 4 foto galeri, dan berkas NIB sekaligus (sekitar 17 MB). Batas minimal di `php.ini`:
+
+```
+upload_max_filesize = 4M
+post_max_size = 20M
+```
+
+Laragon di laptop pengembangan (dicek 23 Desember 2026): keduanya `2G` di `C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\php.ini`, dipakai Apache maupun CLI, jadi tidak perlu diubah. Cek ulang nilai ini setelah mengganti versi PHP atau saat memasang di server hosting.

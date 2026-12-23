@@ -28,6 +28,7 @@ class BusinessSeeder extends Seeder
             [
                 'alumni_id' => $alumni->id,
                 'category_id' => $kuliner->id,
+                'bentuk_usaha' => 'Mikro',
                 'deskripsi' => 'Kedai kopi dan coworking space milik alumni Amikom dengan biji kopi lokal pilihan.',
                 'provinsi' => 'DI Yogyakarta',
                 'kota_kabupaten' => 'Sleman',
@@ -51,6 +52,7 @@ class BusinessSeeder extends Seeder
             [
                 'alumni_id' => $alumni->id,
                 'category_id' => $jasaIt->id,
+                'bentuk_usaha' => 'CV',
                 'deskripsi' => 'Layanan pembuatan website UMKM, branding visual, dan optimasi peta digital.',
                 'provinsi' => 'DI Yogyakarta',
                 'kota_kabupaten' => 'Sleman',
