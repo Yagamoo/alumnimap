@@ -37,7 +37,9 @@ Ijazah dan NIB dienkripsi dengan Crypt bawaan Laravel (AES-256-CBC, kunci `APP_K
 - Cadangkan `APP_KEY` di tempat terpisah dari cadangan berkas. Jika keduanya disimpan bersama, enkripsinya tidak melindungi apa pun.
 - Saat mengganti kunci, pindahkan kunci lama ke `APP_PREVIOUS_KEYS` di `.env` (pisahkan dengan koma jika lebih dari satu), lalu jalankan `php artisan config:clear`. Jangan hapus kunci lama selama masih ada berkas yang memakainya.
 
-Berkas dari sebelum fitur ini masih polos dan tetap bisa dibuka. Untuk mengenkripsinya, cadangkan dulu `storage/app/private`, lalu:
+Berkas lama di laptop pengembangan sudah dienkripsi pada 23 Desember 2026. Salinan `storage/app/private` yang dibuat sebelum itu belum terenkripsi, jadi simpan di tempat aman atau hapus jika tidak diperlukan lagi.
+
+Jika ada berkas polos lain, misalnya setelah memulihkan cadangan lama, aplikasi tetap bisa membukanya. Untuk mengenkripsinya, cadangkan dulu `storage/app/private`, lalu:
 
 ```bash
 php artisan berkas:enkripsi --dry-run   # hanya menghitung

@@ -137,7 +137,7 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 - **Target kinerja belum diukur.** Ini mencakup muat halaman 3 detik, pencarian 1,5 detik, webhook 5 detik, dan ketersediaan 99% (5.1.2.1).
 - **Belum dipasang di hosting.** HTTPS (3.4 butir a dan 5.1.2.3 butir b) baru bisa dipenuhi setelah itu.
 - **Verifikasi alumni masih manual.** Admin DAK memeriksa ijazah atau SKL satu per satu. Aplikasi tidak terhubung dengan data kampus.
-- **Berkas dari sebelum enkripsi masih polos.** Unggahan baru langsung dienkripsi. Berkas lama tetap bisa dibuka, dan baru terenkripsi setelah perintah `berkas:enkripsi` dijalankan.
+- **Cadangan lama bisa memuat berkas yang belum terenkripsi.** Semua ijazah di penyimpanan aplikasi sudah terenkripsi sejak 23 Desember 2026, dan unggahan baru langsung dienkripsi. Salinan yang dibuat sebelum itu harus dijaga atau dihapus secara terpisah.
 - **Berkas terenkripsi bergantung pada `APP_KEY`.** Jika kunci itu hilang, ijazah dan NIB tidak bisa dibuka lagi.
 - **Lupa kata sandi belum ada.** Class diagram sudah memuat `resetPassword()` di `users`, tetapi tautannya masih menampilkan pesan "belum tersedia".
 - **Panduan PDF belum ada**, padahal diminta SRS 2.6 butir a. Bantuan online pada butir b sudah dipenuhi lewat halaman Pusat Bantuan.
