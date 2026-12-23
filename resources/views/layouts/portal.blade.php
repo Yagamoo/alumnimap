@@ -37,6 +37,7 @@
             ->whereIn('business_id', $user->alumniProfile?->businesses()->withTrashed()->select('id') ?? [])->count();
         $menu = [
             ['Dashboard', route('portal.dashboard'), 'grid', 'portal.dashboard', null],
+            ['Statistik', route('portal.statistik'), 'bar-chart', 'portal.statistik', null],
             ['Usaha Saya', route('portal.usaha.index'), 'store', 'portal.usaha.*', null],
             ['Tambah Usaha', route('portal.usaha.create'), 'plus', 'portal.usaha.create', null],
             ['Pesanan Masuk', route('portal.pesanan.index'), 'clipboard', 'portal.pesanan.*', $pesananBaru],

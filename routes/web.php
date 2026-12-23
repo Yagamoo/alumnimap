@@ -99,6 +99,7 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
     // ------------------------------------------------------------ Portal alumni
     Route::prefix('portal')->name('portal.')->middleware(EnsureRole::class.':alumni')->group(function () {
         Route::get('/', Portal\DashboardController::class)->name('dashboard');
+        Route::get('/statistik', Portal\StatistikController::class)->name('statistik');
         Route::get('/verifikasi-ulang', [Portal\VerifikasiUlangController::class, 'create'])->name('verifikasi-ulang');
         Route::post('/verifikasi-ulang', [Portal\VerifikasiUlangController::class, 'store'])->name('verifikasi-ulang.store');
 

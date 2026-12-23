@@ -36,17 +36,8 @@
 
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
     <section class="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-2">
-        <h2 class="mb-4 font-bold text-slate-900">Profil Dilihat per Bulan</h2>
-        @php $maks = max(1, $grafik->max('nilai')); @endphp
-        <div class="flex h-44 items-end gap-3">
-            @foreach ($grafik as $g)
-                <div class="flex flex-1 flex-col items-center gap-1">
-                    <span class="text-[11px] font-semibold text-slate-500">{{ $g['nilai'] }}</span>
-                    <div class="w-full rounded-t-lg bg-purple-800/85" style="height: {{ max(4, $g['nilai'] / $maks * 100) }}%"></div>
-                    <span class="text-[11px] text-slate-400">{{ $g['label'] }}</span>
-                </div>
-            @endforeach
-        </div>
+        <div class="mb-3 flex items-center justify-between gap-3"><h2 class="font-bold text-slate-900">Profil Dilihat per Bulan</h2><a href="{{ route('portal.statistik', ['rentang' => '6-bulan']) }}" class="shrink-0 text-xs font-semibold text-purple-800">Lihat statistik</a></div>
+        <x-grafik-batang judul="Kunjungan profil" :titik="$grafik['titik']" satuan="bulan" :dari="$periode['awal']->translatedFormat('j M Y')" :sampai="$periode['akhir']->subDay()->translatedFormat('j M Y')" />
     </section>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5">
