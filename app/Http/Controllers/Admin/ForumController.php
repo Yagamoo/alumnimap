@@ -30,6 +30,6 @@ class ForumController extends Controller
             Pemberitahuan::forumDihapus($post, "Postingan \"{$judul}\" dihapus admin. Alasan: {$alasan}");
         });
 
-        return redirect()->route('forum.index')->with('success', 'Postingan dihapus dan penulisnya diberi tahu.');
+        return redirect()->route('forum.index')->with('success', 'Postingan dihapus.'.($forum->alumniProfile?->user ? ' Penulis mendapat notifikasi.' : ''));
     }
 }

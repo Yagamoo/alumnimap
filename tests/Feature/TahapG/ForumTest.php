@@ -373,7 +373,7 @@ class ForumTest extends TestCase
         $this->assertSame(0, $this->get(route('forum.index'))->viewData('daftar')->total());
 
         // Menghapus postingannya tetap bisa, tanpa notifikasi ke akun yang sudah tidak ada.
-        $this->actingAs($admin)->delete(route('admin.forum.hapus', $post), ['alasan' => 'Spam promosi'])->assertSessionHas('success');
+        $this->actingAs($admin)->delete(route('admin.forum.hapus', $post), ['alasan' => 'Spam promosi'])->assertSessionHas('success', 'Postingan dihapus.');
         $this->assertSoftDeleted($post);
         $this->assertSame(0, Notifikasi::count());
     }
@@ -388,7 +388,7 @@ class ForumTest extends TestCase
         $admin = $this->buatAdmin();
 
         $this->actingAs($admin)->delete(route('admin.forum.hapus', $post), ['alasan' => 'Promosi berulang'])
-            ->assertRedirect(route('forum.index'))->assertSessionHas('success');
+            ->assertRedirect(route('forum.index'))->assertSessionHas('success', 'Postingan dihapus. Penulis mendapat notifikasi.');
         Http::assertSentCount(1);
 
         $this->assertSoftDeleted($post);
