@@ -78,7 +78,7 @@ class Checkout
     public static function buat(User $user, array $data): Order
     {
         return DB::transaction(function () use ($user, $data) {
-            User::whereKey($user->id)->lockForUpdate()->first();
+            User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             $items = CartItem::where('user_id', $user->id)->orderBy('product_id')->lockForUpdate()->get();
             $produk = Product::withTrashed()->whereIn('id', $items->pluck('product_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             Business::withTrashed()->whereIn('id', $produk->pluck('business_id')->unique())->orderBy('id')->sharedLock()->get();

@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UbahUsahaRequest;
 use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\User;
+use App\Support\DampakPesanan;
 use App\Support\FormUsaha;
 use App\Support\Whatsapp;
 use Illuminate\Http\RedirectResponse;
@@ -70,10 +71,11 @@ class ManajemenDataController extends Controller
             ]);
         }
 
-        AuditLog::catat('akun.suspend', $user, "Menyuspend akun {$user->email}: {$data['alasan']}");
+        $pesanan = DampakPesanan::batalkanPending($user);
+        AuditLog::catat('akun.suspend', $user, "Menyuspend akun {$user->email}: {$data['alasan']}.{$pesanan}");
         Whatsapp::akunDisuspend($user->display_name, $user->nomorWa(), $data['alasan']);
 
-        return back()->with('success', "Akun {$user->email} disuspend.");
+        return back()->with('success', "Akun {$user->email} disuspend.{$pesanan}");
     }
 
     public function aktifkanAkun(User $user): RedirectResponse
@@ -103,12 +105,13 @@ class ManajemenDataController extends Controller
         }
 
         $business->update(['status_verifikasi' => 'suspended', 'suspended_at' => now(), 'alasan_suspend' => $data['alasan']]);
-        AuditLog::catat('usaha.suspend', $business, "Menyuspend usaha {$business->nama_usaha}: {$data['alasan']}");
+        $pesanan = DampakPesanan::batalkanPending($business);
+        AuditLog::catat('usaha.suspend', $business, "Menyuspend usaha {$business->nama_usaha}: {$data['alasan']}.{$pesanan}");
         if ($p = $business->alumniProfile) {
             Whatsapp::akunDisuspend($p->nama_lengkap, $p->no_wa, "Usaha {$business->nama_usaha}: {$data['alasan']}");
         }
 
-        return back()->with('success', "Usaha {$business->nama_usaha} disuspend.");
+        return back()->with('success', "Usaha {$business->nama_usaha} disuspend.{$pesanan}");
     }
 
     public function aktifkanUsaha(Business $business): RedirectResponse
@@ -220,27 +223,41 @@ class ManajemenDataController extends Controller
             return back()->with('error', 'Akun admin tidak dapat dihapus.');
         }
 
-        DB::transaction(function () use ($user, $alasan) {
+        $penghalang = DB::transaction(function () use ($user, $alasan) {
+            // Dikunci dulu, supaya checkout yang sedang berjalan selesai sebelum pesanannya dihitung.
+            User::whereKey($user->id)->lockForUpdate()->first();
+            $user->alumniProfile?->businesses()->orderBy('id')->lockForUpdate()->get();
+            if ($penghalang = DampakPesanan::penghalangHapus($user, "Akun {$user->email}")) {
+                return $penghalang;
+            }
             $user->alumniProfile?->businesses()->delete(); // ikut hilang dari peta, direktori, dan landing
             DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
             $user->forceFill(['remember_token' => null])->save();
             $user->delete();
             AuditLog::catat('akun.hapus', $user, "Menghapus akun {$user->email}: {$alasan}");
+
+            return null;
         });
 
-        return back()->with('success', "Akun {$user->email} dihapus.");
+        return $penghalang ? back()->with('error', $penghalang) : back()->with('success', "Akun {$user->email} dihapus.");
     }
 
     public function hapusUsaha(Request $request, Business $business): RedirectResponse
     {
         $alasan = $this->alasanHapus($request);
 
-        DB::transaction(function () use ($business, $alasan) {
+        $penghalang = DB::transaction(function () use ($business, $alasan) {
+            Business::whereKey($business->id)->lockForUpdate()->first();
+            if ($penghalang = DampakPesanan::penghalangHapus($business, "Usaha {$business->nama_usaha}")) {
+                return $penghalang;
+            }
             $business->delete();
             AuditLog::catat('usaha.hapus', $business, "Menghapus usaha {$business->nama_usaha}: {$alasan}");
+
+            return null;
         });
 
-        return back()->with('success', "Usaha {$business->nama_usaha} dihapus.");
+        return $penghalang ? back()->with('error', $penghalang) : back()->with('success', "Usaha {$business->nama_usaha} dihapus.");
     }
 
     private function alasanHapus(Request $request): string

@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\UsahaRequest;
 use App\Models\Business;
+use App\Support\DampakPesanan;
 use App\Support\FormUsaha;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -112,7 +114,17 @@ class UsahaController extends Controller
     public function destroy(Business $business): RedirectResponse
     {
         Gate::authorize('delete', $business);
-        $business->delete(); // soft delete
+        $penghalang = DB::transaction(function () use ($business) {
+            Business::whereKey($business->id)->lockForUpdate()->first();
+            if (! $penghalang = DampakPesanan::penghalangHapus($business, "Usaha {$business->nama_usaha}")) {
+                $business->delete(); // soft delete
+            }
+
+            return $penghalang;
+        });
+        if ($penghalang) {
+            return back()->with('error', $penghalang);
+        }
 
         return redirect()->route('portal.usaha.index')->with('success', "Usaha {$business->nama_usaha} dihapus.");
     }

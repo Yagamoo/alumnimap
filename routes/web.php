@@ -8,6 +8,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\MidtransController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\PetaController;
 use App\Http\Controllers\Portal;
@@ -70,6 +71,10 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         });
     });
 
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+    Route::get('/notifikasi/{notifikasi}', [NotifikasiController::class, 'buka'])->whereNumber('notifikasi')->name('notifikasi.buka');
+
     // Arahkan ke dashboard sesuai peran
     Route::get('/dashboard', fn () => redirect(auth()->user()->dashboardUrl()))->name('dashboard');
     Route::get('/usaha-baru', fn () => auth()->user()->role === 'alumni'
@@ -99,6 +104,11 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::post('/produk/{product}/status', [Portal\ProdukController::class, 'status'])->whereNumber('product')->name('produk.status');
         Route::delete('/produk/{product}', [Portal\ProdukController::class, 'destroy'])->whereNumber('product')->name('produk.destroy');
         Route::delete('/produk/{product}/foto/{foto}', [Portal\ProdukController::class, 'hapusFoto'])->whereNumber(['product', 'foto'])->name('produk.foto.destroy');
+
+        Route::get('/pesanan', [Portal\PesananMasukController::class, 'index'])->name('pesanan.index');
+        Route::get('/pesanan/{order:order_number}', [Portal\PesananMasukController::class, 'show'])->name('pesanan.show');
+        Route::post('/pesanan/{order:order_number}/status', [Portal\PesananMasukController::class, 'status'])->name('pesanan.status');
+        Route::post('/pesanan/{order:order_number}/ajukan-batal', [Portal\PesananMasukController::class, 'ajukanBatal'])->name('pesanan.ajukan-batal');
 
         Route::get('/voucher', [Portal\VoucherController::class, 'index'])->name('voucher.index');
         Route::get('/usaha/{business}/voucher/tambah', [Portal\VoucherController::class, 'create'])->whereNumber('business')->name('voucher.create');
@@ -142,6 +152,11 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
 
         Route::get('/laporan', [Admin\LaporanController::class, 'index'])->name('laporan.index');
         Route::post('/laporan/{report}', [Admin\LaporanController::class, 'tindak'])->whereNumber('report')->name('laporan.tindak');
+
+        Route::get('/pesanan', [Admin\PesananBermasalahController::class, 'index'])->name('pesanan.index');
+        Route::post('/pesanan/masalah/{masalah}', [Admin\PesananBermasalahController::class, 'putuskan'])->whereNumber('masalah')->name('pesanan.putuskan');
+        Route::post('/pesanan/{order:order_number}/status', [Admin\PesananBermasalahController::class, 'status'])->name('pesanan.status');
+        Route::post('/pesanan/{order:order_number}/batalkan', [Admin\PesananBermasalahController::class, 'batalkan'])->name('pesanan.batalkan');
 
         Route::get('/audit', [Admin\AuditLogController::class, 'index'])->name('audit.index');
     });

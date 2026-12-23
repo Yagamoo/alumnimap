@@ -29,9 +29,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'alamat_pengiriman',
     'catatan_pembeli',
     'batas_bayar_at',
-    'penanganan',
-    'penanganan_alasan',
-    'penanganan_at',
     'diproses_at',
     'siap_diambil_at',
     'dikirim_at',
@@ -47,7 +44,6 @@ class Order extends Model
             'total_harga' => 'decimal:2',
             'total_bayar' => 'decimal:2',
             'batas_bayar_at' => 'datetime',
-            'penanganan_at' => 'datetime',
             'diproses_at' => 'datetime',
             'siap_diambil_at' => 'datetime',
             'dikirim_at' => 'datetime',
@@ -61,6 +57,42 @@ class Order extends Model
     protected function lewatBatas(Builder $query): void
     {
         $query->where('status_pembayaran', 'pending')->where('batas_bayar_at', '<=', now());
+    }
+
+    /** Sudah lunas tetapi belum selesai. */
+    #[Scope]
+    protected function berjalan(Builder $query): void
+    {
+        $query->where('status_pembayaran', 'settlement')->whereNotIn('status_pesanan', ['selesai', 'dibatalkan']);
+    }
+
+    /** Masih ada yang harus dibereskan, jadi usaha dan akunnya belum boleh dihapus. */
+    #[Scope]
+    protected function aktif(Builder $query): void
+    {
+        $query->where(fn ($q) => $q->where('status_pembayaran', 'pending')->orWhere(fn ($q) => $q->berjalan())->orWhereHas('masalahTerbuka'));
+    }
+
+    /** Sejalan dengan penjualDisuspend(). */
+    #[Scope]
+    protected function milikPenjualDisuspend(Builder $query): void
+    {
+        $query->whereHas('business', fn ($b) => $b->where(fn ($q) => $q->where('status_verifikasi', 'suspended')->orWhereNotNull('businesses.deleted_at')
+            ->orWhereDoesntHave('alumniProfile.user', fn ($u) => $u->where('status_akun', '!=', 'suspended'))));
+    }
+
+    #[Scope]
+    protected function milikPembeliDisuspend(Builder $query): void
+    {
+        $query->whereHas('user', fn ($u) => $u->where(fn ($q) => $q->where('status_akun', 'suspended')->orWhereNotNull('users.deleted_at')));
+    }
+
+    /** Usaha atau akun penjualnya disuspend atau dihapus, jadi adminlah yang mengurus pesanan ini. */
+    public function penjualDisuspend(): bool
+    {
+        $usaha = $this->business;
+
+        return ! $usaha || $usaha->trashed() || $usaha->status_verifikasi === 'suspended' || $usaha->pemilikTidakAktif();
     }
 
     /** Sejalan dengan scope lewatBatas(). */
@@ -92,5 +124,15 @@ class Order extends Model
     public function payment(): HasOne
     {
         return $this->hasOne(MidtransPayment::class, 'order_id');
+    }
+
+    public function masalah(): HasMany
+    {
+        return $this->hasMany(MasalahPesanan::class, 'order_id');
+    }
+
+    public function masalahTerbuka(): HasMany
+    {
+        return $this->masalah()->where('status', 'terbuka');
     }
 }

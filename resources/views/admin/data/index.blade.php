@@ -41,7 +41,7 @@
                         @if ($susp)
                             <form method="POST" action="{{ route('admin.data.usaha.aktifkan', $row) }}">@csrf<button class="text-xs font-bold text-emerald-700">Aktifkan</button></form>
                         @elseif ($row->status_verifikasi === 'approved')
-                            <button type="button" @click="modal = { jenis: 'suspend', url: '{{ route('admin.data.usaha.suspend', $row) }}', nama: @js($row->nama_usaha) }" class="text-xs font-bold text-red-700">Suspend</button>
+                            <button type="button" @click="modal = { jenis: 'suspend', dampak: @js(\App\Support\DampakPesanan::teks($row)), url: '{{ route('admin.data.usaha.suspend', $row) }}', nama: @js($row->nama_usaha) }" class="text-xs font-bold text-red-700">Suspend</button>
                         @endif
                         <button type="button" @click="modal = { jenis: 'hapus', url: '{{ route('admin.data.usaha.hapus', $row) }}', nama: @js($row->nama_usaha) }" class="text-xs font-bold text-red-700">Hapus</button>
                     </div></td>
@@ -60,7 +60,7 @@
                         @if ($susp)
                             <form method="POST" action="{{ route('admin.data.akun.aktifkan', $row) }}">@csrf<button class="text-xs font-bold text-emerald-700">Aktifkan</button></form>
                         @else
-                            <button type="button" @click="modal = { jenis: 'suspend', url: '{{ route('admin.data.akun.suspend', $row) }}', nama: @js($nama ?? $row->email) }" class="text-xs font-bold text-red-700">Suspend</button>
+                            <button type="button" @click="modal = { jenis: 'suspend', dampak: @js(\App\Support\DampakPesanan::teks($row)), url: '{{ route('admin.data.akun.suspend', $row) }}', nama: @js($nama ?? $row->email) }" class="text-xs font-bold text-red-700">Suspend</button>
                         @endif
                         <button type="button" @click="modal = { jenis: 'hapus', url: '{{ route('admin.data.akun.hapus', $row) }}', nama: @js($nama ?? $row->email) }" class="text-xs font-bold text-red-700">Hapus</button>
                     </div></td>
@@ -80,7 +80,8 @@
         <template x-if="modal?.jenis === 'hapus'"><input type="hidden" name="_method" value="DELETE"></template>
         <h3 class="text-lg font-bold text-slate-900"><span x-text="modal?.jenis === 'hapus' ? 'Hapus' : 'Suspend'"></span> <span x-text="modal?.nama"></span>?</h3>
         <p x-show="modal?.jenis === 'suspend'" class="text-sm text-slate-500">Alasan akan dikirim ke pemilik melalui WhatsApp dan dicatat di audit log.</p>
-        <p x-show="modal?.jenis === 'hapus'" class="rounded-xl bg-red-50 p-3 text-sm text-red-800">{{ $tab === 'usaha' ? 'Usaha akan hilang dari peta dan direktori.' : 'Akun tidak bisa login lagi dan usahanya hilang dari peta. Email dan NIM-nya tidak bisa didaftarkan ulang.' }} Tidak ada tombol untuk mengembalikannya. Alasan dicatat di audit log.</p>
+        <p x-show="modal?.jenis === 'suspend'" x-text="modal?.dampak" class="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900"></p>
+        <p x-show="modal?.jenis === 'hapus'" class="rounded-xl bg-red-50 p-3 text-sm text-red-800">{{ $tab === 'usaha' ? 'Usaha akan hilang dari peta dan direktori.' : 'Akun tidak bisa login lagi dan usahanya hilang dari peta. Email dan NIM-nya tidak bisa didaftarkan ulang.' }} Ditolak selama masih ada pesanan aktif. Tidak ada tombol untuk mengembalikannya. Alasan dicatat di audit log.</p>
         <textarea name="alasan" rows="3" required minlength="5" maxlength="400" placeholder="Alasan (wajib, minimal 5 karakter)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></textarea>
         <div class="flex gap-2">
             <button type="button" @click="modal = null" class="flex-1 rounded-full border border-slate-200 py-2.5 text-sm font-semibold">Batal</button>

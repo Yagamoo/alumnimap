@@ -97,6 +97,11 @@ class User extends Authenticatable
         return $this->hasMany(CartItem::class);
     }
 
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(Notifikasi::class);
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);

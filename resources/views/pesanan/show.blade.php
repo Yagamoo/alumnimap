@@ -5,7 +5,9 @@
     $pending = $pesanan->status_pembayaran === 'pending';
     $token = $pesanan->payment?->snap_token;
     $lewat = $pesanan->sudahLewatBatas();
-    $bisaBayar = $pending && ! $lewat && ! $pesanan->penanganan;
+    $masalah = $pesanan->masalah->where('status', 'terbuka');
+    $tutup = $pending && $pesanan->penjualDisuspend();
+    $bisaBayar = $pending && ! $lewat && ! $tutup && $masalah->isEmpty();
     $wa = $pesanan->business?->whatsappLink();
 @endphp
 <div class="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6">
@@ -19,12 +21,21 @@
             <div><dt class="mb-1 text-xs text-slate-500">Status pesanan</dt><dd><x-ui.status :status="'pesanan_'.$pesanan->status_pesanan" /></dd></div>
             @if ($pesanan->batas_bayar_at)<div><dt class="mb-1 text-xs text-slate-500">Batas bayar</dt><dd class="font-semibold text-slate-900">{{ $pesanan->batas_bayar_at->translatedFormat('d M Y H:i') }} WIB</dd></div>@endif
         </dl>
-        @if ($pesanan->penanganan)
-            <div class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800"><x-ui.status :status="$pesanan->penanganan" />
-                <p class="mt-1.5">{{ $pesanan->penanganan === 'perlu_refund' ? $pesanan->penanganan_alasan.' Admin akan menghubungi Anda lewat WhatsApp untuk pengembalian dana.' : 'Pembayaran pesanan ini sedang ditinjau admin.' }}</p></div>
-        @endif
+        @foreach ($masalah->unique('jenis') as $m)
+            <div class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800"><x-ui.status :status="$m->jenis" />
+                <p class="mt-1.5">{{ match ($m->jenis) {
+                    'perlu_refund' => $m->alasan.' Admin akan menghubungi Anda lewat WhatsApp untuk pengembalian dana.',
+                    'permintaan_batal' => 'Penjual meminta pesanan ini dibatalkan. Admin sedang meninjaunya.',
+                    default => 'Pembayaran pesanan ini sedang ditinjau admin.',
+                } }}</p></div>
+        @endforeach
+        @foreach ($pesanan->masalah->where('keputusan', 'refund') as $m)
+            <p class="mt-4 break-words rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900"><b>Dana sudah dikembalikan pada {{ $m->tanggal_refund->translatedFormat('d M Y') }}.</b> {{ $m->catatan }}</p>
+        @endforeach
         @if ($pending && $lewat)
             <p class="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Batas bayar sudah lewat. Pembayaran Anda sedang diperiksa karena layanan pembayaran belum bisa dihubungi.</p>
+        @elseif ($tutup)
+            <p class="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Usaha ini sedang tidak menerima pesanan. Pesanan ini tidak bisa dibayar dan akan dibatalkan otomatis.</p>
         @elseif ($bisaBayar)
             @if ($pesanan->payment?->transaction_status === 'deny')
                 <p role="alert" class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800"><b>Pembayaran terakhir gagal.</b> Pesanan masih aktif. Coba lagi dengan kartu atau metode lain sebelum batas bayar.</p>
@@ -35,19 +46,7 @@
         @endif
     </section>
 
-    <section class="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 class="mb-3 font-bold text-slate-900">Barang</h2>
-        <ul class="divide-y divide-slate-100 text-sm">
-            @foreach ($pesanan->items as $i)
-                <li class="flex justify-between gap-3 py-2.5"><span class="min-w-0"><span class="block break-words font-semibold text-slate-900">{{ $i->nama_produk }}</span><span class="text-xs text-slate-500">{{ $i->jumlah }} × {{ \App\Support\Rupiah::format($i->harga_satuan) }}</span></span><span class="shrink-0 font-semibold">{{ \App\Support\Rupiah::format($i->subtotal) }}</span></li>
-            @endforeach
-        </ul>
-        <dl class="mt-3 space-y-1.5 border-t border-slate-100 pt-3 text-sm">
-            <div class="flex justify-between"><dt class="text-slate-500">Subtotal</dt><dd>{{ \App\Support\Rupiah::format($pesanan->total_harga) }}</dd></div>
-            @if ((int) $pesanan->diskon_nominal)<div class="flex justify-between gap-3 text-emerald-700"><dt class="min-w-0 break-words">Diskon{{ $pesanan->promoVoucher ? " ({$pesanan->promoVoucher->kode_promo})" : '' }}</dt><dd class="shrink-0">-{{ \App\Support\Rupiah::format($pesanan->diskon_nominal) }}</dd></div>@endif
-            <div class="flex justify-between text-base font-extrabold text-slate-900"><dt>Total</dt><dd>{{ \App\Support\Rupiah::format($pesanan->total_bayar) }}</dd></div>
-        </dl>
-    </section>
+    @include('pesanan.barang')
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5 text-sm">
         <h2 class="mb-3 font-bold text-slate-900">Penyerahan</h2>

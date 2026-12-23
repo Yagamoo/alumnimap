@@ -10,7 +10,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Artisan::command('pesanan:kedaluwarsa', function () {
+    Pembayaran::batalkanYangDisuspend();
     $this->info(Pembayaran::akhiriYangLewat().' pesanan kedaluwarsa dibatalkan.');
-})->purpose('Batalkan pesanan yang lewat batas bayar dan kembalikan stoknya');
+})->purpose('Batalkan pesanan yang lewat batas bayar atau pihaknya disuspend, dan kembalikan stoknya');
 
 Schedule::command('pesanan:kedaluwarsa')->everyFiveMinutes()->withoutOverlapping();

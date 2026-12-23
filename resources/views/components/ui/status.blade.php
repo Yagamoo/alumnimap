@@ -21,6 +21,7 @@
         'bayar_deny' => ['Pembayaran ditolak', 'bg-red-50 text-red-700'],
         'perlu_refund' => ['Perlu refund', 'bg-red-100 text-red-800'],
         'perlu_admin' => ['Ditinjau admin', 'bg-amber-50 text-amber-700'],
+        'permintaan_batal' => ['Pembatalan diajukan', 'bg-amber-50 text-amber-700'],
         'pesanan_baru' => ['Baru', 'bg-blue-50 text-blue-700'],
         'pesanan_diproses' => ['Diproses', 'bg-amber-50 text-amber-700'],
         'pesanan_siap_diambil' => ['Siap diambil', 'bg-purple-50 text-purple-800'],

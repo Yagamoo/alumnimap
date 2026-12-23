@@ -20,7 +20,7 @@ class PesananController extends Controller
         PembatalanPesanan::akhiriYangLewat(userId: $request->user()->id);
 
         return view('pesanan.index', [
-            'pesanan' => $request->user()->orders()->with(['business', 'items'])->latest('id')->paginate(10),
+            'pesanan' => $request->user()->orders()->with(['business', 'items', 'masalahTerbuka'])->latest('id')->paginate(10),
         ]);
     }
 
@@ -29,7 +29,7 @@ class PesananController extends Controller
         $this->izinkan($request, $order);
         $this->akhiriJikaLewat($order);
 
-        return view('pesanan.show', ['pesanan' => $order->load(['items', 'business', 'promoVoucher', 'payment'])]);
+        return view('pesanan.show', ['pesanan' => $order->load(['items', 'business', 'promoVoucher', 'payment', 'masalah' => fn ($q) => $q->orderBy('id')])]);
     }
 
     /** Siapkan token, lalu halaman detail membuka jendela Snap. */
@@ -75,13 +75,14 @@ class PesananController extends Controller
             return $this->keDetail($order)->with('error', 'Pesanan ini sudah tidak bisa dibatalkan.');
         }
 
-        if ($order->penanganan) {
+        if ($order->masalahTerbuka()->exists()) {
             return $this->keDetail($order)->with('error', 'Pembayaran pesanan ini sedang ditinjau admin, jadi belum bisa dibatalkan.');
         }
 
         [$jenis, $pesan] = match (Pembayaran::batalkan($order)) {
             'batal' => ['success', "Pesanan {$order->order_number} dibatalkan."],
             'lunas' => ['error', 'Pembayaran pesanan ini ternyata sudah diterima, jadi pesanan tidak dibatalkan.'],
+            'tertahan' => ['error', 'Pesanan belum dibatalkan karena pembayarannya sedang diperiksa. Silakan coba lagi beberapa saat lagi.'],
             'gagal' => ['error', 'Pesanan belum dibatalkan karena layanan pembayaran tidak bisa dihubungi. Silakan coba lagi.'],
         };
 

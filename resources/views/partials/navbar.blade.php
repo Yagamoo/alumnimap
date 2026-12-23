@@ -42,6 +42,7 @@
                 </a>
             @endif
             @auth
+                @include('partials.lonceng')
                 <div x-data="{ menu: false }" class="relative hidden md:block">
                     <button type="button" @click="menu = !menu" @click.outside="menu = false"
                             class="flex items-center gap-2 rounded-full border border-slate-200 py-1.5 pl-1.5 pr-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">

@@ -27,6 +27,12 @@ class AuditLog extends Model
         'usaha.cabut_unggulan' => ['Unggulan dicabut', 'star', 'red'],
         'alumni.ubah' => ['Data alumni diubah', 'pencil', 'purple'],
         'akun.hapus' => ['Akun dihapus', 'trash', 'red'],
+        'pesanan.setujui_batal' => ['Pembatalan disetujui', 'circle-check', 'emerald'],
+        'pesanan.tolak_batal' => ['Pembatalan ditolak', 'x', 'red'],
+        'pesanan.batalkan' => ['Pesanan dibatalkan', 'x', 'red'],
+        'pesanan.refund' => ['Refund dicatat', 'banknote', 'emerald'],
+        'pesanan.tinjau' => ['Pesanan ditinjau', 'clipboard', 'purple'],
+        'pesanan.lanjut' => ['Status pesanan diubah', 'refresh', 'purple'],
         'laporan.tindak' => ['Laporan ditindak', 'clipboard', 'purple'],
     ];
 

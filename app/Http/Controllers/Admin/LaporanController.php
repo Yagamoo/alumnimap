@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\BusinessReport;
+use App\Support\DampakPesanan;
 use App\Support\Whatsapp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,6 +48,7 @@ class LaporanController extends Controller
             return back()->with('error', 'Akun pemilik usaha ini sudah dihapus.');
         }
 
+        $pesanan = '';
         $status = match ($data['aksi']) {
             'investigasi' => 'investigasi',
             'abaikan' => 'dismissed',
@@ -55,7 +57,8 @@ class LaporanController extends Controller
 
         if ($data['aksi'] === 'suspend_usaha') {
             $usaha->update(['status_verifikasi' => 'suspended', 'suspended_at' => now(), 'alasan_suspend' => "Laporan: {$report->labelAlasan()}"]);
-            AuditLog::catat('usaha.suspend', $usaha, "Menyuspend usaha {$usaha->nama_usaha} karena laporan #{$report->id}");
+            $pesanan = DampakPesanan::batalkanPending($usaha);
+            AuditLog::catat('usaha.suspend', $usaha, "Menyuspend usaha {$usaha->nama_usaha} karena laporan #{$report->id}.{$pesanan}");
         }
 
         if ($data['aksi'] === 'suspend_akun' && ($pemilik = $usaha?->alumniProfile?->user) && ! $pemilik->isAdmin()) {
@@ -63,7 +66,8 @@ class LaporanController extends Controller
             $usaha->alumniProfile->businesses()->where('status_verifikasi', 'approved')->update([
                 'status_verifikasi' => 'suspended', 'suspended_at' => now(), 'alasan_suspend' => 'Akun pemilik disuspend',
             ]);
-            AuditLog::catat('akun.suspend', $pemilik, "Menyuspend akun {$pemilik->email} karena laporan #{$report->id}");
+            $pesanan = DampakPesanan::batalkanPending($pemilik);
+            AuditLog::catat('akun.suspend', $pemilik, "Menyuspend akun {$pemilik->email} karena laporan #{$report->id}.{$pesanan}");
             Whatsapp::akunDisuspend($pemilik->display_name, $pemilik->nomorWa(), "Laporan: {$report->labelAlasan()}");
         }
 
@@ -73,6 +77,6 @@ class LaporanController extends Controller
         ]);
         AuditLog::catat('laporan.tindak', $report, "Laporan #{$report->id} ({$usaha?->nama_usaha}) → {$data['aksi']}");
 
-        return back()->with('success', 'Laporan diperbarui.');
+        return back()->with('success', "Laporan diperbarui.{$pesanan}");
     }
 }

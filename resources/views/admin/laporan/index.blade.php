@@ -40,6 +40,8 @@
                     <input type="text" name="catatan_admin" :required="aksi !== 'investigasi'" placeholder="Catatan admin" class="min-w-48 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
                     <button class="rounded-xl bg-purple-900 px-5 py-2 text-sm font-semibold text-white">Terapkan</button>
                 </div>
+                @if ($l->business && ! $l->business->trashed())<p x-show="aksi === 'suspend_usaha'" x-cloak class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{{ \App\Support\DampakPesanan::teks($l->business) }}</p>@endif
+                @if ($pemilik = $l->business?->alumniProfile?->user)<p x-show="aksi === 'suspend_akun'" x-cloak class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{{ \App\Support\DampakPesanan::teks($pemilik) }}</p>@endif
             </form>
         @endif
     </article>

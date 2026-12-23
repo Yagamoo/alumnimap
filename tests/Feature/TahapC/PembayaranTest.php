@@ -99,7 +99,8 @@ class PembayaranTest extends TestCase
     {
         $o = $this->pesanan->fresh();
         $this->assertSame([$bayar, $pesanan, $stok, $terpakai, $penanganan], [
-            $o->status_pembayaran, $o->status_pesanan, Product::withTrashed()->find($this->produk->id)->stock, $this->voucher->fresh()->jumlah_terpakai, $o->penanganan,
+            $o->status_pembayaran, $o->status_pesanan, Product::withTrashed()->find($this->produk->id)->stock, $this->voucher->fresh()->jumlah_terpakai,
+            $o->masalahTerbuka()->orderBy('jenis')->pluck('jenis')->implode(',') ?: null,
         ]);
     }
 
@@ -434,7 +435,7 @@ class PembayaranTest extends TestCase
         $this->assertKeadaan('expire', 'dibatalkan', 10, 2, 'perlu_refund');
 
         $this->produk->business->update(['status_verifikasi' => 'approved']);
-        $this->pesanan->fresh()->update(['penanganan' => null]);
+        $this->pesanan->masalah()->delete();
         $this->pesanan->payment()->delete();
         $this->produk->delete();
         $this->webhook('settlement');
@@ -444,7 +445,8 @@ class PembayaranTest extends TestCase
     public function test_bayar_setelah_dibatalkan_perlu_refund(): void
     {
         foreach (['cancel', 'deny'] as $status) {
-            $this->pesanan->fresh()->update(['penanganan' => null]);
+            $this->pesanan->masalah()->delete();
+            $this->pesanan->payment()->delete();
             $this->buatKedaluwarsa($status);
             $this->webhook('settlement');
             $this->assertKeadaan($status, 'dibatalkan', 10, 2, 'perlu_refund');
@@ -459,6 +461,31 @@ class PembayaranTest extends TestCase
         $this->webhook('deny');
 
         $this->assertKeadaan('cancel', 'dibatalkan', 10, 2, 'perlu_admin');
+    }
+
+    public function test_deny_saat_pembatalan_diajukan_langsung_menutup_permintaannya(): void
+    {
+        $this->webhook('capture');
+        $m = $this->pesanan->masalah()->create(['jenis' => 'permintaan_batal', 'alasan' => 'Stok habis']);
+        $this->balasan['trx-1/status'] = $this->isi('deny');
+        $this->webhook('deny');
+
+        $this->assertKeadaan('deny', 'dibatalkan', 10, 2);
+        $this->assertSame(['selesai', 'otomatis'], [$m->fresh()->status, $m->fresh()->keputusan]);
+    }
+
+    public function test_webhook_ulang_tidak_membuka_lagi_penanda_yang_sudah_selesai(): void
+    {
+        $this->buatKedaluwarsa('cancel');
+        $this->webhook('settlement');
+        $this->webhook('settlement', ['transaction_id' => 'trx-2', 'transaction_time' => '2026-12-23 10:09:00']);
+        $this->assertSame(2, $this->pesanan->masalahTerbuka()->count()); // dua uang masuk, dua refund
+        $this->pesanan->masalah()->update(['status' => 'selesai', 'keputusan' => 'refund']);
+        $this->webhook('settlement');
+        $this->webhook('settlement', ['transaction_id' => 'trx-2', 'transaction_time' => '2026-12-23 10:09:00']);
+        $this->webhook('refund'); // konfirmasi refund yang memang sudah dicatat
+
+        $this->assertKeadaan('cancel', 'dibatalkan', 10, 2);
     }
 
     // ------------------------------------------------------------ Pembatalan oleh pembeli

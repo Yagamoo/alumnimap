@@ -76,3 +76,12 @@ Hal yang perlu diingat:
 - Nomor pesanan yang sudah pernah dibayar tidak bisa dipakai lagi di akun Midtrans yang sama, misalnya setelah database diisi ulang.
 
 Kartu uji sandbox: `4811 1111 1111 1114` berhasil, `4911 1111 1111 1113` ditolak. CVV `123`, masa berlaku bulan apa pun di masa depan, OTP `112233`.
+
+## Pesanan Masuk, pesanan bermasalah, dan notifikasi
+
+- Penjual hanya melihat pesanan yang sudah lunas. Alurnya baru → diproses → siap diambil (atau dikirim, untuk kurir) → selesai.
+- Pembatalan pesanan lunas diajukan penjual dan diputuskan admin di **Pesanan Bermasalah**. Refund dilakukan manual di luar aplikasi, lalu dicatat di sana.
+- Usaha dan akun tidak bisa dihapus selama ada pesanan aktif: belum dibayar, lunas tetapi belum selesai, atau masih punya masalah terbuka.
+- Suspend membatalkan pesanan yang belum dibayar. Jika Midtrans tidak bisa dihubungi, scheduler mencobanya lagi tiap 5 menit, jadi scheduler harus menyala.
+- Tautan di pesan WhatsApp memakai `APP_URL`. Isi dengan alamat aplikasi yang bisa dibuka penerima.
+- Akun admin tidak punya nomor WhatsApp, jadi admin hanya menerima notifikasi di aplikasi.

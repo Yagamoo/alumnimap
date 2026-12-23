@@ -8,6 +8,7 @@ use App\Models\Business;
 use App\Models\MidtransPayment;
 use App\Models\Order;
 use App\Models\PromoVoucher;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -41,7 +42,10 @@ class Pembayaran
         if ($order->status_pembayaran !== 'pending' || ! $order->batas_bayar_at || $order->sudahLewatBatas()) {
             throw new PembayaranDitolak('Pesanan ini sudah tidak bisa dibayar.');
         }
-        if ($order->penanganan) {
+        if ($order->penjualDisuspend()) {
+            throw new PembayaranDitolak('Usaha ini sedang tidak menerima pesanan, jadi pesanan ini tidak bisa dibayar dan akan dibatalkan.');
+        }
+        if ($order->masalahTerbuka()->exists()) {
             throw new PembayaranDitolak('Pembayaran pesanan ini sedang ditinjau admin, jadi belum bisa dibayar lagi.');
         }
         if ($token = $order->payment?->snap_token) {
@@ -133,11 +137,12 @@ class Pembayaran
     }
 
     /**
-     * Pembatalan oleh pembeli: di Midtrans dulu, baru di database.
+     * Batalkan pesanan yang belum dibayar: di Midtrans dulu, baru di database.
      *
-     * @return 'batal'|'lunas'|'gagal'
+     * @param  ?string  $kabar  alasan yang diberitahukan ke pembeli, atau null jika pembeli sendiri yang membatalkan
+     * @return 'batal'|'lunas'|'gagal'|'tertahan' gagal: Midtrans tidak bisa dihubungi
      */
-    public static function batalkan(Order $order): string
+    public static function batalkan(Order $order, ?string $kabar = null): string
     {
         if ($order->status_pembayaran === 'pending' && $order->payment?->snap_token) {
             $id = $order->payment->midtrans_order_id;
@@ -148,7 +153,7 @@ class Pembayaran
                     $isi = Midtrans::status($id);
                     $terbuka = $isi && ! self::uangMasuk($isi) && ! in_array($isi['transaction_status'], self::GAGAL, true);
                     if ($terbuka) {
-                        return 'gagal';
+                        return 'tertahan';
                     }
                 }
             } catch (MidtransGagal $e) {
@@ -160,13 +165,36 @@ class Pembayaran
                 self::terapkan($order, $isi, pasti: true);
             }
             if ($isi && self::uangMasuk($isi) && $order->refresh()->status_pembayaran === 'pending') {
-                return 'gagal'; // uang masuk dengan nominal yang tidak cocok
+                return 'tertahan'; // uang masuk dengan nominal yang tidak cocok
             }
         }
 
-        PembatalanPesanan::batalkan($order, 'cancel');
+        PembatalanPesanan::batalkan($order, 'cancel', $kabar);
 
         return $order->status_pembayaran === 'settlement' ? 'lunas' : 'batal';
+    }
+
+    /**
+     * Batalkan pesanan belum dibayar yang penjual atau pembelinya disuspend. Dipanggil setelah suspend tersimpan,
+     * dan diulang scheduler untuk yang belum berhasil.
+     *
+     * @param  ?Builder  $lingkup  batasi ke pesanan tertentu
+     */
+    public static function batalkanYangDisuspend(?Builder $lingkup = null, int $batas = 100): void
+    {
+        $terhubung = true;
+        $pesanan = ($lingkup ?? Order::query())->where('status_pembayaran', 'pending')
+            ->where(fn ($q) => $q->where(fn ($q) => $q->milikPenjualDisuspend())->orWhere(fn ($q) => $q->milikPembeliDisuspend()))
+            ->with('payment')->orderBy('id')->get();
+
+        foreach ($pesanan as $order) {
+            $perluMidtrans = (bool) $order->payment?->snap_token;
+            if ($perluMidtrans && (! $terhubung || $batas-- <= 0)) {
+                continue;
+            }
+            $kabar = $order->penjualDisuspend() ? 'Usaha ini sedang tidak menerima pesanan.' : 'Akun Anda sedang disuspend.';
+            $terhubung = self::batalkan($order, $kabar) !== 'gagal' && $terhubung;
+        }
     }
 
     // ------------------------------------------------------------ Keputusan status (tanpa panggilan HTTP)
@@ -191,7 +219,7 @@ class Pembayaran
             $pernahMasuk = $sama && self::uangMasuk($bayar->raw_response ?? []);
 
             if ($masuk && ! self::nominalCocok($order, $isi)) {
-                self::tandai($order, 'perlu_admin', 'Uang yang diterima '.Rupiah::format($isi['gross_amount']).', berbeda dari total bayar '.Rupiah::format($order->total_bayar).'.');
+                PenangananPesanan::buka($order, 'perlu_admin', "nominal:{$isi['transaction_id']}", 'Uang yang diterima '.Rupiah::format($isi['gross_amount']).', berbeda dari total bayar '.Rupiah::format($order->total_bayar).'.');
 
                 return null;
             }
@@ -228,7 +256,7 @@ class Pembayaran
                 if (! $pasti) {
                     return $isi['order_id']; // pembeli mungkin sudah pindah ke transaksi lain
                 }
-                PembatalanPesanan::batalkan($order, $status);
+                PembatalanPesanan::batalkan($order, $status, $status === 'expire' ? 'Batas bayar sudah lewat.' : 'Transaksinya dibatalkan di Midtrans.');
             }
             self::catat($bayar, $isi); // deny hanya dicatat: token yang sama masih bisa dipakai mencoba lagi
 
@@ -238,10 +266,11 @@ class Pembayaran
 
     private static function terapkanUangMasuk(Order $order, MidtransPayment $bayar, array $isi, bool $sama): void
     {
-        if ($order->status_pembayaran === 'settlement' || $order->penanganan) {
-            if (! $sama) {
-                self::tandai($order, 'perlu_refund', 'Ada lebih dari satu pembayaran untuk pesanan ini.');
-            } elseif ($bayar->transaction_status === 'capture') {
+        $sudahDitandai = $order->masalah()->where('kunci', "refund:{$isi['transaction_id']}")->exists();
+        if ($order->status_pembayaran === 'settlement' || $sudahDitandai || $order->masalahTerbuka()->exists()) {
+            if (! $sama && ! $sudahDitandai) {
+                self::perluRefund($order, $isi, 'Ada lebih dari satu pembayaran untuk pesanan ini.');
+            } elseif ($sama && $bayar->transaction_status === 'capture') {
                 self::catat($bayar, $isi);
             }
 
@@ -253,7 +282,7 @@ class Pembayaran
         if ($berakhir !== 'pending') {
             $buka = $berakhir === 'expire' && Business::whereKey($order->business_id)->sharedLock()->first()?->bisaMenerimaPesanan();
             if (! $buka || ! PembatalanPesanan::ambilStokLagi($order)) {
-                self::tandai($order, 'perlu_refund', $berakhir === 'expire'
+                self::perluRefund($order, $isi, $berakhir === 'expire'
                     ? 'Pembayaran masuk setelah batas bayar, dan barangnya sudah tidak tersedia.'
                     : 'Pembayaran masuk setelah pesanan dibatalkan.');
 
@@ -263,6 +292,7 @@ class Pembayaran
 
         $order->update(['status_pembayaran' => 'settlement', 'status_pesanan' => 'baru', 'dibatalkan_at' => null]);
         PromoVoucher::whereKey($order->voucher_id)->increment('jumlah_terpakai');
+        Pemberitahuan::penjual($order, "lunas:{$order->id}", 'Pesanan baru', "Pesanan {$order->order_number} sudah dibayar dan menunggu diproses.");
     }
 
     /** Transaksi yang tadinya lunas berubah: ditolak, dibatalkan, atau dikembalikan. */
@@ -275,11 +305,14 @@ class Pembayaran
         self::catat($bayar, $isi);
 
         if ($status === 'deny' && PembatalanPesanan::batalkanLunasDitolak($order)) {
-            PromoVoucher::whereKey($order->voucher_id)->where('jumlah_terpakai', '>', 0)->decrement('jumlah_terpakai');
-
             return;
         }
-        self::tandai($order, 'perlu_admin', $status === 'deny'
+        $refund = "refund:{$isi['transaction_id']}";
+        if ($status !== 'deny' && $order->masalah()->where('kunci', $refund)->exists()) {
+            return; // refund yang memang sedang atau sudah diurus admin
+        }
+        PenangananPesanan::tutupOtomatis($order, ['kunci' => $refund], 'Bank menolak pembayarannya, jadi tidak ada uang yang perlu dikembalikan sebelum dicek.');
+        PenangananPesanan::buka($order, 'perlu_admin', "hilang:{$isi['transaction_id']}:{$status}", $status === 'deny'
             ? 'Pembayaran yang sudah lunas berubah menjadi ditolak. Jangan refund sebelum dicek di Midtrans.'
             : "Midtrans mengubah pembayaran yang sudah lunas menjadi {$status}.");
     }
@@ -313,10 +346,9 @@ class Pembayaran
         ])->save();
     }
 
-    private static function tandai(Order $order, string $jenis, string $alasan): void
+    private static function perluRefund(Order $order, array $isi, string $alasan): void
     {
-        if ($order->penanganan !== $jenis || $order->penanganan_alasan !== $alasan) {
-            $order->update(['penanganan' => $jenis, 'penanganan_alasan' => $alasan, 'penanganan_at' => now()]);
-        }
+        PenangananPesanan::buka($order, 'perlu_refund', "refund:{$isi['transaction_id']}", $alasan);
+        Pemberitahuan::pembeli($order, "perlu_refund:{$isi['transaction_id']}", 'Dana akan dikembalikan', "Pesanan {$order->order_number}: {$alasan} Admin akan menghubungi Anda lewat WhatsApp.");
     }
 }
