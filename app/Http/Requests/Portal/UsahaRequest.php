@@ -20,7 +20,7 @@ class UsahaRequest extends FormRequest
     }
 
     /** Data wajib lengkap saat diajukan dan pada setiap penyimpanan usaha yang sudah tampil di peta. */
-    private function harusLengkap(): bool
+    protected function harusLengkap(): bool
     {
         return $this->ajukan() || $this->usaha()?->status_verifikasi === 'approved';
     }

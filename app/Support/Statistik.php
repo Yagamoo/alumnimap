@@ -13,7 +13,7 @@ class Statistik
         return [
             'usaha' => Business::approved()->count(),
             'provinsi' => Business::approved()->whereNotNull('provinsi')->distinct()->count('provinsi'),
-            'alumni' => AlumniProfile::where('status_verifikasi', 'approved')->count(),
+            'alumni' => AlumniProfile::akunAda()->where('status_verifikasi', 'approved')->count(),
         ];
     }
 

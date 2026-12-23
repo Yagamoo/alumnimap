@@ -4,13 +4,13 @@ const INDONESIA = { lat: [-11, 6], lng: [95, 141] };
 const dalamIndonesia = (lat, lng) => lat >= INDONESIA.lat[0] && lat <= INDONESIA.lat[1] && lng >= INDONESIA.lng[0] && lng <= INDONESIA.lng[1];
 
 /** Peta mini tampil-saja (halaman admin & detail usaha). */
-export function petaTampil({ lat, lng, warna = '#581C87', zoom = 15 }) {
+export function petaTampil({ lat, lng, warna = '#581C87', ikon = '', zoom = 15 }) {
     return {
         async init() {
             const L = await muatLeaflet();
             const peta = L.map(this.$refs.peta, { scrollWheelZoom: false, zoomControl: true }).setView([lat, lng], zoom);
             L.tileLayer(OSM.url, OSM.opsi).addTo(peta);
-            L.marker([lat, lng], { icon: pin(L, warna) }).addTo(peta);
+            L.marker([lat, lng], { icon: pin(L, warna, false, ikon) }).addTo(peta);
             setTimeout(() => peta.invalidateSize(), 200);
         },
     };
@@ -154,6 +154,49 @@ export function usahaForm(cfg) {
     };
 }
 
+/** Buat elemen DOM. Teks selalu lewat textContent supaya isian pengguna tidak pernah dibaca sebagai HTML. */
+function el(tag, kelas = '', teks = null) {
+    const e = document.createElement(tag);
+    if (kelas) e.className = kelas;
+    if (teks !== null) e.textContent = teks;
+    return e;
+}
+
+/** Kartu pop-up ringkas untuk satu usaha. */
+function kartuUsaha(b, ikon, saatRute) {
+    const kartu = el('div');
+
+    const foto = el('div', 'kartu-foto');
+    foto.style.background = b.warna;
+    if (b.cover || b.logo) {
+        const img = el('img');
+        img.src = b.cover || b.logo;
+        img.alt = '';
+        foto.append(img);
+    } else {
+        foto.innerHTML = ikon; // SVG dari komponen x-icon, bukan isian pengguna
+    }
+
+    const isi = el('div', 'kartu-isi');
+    isi.append(
+        el('h3', '', b.nama),
+        el('p', '', b.klaster ?? 'Tanpa kategori'),
+        el('p', 'kartu-rating', b.rating ? `★ ${b.rating} (${b.ulasan} ulasan)` : 'Belum ada ulasan'),
+    );
+
+    const aksi = el('div', 'kartu-aksi');
+    const profil = el('a', '', 'Profil Lengkap');
+    profil.href = b.url;
+    const rute = el('button', '', 'Rute');
+    rute.type = 'button';
+    rute.addEventListener('click', saatRute);
+    aksi.append(profil, rute);
+    isi.append(aksi);
+
+    kartu.append(foto, isi);
+    return kartu;
+}
+
 /** Halaman peta publik: filter, pencarian, jarak GPS, marker cluster. */
 export function petaPublik(cfg) {
     return {
@@ -232,7 +275,8 @@ export function petaPublik(cfg) {
             this._marker = {};
             const titik = [];
             for (const b of this.hasil) {
-                const m = L.marker([b.lat, b.lng], { icon: pin(L, b.warna, this.terpilih?.id === b.id), title: b.nama });
+                const m = L.marker([b.lat, b.lng], { icon: this.ikonPin(b, this.terpilih?.id === b.id), title: b.nama });
+                m.bindPopup(() => kartuUsaha(b, cfg.ikon[b.ikon] ?? '', () => this.rute(b)), { minWidth: 240, maxWidth: 240 });
                 m.on('click', () => this.pilih(b, false));
                 this._cluster.addLayer(m);
                 this._marker[b.id] = m;
@@ -247,10 +291,21 @@ export function petaPublik(cfg) {
             if (titik.length) this._peta.fitBounds(titik, { padding: [60, 60], maxZoom: pertama ? 12 : 15 });
         },
 
-        pilih(b, terbang = true) {
+        ikonPin(b, aktif) {
+            return pin(this._L, b.warna, aktif, cfg.ikon[b.ikon] ?? '');
+        },
+
+        /** Pilih usaha dari pin (pop-up dibuka Leaflet) atau dari daftar (peta digeser, lalu pop-up dibuka). */
+        pilih(b, dariDaftar = true) {
+            const lama = this.terpilih;
             this.terpilih = b;
-            if (terbang) this._peta.flyTo([b.lat, b.lng], 16, { duration: 0.8 });
-            this.gambar(false);
+            if (lama && lama.id !== b.id) this._marker[lama.id]?.setIcon(this.ikonPin(lama, false));
+            const m = this._marker[b.id];
+            m?.setIcon(this.ikonPin(b, true));
+            if (dariDaftar && m) {
+                this._peta.once('moveend', () => this._cluster.zoomToShowLayer(m, () => m.openPopup()));
+                this._peta.setView([b.lat, b.lng], Math.max(this._peta.getZoom(), 16));
+            }
             this.$nextTick(() => document.getElementById(`usaha-${b.id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
         },
 

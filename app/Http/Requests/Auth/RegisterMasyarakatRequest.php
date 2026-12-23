@@ -40,7 +40,7 @@ class RegisterMasyarakatRequest extends FormRequest
         return array_merge($this->pesanUmum(), [
             'nama.regex' => $this->pesanNama(),
             'no_telp.regex' => 'Nomor telepon tidak valid. Contoh: 0812 3456 7890.',
-            'email.unique' => 'Email ini sudah terdaftar. Silakan masuk.',
+            'email.unique' => $this->pesanEmailTerpakai(),
             'gender.required' => 'Pilih jenis kelamin.',
         ]);
     }

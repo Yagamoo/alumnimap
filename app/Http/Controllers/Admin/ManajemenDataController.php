@@ -3,17 +3,23 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UbahAlumniRequest;
+use App\Http\Requests\Admin\UbahUsahaRequest;
 use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\User;
+use App\Support\FormUsaha;
 use App\Support\Whatsapp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ManajemenDataController extends Controller
 {
     private const MARKER = 'Akun pemilik disuspend';
+
+    private const BUKAN_APPROVED = 'Status unggulan hanya untuk usaha terverifikasi dengan akun pemilik yang aktif.';
 
     public function index(Request $request): View
     {
@@ -110,13 +116,139 @@ class ManajemenDataController extends Controller
         if ($business->status_verifikasi !== 'suspended') {
             return back()->with('error', 'Hanya usaha yang sedang disuspend yang dapat diaktifkan.');
         }
-        if ($business->pemilikDisuspend()) {
-            return back()->with('error', 'Akun pemilik usaha ini masih disuspend. Aktifkan akunnya terlebih dahulu.');
+        if ($business->pemilikTidakAktif()) {
+            return back()->with('error', 'Usaha tidak dapat diaktifkan karena akun pemiliknya disuspend atau sudah dihapus.');
         }
 
         $business->update(['status_verifikasi' => 'approved', 'suspended_at' => null, 'alasan_suspend' => null]);
         AuditLog::catat('usaha.aktifkan', $business, "Mengaktifkan kembali usaha {$business->nama_usaha}");
 
         return back()->with('success', "Usaha {$business->nama_usaha} diaktifkan kembali.");
+    }
+
+    // ---------------------------------------------------------------- Ubah data
+
+    public function editAkun(User $user): View
+    {
+        abort_unless($user->role === 'alumni' && $user->alumniProfile, 404);
+
+        return view('admin.data.alumni-form', ['akun' => $user, 'profil' => $user->alumniProfile]);
+    }
+
+    public function updateAkun(UbahAlumniRequest $request, User $user): RedirectResponse
+    {
+        abort_unless($user->role === 'alumni' && $user->alumniProfile, 404);
+
+        $profil = $user->alumniProfile;
+        $user->fill($request->safe()->only(['email']));
+        $profil->fill($request->safe()->only(['nama_lengkap', 'no_wa', 'nim', 'jenjang', 'prodi', 'tahun_masuk', 'tahun_lulus']));
+        $kolom = [...array_keys($user->getDirty()), ...array_keys($profil->getDirty())];
+
+        if (! $kolom) {
+            return back()->with('info', 'Tidak ada data yang berubah.');
+        }
+
+        DB::transaction(function () use ($user, $profil, $kolom) {
+            $user->save();
+            $profil->save();
+            // Hanya nama kolom yang dicatat, bukan nilainya, karena bisa berisi data pribadi.
+            AuditLog::catat('alumni.ubah', $profil, "Mengubah data alumni #{$profil->id} (kolom: ".implode(', ', $kolom).')');
+        });
+
+        return redirect()->route('admin.data.index', ['tab' => 'alumni'])->with('success', "Data {$profil->nama_lengkap} diperbarui.");
+    }
+
+    public function editUsaha(Business $business): View
+    {
+        return view('portal.usaha.form', [...FormUsaha::data($business), 'olehAdmin' => true]);
+    }
+
+    /** Perubahan oleh admin tidak memicu verifikasi ulang. */
+    public function updateUsaha(UbahUsahaRequest $request, Business $business): RedirectResponse
+    {
+        $lama = FormUsaha::potret($business);
+        FormUsaha::isi($business, $request);
+        $kolom = array_keys(array_diff_assoc(FormUsaha::potret($business), $lama));
+
+        if (! $kolom) {
+            return back()->with('info', 'Tidak ada data yang berubah.');
+        }
+
+        DB::transaction(function () use ($business, $kolom) {
+            $business->save();
+            AuditLog::catat('usaha.ubah', $business, "Mengubah data usaha #{$business->id} (kolom: ".implode(', ', $kolom).')');
+        });
+
+        return redirect()->route('admin.data.index', ['tab' => 'usaha'])->with('success', "Data usaha {$business->nama_usaha} diperbarui.");
+    }
+
+    // ---------------------------------------------------------------- Unggulan
+
+    public function jadikanUnggulan(Business $business): RedirectResponse
+    {
+        if ($business->status_verifikasi !== 'approved' || $business->pemilikTidakAktif()) {
+            return back()->with('error', self::BUKAN_APPROVED);
+        }
+        if (! $business->is_featured) {
+            $business->update(['is_featured' => true]);
+            AuditLog::catat('usaha.unggulan', $business, "Menjadikan usaha {$business->nama_usaha} sebagai unggulan");
+        }
+
+        return back()->with('success', "Usaha {$business->nama_usaha} menjadi usaha unggulan.");
+    }
+
+    public function cabutUnggulan(Business $business): RedirectResponse
+    {
+        if ($business->status_verifikasi !== 'approved') {
+            return back()->with('error', self::BUKAN_APPROVED);
+        }
+        if ($business->is_featured) {
+            $business->update(['is_featured' => false]);
+            AuditLog::catat('usaha.cabut_unggulan', $business, "Mencabut status unggulan usaha {$business->nama_usaha}");
+        }
+
+        return back()->with('success', "Status unggulan {$business->nama_usaha} dicabut.");
+    }
+
+    // ---------------------------------------------------------------- Hapus (soft delete)
+
+    public function hapusAkun(Request $request, User $user): RedirectResponse
+    {
+        $alasan = $this->alasanHapus($request);
+
+        if ($user->isAdmin()) {
+            return back()->with('error', 'Akun admin tidak dapat dihapus.');
+        }
+
+        DB::transaction(function () use ($user, $alasan) {
+            $user->alumniProfile?->businesses()->delete(); // ikut hilang dari peta, direktori, dan landing
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+            $user->forceFill(['remember_token' => null])->save();
+            $user->delete();
+            AuditLog::catat('akun.hapus', $user, "Menghapus akun {$user->email}: {$alasan}");
+        });
+
+        return back()->with('success', "Akun {$user->email} dihapus.");
+    }
+
+    public function hapusUsaha(Request $request, Business $business): RedirectResponse
+    {
+        $alasan = $this->alasanHapus($request);
+
+        DB::transaction(function () use ($business, $alasan) {
+            $business->delete();
+            AuditLog::catat('usaha.hapus', $business, "Menghapus usaha {$business->nama_usaha}: {$alasan}");
+        });
+
+        return back()->with('success', "Usaha {$business->nama_usaha} dihapus.");
+    }
+
+    private function alasanHapus(Request $request): string
+    {
+        return $request->validate(['alasan' => ['required', 'string', 'min:5', 'max:400']], [
+            'alasan.required' => 'Alasan penghapusan wajib diisi.',
+            'alasan.min' => 'Alasan penghapusan minimal 5 karakter.',
+            'alasan.max' => 'Alasan penghapusan maksimal 400 karakter.',
+        ])['alasan'];
     }
 }

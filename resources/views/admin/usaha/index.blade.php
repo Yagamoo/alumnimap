@@ -73,7 +73,7 @@
                 </dl>
 
                 @if ($b->latitude && $b->longitude)
-                    <div class="mt-5 h-48 overflow-hidden rounded-xl border border-slate-200" x-data="petaTampil({ lat: {{ (float) $b->latitude }}, lng: {{ (float) $b->longitude }} })"><div x-ref="peta" class="size-full"></div></div>
+                    <div class="mt-5 h-48 overflow-hidden rounded-xl border border-slate-200" x-data="petaTampil({ lat: {{ (float) $b->latitude }}, lng: {{ (float) $b->longitude }}, warna: '{{ $b->category?->warna() ?? '#581C87' }}', ikon: @js($b->category?->ikonSvg() ?? '') })"><div x-ref="peta" class="size-full"></div></div>
                 @endif
 
                 {{-- Matriks kelengkapan legalitas --}}

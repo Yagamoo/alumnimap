@@ -40,8 +40,11 @@ class LaporanController extends Controller
         $catatan = $data['catatan_admin'] ?? null;
         $usaha = $report->business;
 
-        if ($data['aksi'] === 'suspend_usaha' && $usaha?->status_verifikasi !== 'approved') {
+        if ($data['aksi'] === 'suspend_usaha' && (! $usaha || $usaha->trashed() || $usaha->status_verifikasi !== 'approved')) {
             return back()->with('error', 'Hanya usaha terverifikasi yang dapat disuspend.');
+        }
+        if ($data['aksi'] === 'suspend_akun' && ! $usaha?->alumniProfile?->user) {
+            return back()->with('error', 'Akun pemilik usaha ini sudah dihapus.');
         }
 
         $status = match ($data['aksi']) {

@@ -20,11 +20,14 @@ export function muatLeaflet() {
     return janji;
 }
 
-/** Pin berbentuk tetesan (divIcon, tanpa gambar bawaan Leaflet). */
-export function pin(L, warna = '#581C87', aktif = false) {
+/**
+ * Pin berbentuk tetesan (divIcon, tanpa gambar bawaan Leaflet).
+ * `ikon` adalah markup SVG dari komponen x-icon di server, tidak pernah berasal dari isian pengguna.
+ */
+export function pin(L, warna = '#581C87', aktif = false, ikon = '') {
     return L.divIcon({
         className: 'pin-wrap',
-        html: `<span class="pin${aktif ? ' pin-aktif' : ''}" style="--c:${warna}"><i></i></span>`,
+        html: `<span class="pin${aktif ? ' pin-aktif' : ''}" style="--c:${warna}"><i${ikon ? ' class="pin-ikon"' : ''}>${ikon}</i></span>`,
         iconSize: [34, 42],
         iconAnchor: [17, 40],
         popupAnchor: [0, -36],

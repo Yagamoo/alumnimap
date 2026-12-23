@@ -5,6 +5,7 @@
     $konfig = [
         'url' => route('peta.data'),
         'interaksi' => route('usaha.interaksi', ['business' => '__ID__']),
+        'ikon' => $ikon,
         'awal' => $awal,
     ];
 @endphp
@@ -15,7 +16,7 @@
             <h1 class="text-lg font-extrabold text-slate-900">Peta Usaha Alumni</h1>
             <div class="relative">
                 <x-icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                <input type="search" x-model="q" placeholder="Cari nama, layanan, atau kota…" class="w-full rounded-full border border-slate-200 py-2.5 pl-10 pr-4 text-sm focus:border-purple-700 focus:ring-purple-700">
+                <input type="search" x-model="q" placeholder="Cari nama, produk, layanan, atau kota…" class="w-full rounded-full border border-slate-200 py-2.5 pl-10 pr-4 text-sm focus:border-purple-700 focus:ring-purple-700">
             </div>
             <div class="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
                 <button type="button" @click="klaster = ''" :class="klaster === '' ? 'bg-purple-900 text-white' : 'bg-slate-100 text-slate-600'" class="shrink-0 rounded-full px-3 py-1.5 text-xs font-bold">Semua</button>
@@ -88,6 +89,6 @@
     </aside>
 
     {{-- Peta --}}
-    <div class="relative h-[60vh] flex-1 lg:h-auto"><div x-ref="peta" class="absolute inset-0"></div></div>
+    <div class="relative h-[60vh] shrink-0 lg:h-auto lg:flex-1"><div x-ref="peta" class="absolute inset-0"></div></div>
 </div>
 @endsection

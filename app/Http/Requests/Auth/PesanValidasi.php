@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
+
 /** Pesan validasi berbahasa Indonesia yang dipakai bersama form auth. */
 trait PesanValidasi
 {
@@ -34,6 +36,21 @@ trait PesanValidasi
     protected function aturanNama(): array
     {
         return ['required', 'string', 'max:150', "regex:/^(?=.*\p{L})[\p{L}\p{M} .,'’\-]+$/u"];
+    }
+
+    /** Email dan NIM akun terhapus tetap terpakai, jadi pendaftar diarahkan ke admin. */
+    protected function pesanEmailTerpakai(): string
+    {
+        return User::onlyTrashed()->where('email', (string) $this->input('email'))->exists()
+            ? 'Email ini milik akun yang sudah dihapus. Silakan hubungi admin DAK.'
+            : 'Email ini sudah terdaftar. Silakan masuk.';
+    }
+
+    protected function pesanNimTerpakai(): string
+    {
+        return User::onlyTrashed()->whereRelation('alumniProfile', 'nim', (string) $this->input('nim'))->exists()
+            ? 'NIM ini milik akun yang sudah dihapus. Silakan hubungi admin DAK.'
+            : 'NIM ini sudah terdaftar. Silakan masuk.';
     }
 
     protected function pesanNama(): string

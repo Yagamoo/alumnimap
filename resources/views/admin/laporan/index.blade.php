@@ -14,7 +14,8 @@
     <article class="rounded-2xl border border-slate-200 bg-white p-5" x-data="{ aksi: 'selesai' }">
         <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-                <a href="{{ $l->business?->url() }}" target="_blank" class="font-bold text-slate-900 hover:text-purple-800">{{ $l->business?->nama_usaha ?? 'Usaha dihapus' }}</a>
+                @if ($l->business && ! $l->business->trashed())<a href="{{ $l->business->url() }}" target="_blank" class="font-bold text-slate-900 hover:text-purple-800">{{ $l->business->nama_usaha }}</a>
+                @else<span class="font-bold text-slate-500">{{ $l->business?->nama_usaha }} (usaha dihapus)</span>@endif
                 <p class="text-xs text-slate-500">Pemilik: {{ $l->business?->alumniProfile?->nama_lengkap ?? '-' }} · dilaporkan {{ $l->created_at?->diffForHumans() }} oleh {{ $l->user?->display_name }}</p>
             </div>
             <div class="flex items-center gap-2">
@@ -33,8 +34,8 @@
                         @if ($l->status_laporan === 'pending')<option value="investigasi">Tandai investigasi</option>@endif
                         <option value="selesai">Selesai (valid, ditangani)</option>
                         <option value="abaikan">Abaikan (tidak valid)</option>
-                        @if ($l->business?->status_verifikasi === 'approved')<option value="suspend_usaha">Suspend usaha</option>@endif
-                        <option value="suspend_akun">Suspend akun pemilik</option>
+                        @if ($l->business?->status_verifikasi === 'approved' && ! $l->business->trashed())<option value="suspend_usaha">Suspend usaha</option>@endif
+                        @if ($l->business?->alumniProfile?->user)<option value="suspend_akun">Suspend akun pemilik</option>@endif
                     </select>
                     <input type="text" name="catatan_admin" :required="aksi !== 'investigasi'" placeholder="Catatan admin" class="min-w-48 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
                     <button class="rounded-xl bg-purple-900 px-5 py-2 text-sm font-semibold text-white">Terapkan</button>

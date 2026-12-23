@@ -36,7 +36,7 @@
                     <label class="relative flex flex-1 items-center">
                         <span class="sr-only">Cari nama usaha</span>
                         <x-icon name="search" class="pointer-events-none absolute left-4 size-4 text-slate-400" />
-                        <input type="search" name="q" placeholder="Cari nama usaha atau layanan…"
+                        <input type="search" name="q" placeholder="Cari nama usaha, produk, atau layanan…"
                                class="w-full rounded-full border-0 bg-transparent py-3 pl-11 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0">
                     </label>
                     <span class="hidden h-6 w-px bg-slate-200 md:block"></span>
@@ -113,7 +113,7 @@
                         <div class="group absolute -translate-x-1/2 -translate-y-1/2" style="left: {{ $p['x'] }}%; top: {{ $p['y'] }}%">
                             <span class="grid size-9 place-items-center rounded-xl border-2 bg-white shadow-md transition group-hover:scale-110"
                                   style="border-color: {{ $warna }}; color: {{ $warna }}">
-                                <x-icon :name="config('amikom.ikon_klaster.'.$p['usaha']->category->slug, 'store')" class="size-4" />
+                                <x-icon :name="$p['usaha']->category->ikon()" class="size-4" />
                             </span>
                             <span class="absolute left-1/2 top-full mt-1.5 hidden -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow sm:inline-flex">
                                 <span class="size-1.5 rounded-full" style="background: {{ $warna }}"></span>
@@ -129,7 +129,7 @@
                                 <img src="{{ $sorot->coverUrl() }}" alt="" class="size-12 shrink-0 rounded-xl object-cover">
                             @else
                                 <span class="grid size-12 shrink-0 place-items-center rounded-xl text-white" style="background: {{ $sorot->category->warna() }}">
-                                    <x-icon :name="config('amikom.ikon_klaster.'.$sorot->category->slug, 'store')" class="size-5" />
+                                    <x-icon :name="$sorot->category->ikon()" class="size-5" />
                                 </span>
                             @endif
                             <div class="min-w-0 flex-1">
@@ -207,7 +207,7 @@
                         <div class="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full" style="background: {{ $warna }}10"></div>
                         <div class="relative flex items-start justify-between">
                             <span class="grid size-11 place-items-center rounded-xl" style="background: {{ $warna }}18; color: {{ $warna }}">
-                                <x-icon :name="config('amikom.ikon_klaster.'.$k->slug, 'store')" class="size-5" />
+                                <x-icon :name="$k->ikon()" class="size-5" />
                             </span>
                             <span class="rounded-full px-2.5 py-1 text-[11px] font-bold" style="background: {{ $warna }}14; color: {{ $warna }}">
                                 {{ number_format($k->usaha_count, 0, ',', '.') }} Usaha
@@ -289,7 +289,7 @@
                                     <img src="{{ $b->coverUrl() }}" alt="Foto {{ $b->nama_usaha }}" class="size-full object-cover" loading="lazy">
                                 @else
                                     <div class="grid size-full place-items-center" style="background: linear-gradient(135deg, {{ $warna }}, {{ $warna }}99)">
-                                        <x-icon :name="config('amikom.ikon_klaster.'.$b->category->slug, 'store')" class="size-12 text-white/80" />
+                                        <x-icon :name="$b->category->ikon()" class="size-12 text-white/80" />
                                     </div>
                                 @endif
                                 <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-emerald-700 shadow-sm">

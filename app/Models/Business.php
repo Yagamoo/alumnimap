@@ -254,9 +254,12 @@ class Business extends Model
         return array_keys(array_filter($cek, fn ($ok) => ! $ok));
     }
 
-    public function pemilikDisuspend(): bool
+    /** Akun pemilik disuspend atau sudah dihapus, sehingga usahanya tidak boleh ditampilkan. */
+    public function pemilikTidakAktif(): bool
     {
-        return (bool) $this->alumniProfile?->user?->isSuspended();
+        $pemilik = $this->alumniProfile?->user;
+
+        return ! $pemilik || $pemilik->isSuspended();
     }
 
     // ---------------------------------------------------------------- Relasi
@@ -273,7 +276,7 @@ class Business extends Model
 
     public function verifier(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'verified_by');
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
     }
 
     public function products(): HasMany

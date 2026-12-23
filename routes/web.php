@@ -86,6 +86,15 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::post('/data/usaha/{business}/suspend', [Admin\ManajemenDataController::class, 'suspendUsaha'])->whereNumber('business')->name('data.usaha.suspend');
         Route::post('/data/usaha/{business}/aktifkan', [Admin\ManajemenDataController::class, 'aktifkanUsaha'])->whereNumber('business')->name('data.usaha.aktifkan');
 
+        Route::get('/data/akun/{user}/ubah', [Admin\ManajemenDataController::class, 'editAkun'])->whereNumber('user')->name('data.akun.edit');
+        Route::put('/data/akun/{user}', [Admin\ManajemenDataController::class, 'updateAkun'])->whereNumber('user')->name('data.akun.update');
+        Route::delete('/data/akun/{user}', [Admin\ManajemenDataController::class, 'hapusAkun'])->whereNumber('user')->name('data.akun.hapus');
+        Route::get('/data/usaha/{business}/ubah', [Admin\ManajemenDataController::class, 'editUsaha'])->whereNumber('business')->name('data.usaha.edit');
+        Route::put('/data/usaha/{business}', [Admin\ManajemenDataController::class, 'updateUsaha'])->whereNumber('business')->name('data.usaha.update');
+        Route::delete('/data/usaha/{business}', [Admin\ManajemenDataController::class, 'hapusUsaha'])->whereNumber('business')->name('data.usaha.hapus');
+        Route::post('/data/usaha/{business}/unggulan', [Admin\ManajemenDataController::class, 'jadikanUnggulan'])->whereNumber('business')->name('data.usaha.unggulan');
+        Route::delete('/data/usaha/{business}/unggulan', [Admin\ManajemenDataController::class, 'cabutUnggulan'])->whereNumber('business')->name('data.usaha.cabut-unggulan');
+
         Route::get('/laporan', [Admin\LaporanController::class, 'index'])->name('laporan.index');
         Route::post('/laporan/{report}', [Admin\LaporanController::class, 'tindak'])->whereNumber('report')->name('laporan.tindak');
 

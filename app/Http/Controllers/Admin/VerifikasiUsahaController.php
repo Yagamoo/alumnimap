@@ -61,8 +61,8 @@ class VerifikasiUsahaController extends Controller
         if ($business->status_verifikasi !== 'pending') {
             return back()->with('error', self::BUKAN_PENDING);
         }
-        if ($business->pemilikDisuspend()) {
-            return back()->with('error', 'Usaha tidak dapat disetujui karena akun pemiliknya sedang disuspend.');
+        if ($business->pemilikTidakAktif()) {
+            return back()->with('error', 'Usaha tidak dapat disetujui karena akun pemiliknya disuspend atau sudah dihapus.');
         }
         $this->setujuiSatu($business, $data['catatan_internal'] ?? null);
 
@@ -96,7 +96,7 @@ class VerifikasiUsahaController extends Controller
         $setujui = $data['aksi'] === 'setujui';
         [$dilewati, $usaha] = Business::with('alumniProfile.user')
             ->whereIn('id', $data['ids'])->where('status_verifikasi', 'pending')->get()
-            ->partition(fn (Business $b) => $setujui && $b->pemilikDisuspend());
+            ->partition(fn (Business $b) => $setujui && $b->pemilikTidakAktif());
 
         foreach ($usaha as $b) {
             $setujui ? $this->setujuiSatu($b) : $this->tolakSatu($b, $data['alasan_penolakan']);
@@ -104,7 +104,7 @@ class VerifikasiUsahaController extends Controller
 
         $pesan = $usaha->count().' usaha '.($setujui ? 'disetujui' : 'ditolak').'.';
         if ($dilewati->isNotEmpty()) {
-            $pesan .= " {$dilewati->count()} usaha dilewati karena akun pemiliknya disuspend.";
+            $pesan .= " {$dilewati->count()} usaha dilewati karena akun pemiliknya disuspend atau sudah dihapus.";
         }
 
         return back()->with($usaha->isEmpty() && $dilewati->isNotEmpty() ? 'error' : 'success', $pesan);

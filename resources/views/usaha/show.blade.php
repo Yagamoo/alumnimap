@@ -145,7 +145,7 @@
             <aside class="space-y-6">
                 <section class="rounded-2xl border border-slate-200 bg-white p-5">
                     <h2 class="mb-3 font-bold text-slate-900">Lokasi</h2>
-                    @if ($usaha->latitude)<div class="h-48 overflow-hidden rounded-xl border border-slate-200" x-data="petaTampil({ lat: {{ (float) $usaha->latitude }}, lng: {{ (float) $usaha->longitude }}, warna: '{{ $warna }}' })"><div x-ref="peta" class="size-full"></div></div>@endif
+                    @if ($usaha->latitude)<div class="h-48 overflow-hidden rounded-xl border border-slate-200" x-data="petaTampil({ lat: {{ (float) $usaha->latitude }}, lng: {{ (float) $usaha->longitude }}, warna: '{{ $warna }}', ikon: @js($usaha->category?->ikonSvg() ?? '') })"><div x-ref="peta" class="size-full"></div></div>@endif
                     <p class="mt-3 text-sm text-slate-600">{{ $usaha->alamat_lengkap }}</p>
                     @if ($usaha->latitude)<p class="mt-1 text-xs text-slate-400">{{ number_format($usaha->jarakDariKampus(), 1, ',', '.') }} km dari kampus AMIKOM</p>@endif
                 </section>

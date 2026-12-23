@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\UsahaRequest;
 use App\Models\Business;
-use App\Models\BusinessCategory;
+use App\Support\FormUsaha;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -38,7 +38,7 @@ class UsahaController extends Controller
             return redirect()->route('portal.dashboard')->with('error', 'Pendaftaran usaha dibuka setelah verifikasi alumni disetujui admin DAK.');
         }
 
-        return view('portal.usaha.form', $this->dataForm(new Business(['radius_layanan_km' => 25])));
+        return view('portal.usaha.form', FormUsaha::data(new Business(['radius_layanan_km' => 25])));
     }
 
     public function store(UsahaRequest $request): RedirectResponse
@@ -47,7 +47,7 @@ class UsahaController extends Controller
 
         $usaha = new Business(['alumni_id' => $request->user()->alumniProfile->id]);
         $usaha->status_verifikasi = $request->ajukan() ? 'pending' : 'draft';
-        $this->isi($usaha, $request);
+        FormUsaha::isi($usaha, $request);
         $usaha->save();
 
         return redirect()->route('portal.usaha.index')->with('success', $request->ajukan()
@@ -59,7 +59,7 @@ class UsahaController extends Controller
     {
         Gate::authorize('update', $business);
 
-        return view('portal.usaha.form', $this->dataForm($business));
+        return view('portal.usaha.form', FormUsaha::data($business));
     }
 
     public function update(UsahaRequest $request, Business $business): RedirectResponse
@@ -69,7 +69,7 @@ class UsahaController extends Controller
         $awal = $business->status_verifikasi;
         $berubahKritis = $this->perubahanKritis($business, $request);
 
-        $this->isi($business, $request);
+        FormUsaha::isi($business, $request);
 
         $pesan = "Perubahan {$business->nama_usaha} tersimpan.";
         if ($awal === 'approved') {
@@ -127,15 +127,6 @@ class UsahaController extends Controller
 
     // ----------------------------------------------------------------
 
-    private function dataForm(Business $b): array
-    {
-        return [
-            'usaha' => $b,
-            'klaster' => BusinessCategory::orderBy('nama_kategori')->get(),
-            'galeriLama' => collect($b->galeri ?? [])->map(fn ($p) => ['path' => $p, 'url' => Business::urlFile($p)])->filter(fn ($g) => $g['url'])->values(),
-        ];
-    }
-
     private function perubahanKritis(Business $b, UsahaRequest $r): bool
     {
         return $b->nama_usaha !== $r->input('nama_usaha')
@@ -143,56 +134,5 @@ class UsahaController extends Controller
             || ($r->filled('longitude') && round((float) $b->longitude, 5) !== round((float) $r->input('longitude'), 5))
             || ($b->nomor_nib ?: null) !== $r->input('nomor_nib')
             || $r->hasFile('file_nib');
-    }
-
-    /** Isi atribut dari request dan simpan berkas. Status diatur pemanggil. */
-    private function isi(Business $b, UsahaRequest $r): void
-    {
-        $b->fill($r->safe()->only([
-            'nama_usaha', 'bentuk_usaha', 'category_id', 'tahun_berdiri', 'jumlah_karyawan', 'slogan', 'deskripsi',
-            'provinsi', 'kota_kabupaten', 'kecamatan', 'kode_pos', 'alamat_lengkap', 'latitude', 'longitude',
-            'radius_layanan_km', 'kontak_bisnis', 'email_bisnis', 'link_website_sosmed', 'nomor_nib',
-        ]));
-        $b->tags = $r->input('tags') ?: null;
-        $b->instagram = $r->filled('instagram') ? ltrim($r->input('instagram'), '@') : null;
-        $b->jadwal_operasional = $r->input('jadwal');
-        $b->jam_operasional = Business::ringkasJadwal($r->input('jadwal'));
-
-        foreach (['logo' => 'logo_bisnis', 'foto_sampul' => 'foto_sampul'] as $input => $kolom) {
-            if ($r->hasFile($input)) {
-                $this->hapusPublik($b->{$kolom});
-                $b->{$kolom} = $r->file($input)->store("usaha/{$input}", 'public');
-            }
-        }
-
-        // Berkas lama dihapus saat diganti atau saat nomor NIB dikosongkan.
-        if ($b->file_nib && ($r->hasFile('file_nib') || blank($b->nomor_nib))) {
-            Storage::disk('local')->delete($b->file_nib);
-            $b->file_nib = null;
-        }
-        if ($r->hasFile('file_nib')) {
-            $b->file_nib = $r->file('file_nib')->store('nib', 'local');
-        }
-
-        $galeri = collect($b->galeri ?? []);
-        foreach ((array) $r->input('hapus_galeri') as $p) {
-            if ($galeri->contains($p)) { // hanya path milik usaha ini
-                $this->hapusPublik($p);
-                $galeri = $galeri->reject(fn ($x) => $x === $p);
-            }
-        }
-        foreach ((array) $r->file('galeri') as $f) {
-            if ($galeri->count() < 4) {
-                $galeri->push($f->store('usaha/galeri', 'public'));
-            }
-        }
-        $b->galeri = $galeri->values()->all() ?: null;
-    }
-
-    private function hapusPublik(?string $path): void
-    {
-        if ($path && Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-        }
     }
 }

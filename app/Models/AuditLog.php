@@ -21,6 +21,12 @@ class AuditLog extends Model
         'usaha.aktifkan' => ['Usaha diaktifkan', 'refresh', 'purple'],
         'akun.suspend' => ['Akun disuspend', 'lock', 'red'],
         'akun.aktifkan' => ['Akun diaktifkan', 'refresh', 'purple'],
+        'usaha.ubah' => ['Data usaha diubah', 'pencil', 'purple'],
+        'usaha.hapus' => ['Usaha dihapus', 'trash', 'red'],
+        'usaha.unggulan' => ['Usaha dijadikan unggulan', 'star', 'emerald'],
+        'usaha.cabut_unggulan' => ['Unggulan dicabut', 'star', 'red'],
+        'alumni.ubah' => ['Data alumni diubah', 'pencil', 'purple'],
+        'akun.hapus' => ['Akun dihapus', 'trash', 'red'],
         'laporan.tindak' => ['Laporan ditindak', 'clipboard', 'purple'],
     ];
 
@@ -44,6 +50,6 @@ class AuditLog extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id')->withTrashed();
     }
 }

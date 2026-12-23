@@ -1,6 +1,7 @@
 @extends('layouts.portal')
 @php
     $edit = $usaha->exists;
+    $olehAdmin = $olehAdmin ?? false;
     $v = fn ($k, $d = null) => old($k, $usaha->{$k} ?? $d);
     $langkahError = collect([
         1 => ['nama_usaha', 'bentuk_usaha', 'category_id', 'tahun_berdiri', 'jumlah_karyawan', 'slogan', 'deskripsi', 'tags', 'logo', 'foto_sampul', 'galeri'],
@@ -39,9 +40,11 @@
 @section('title', $edit ? 'Ubah Usaha' : 'Tambah Usaha')
 @section('content')
 <div class="mb-5">
-    <a href="{{ route('portal.usaha.index') }}" class="text-xs font-semibold text-purple-800">← Kembali ke daftar</a>
+    <a href="{{ $olehAdmin ? route('admin.data.index', ['tab' => 'usaha']) : route('portal.usaha.index') }}" class="text-xs font-semibold text-purple-800">← Kembali ke daftar</a>
     <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">{{ $edit ? 'Ubah Data Usaha' : 'Daftarkan Usaha Baru' }}</h1>
-    @if ($edit && $usaha->status_verifikasi === 'approved')
+    @if ($olehAdmin)
+        <p class="mt-2 rounded-xl bg-purple-50 p-3 text-sm text-purple-900">Perubahan oleh admin langsung berlaku tanpa verifikasi ulang. Kolom yang berubah dicatat di audit log.</p>
+    @elseif ($edit && $usaha->status_verifikasi === 'approved')
         <p class="mt-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Mengubah <b>nama usaha, titik peta, atau NIB</b> akan mengembalikan usaha ke status <i>Menunggu Verifikasi</i> dan menyembunyikannya dari peta sampai disetujui lagi.</p>
     @endif
     @if ($edit && $usaha->status_verifikasi === 'rejected' && $usaha->alasan_penolakan)
@@ -55,7 +58,7 @@
 @endif
 
 <form method="POST" enctype="multipart/form-data" x-data="usahaForm(@js($konfig))" @invalid.capture="keIsianSalah($event)"
-      action="{{ $edit ? route('portal.usaha.update', $usaha) : route('portal.usaha.store') }}" class="grid gap-6 lg:grid-cols-3">
+      action="{{ $olehAdmin ? route('admin.data.usaha.update', $usaha) : ($edit ? route('portal.usaha.update', $usaha) : route('portal.usaha.store')) }}" class="grid gap-6 lg:grid-cols-3">
     @csrf
     @if ($edit) @method('PUT') @endif
 
@@ -187,7 +190,7 @@
                 <input id="nomor_nib" name="nomor_nib" value="{{ $v('nomor_nib') }}" inputmode="numeric" maxlength="13" class="{{ $input }} font-mono"></div>
             <p class="rounded-xl bg-purple-50 p-3 text-xs text-purple-900">NIB tidak wajib. Jika diisi, nomor dan berkasnya harus lengkap. Mengosongkan nomor NIB juga menghapus berkasnya.</p>
             <div><label class="{{ $label }}">Berkas NIB (PDF/JPG/PNG, maks. 4 MB)</label>
-                @if ($usaha->file_nib)<p class="mb-2 text-xs text-emerald-700">✓ Berkas sudah terunggah. <a href="{{ route('portal.usaha.nib', $usaha) }}" target="_blank" class="font-bold underline">Lihat</a> — unggah baru hanya jika ingin mengganti.</p>@endif
+                @if ($usaha->file_nib)<p class="mb-2 text-xs text-emerald-700">✓ Berkas sudah terunggah. <a href="{{ route($olehAdmin ? 'admin.usaha.nib' : 'portal.usaha.nib', $usaha) }}" target="_blank" class="font-bold underline">Lihat</a> — unggah baru hanya jika ingin mengganti.</p>@endif
                 <input type="file" name="file_nib" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm">
                 <p class="mt-1 text-xs text-slate-500">Berkas disimpan privat dan hanya dapat dilihat Anda dan admin DAK.</p></div>
             <p class="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Escrow, rekening bank, dan voucher akan tersedia di sprint berikutnya.</p>
@@ -199,7 +202,7 @@
                 <button type="button" x-show="langkah < 4" @click="langkah++" class="rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white">Lanjut</button>
             </div>
             <div class="flex gap-2">
-                @if ($usaha->status_verifikasi === 'approved')
+                @if ($olehAdmin || $usaha->status_verifikasi === 'approved')
                     <button name="aksi" value="draft" class="rounded-full bg-purple-900 px-5 py-2.5 text-sm font-bold text-white">Simpan Perubahan</button>
                 @else
                     <button name="aksi" value="draft" class="rounded-full border border-purple-200 bg-white px-5 py-2.5 text-sm font-bold text-purple-900">Simpan Draft</button>

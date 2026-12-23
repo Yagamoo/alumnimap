@@ -100,7 +100,7 @@ class StatusVerifikasiTest extends TestCase
         $tidak = $this->buatUsaha($this->buatAlumni('approved', 'suspended'), 'pending');
 
         $this->post(route('admin.usaha.massal'), ['ids' => [$boleh->id, $tidak->id], 'aksi' => 'setujui'])
-            ->assertSessionHas('success', '1 usaha disetujui. 1 usaha dilewati karena akun pemiliknya disuspend.');
+            ->assertSessionHas('success', '1 usaha disetujui. 1 usaha dilewati karena akun pemiliknya disuspend atau sudah dihapus.');
 
         $this->assertSame('approved', $boleh->fresh()->status_verifikasi);
         $this->assertSame('pending', $tidak->fresh()->status_verifikasi);

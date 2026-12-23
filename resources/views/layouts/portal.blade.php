@@ -15,7 +15,7 @@
     $admin = $user->isAdmin();
     if ($admin) {
         $antrian = [
-            'alumni' => \App\Models\AlumniProfile::where('status_verifikasi', 'pending')->count(),
+            'alumni' => \App\Models\AlumniProfile::akunAda()->where('status_verifikasi', 'pending')->count(),
             'usaha' => \App\Models\Business::where('status_verifikasi', 'pending')->count(),
             'laporan' => \App\Models\BusinessReport::whereIn('status_laporan', ['pending', 'investigasi'])->count(),
         ];

@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,6 +52,14 @@ class AlumniProfile extends Model
         return strtolower(pathinfo((string) $this->file_ijazah, PATHINFO_EXTENSION)) === 'pdf' ? 'pdf' : 'image';
     }
 
+    /** Hanya profil yang akunnya belum dihapus. */
+    #[Scope]
+    protected function akunAda(Builder $query): void
+    {
+        $query->whereHas('user');
+    }
+
+    /** Null jika akunnya sudah dihapus. */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -57,7 +67,7 @@ class AlumniProfile extends Model
 
     public function verifier(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'verified_by');
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
     }
 
     public function businesses(): HasMany

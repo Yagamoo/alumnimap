@@ -31,12 +31,6 @@ return [
         'konsultan-bisnis' => '#4F46E5', 'ritel-percetakan' => '#059669', 'pendidikan-pelatihan' => '#7C3AED',
     ],
 
-    // Ikon klaster (nama ikon di resources/views/components/icon.blade.php)
-    'ikon_klaster' => [
-        'teknologi-it' => 'terminal', 'kuliner-kafe' => 'coffee', 'industri-kreatif-media' => 'clapperboard',
-        'konsultan-bisnis' => 'briefcase', 'ritel-percetakan' => 'shopping-bag', 'pendidikan-pelatihan' => 'graduation-cap',
-    ],
-
     // Tag pencarian populer di hero landing: [label, warna]
     'tag_populer' => [
         ['#SoftwareHouse', '#2563EB'], ['#KopiJogja', '#D97706'],
