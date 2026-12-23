@@ -113,3 +113,6 @@ Penjual mengajukan di **Pencairan Dana** (portal), admin mentransfer lewat bank,
 - Jangan menolak pencairan yang uangnya sudah dikirim. Penolakan mengembalikan saldo, jadi uang yang sama bisa ditarik dua kali.
 - Nomor rekening dan bukti transfer (`storage/app/private/bukti-transfer/`) dienkripsi dengan `APP_KEY`. Perintah `berkas:enkripsi` juga memeriksa folder bukti itu.
 - Usaha dan akun tidak bisa dihapus selama masih punya saldo, dana tertahan yang masih bisa cair, atau pencairan aktif.
+
+## Menjalankan tes
+Jalankan tes satu per satu: tunggu `php artisan test` selesai sebelum menjalankannya lagi, termasuk di terminal lain. `Storage::fake` memakai folder yang sama (`storage/framework/testing/disks`), jadi dua proses tes yang berjalan bersamaan saling menghapus berkas. Yang gagal biasanya `BerkasPrivatTest`, dan itu bukan bug aplikasi.
