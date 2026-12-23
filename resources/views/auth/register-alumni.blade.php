@@ -193,10 +193,10 @@
                             </div>
                             <div class="flex shrink-0 gap-2">
                                 <a :href="url" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200">
-                                    <x-icon name="eye" class="size-4" /> Lihat Preview
+                                    <x-icon name="eye" class="size-4" /> Lihat Berkas
                                 </a>
                                 <button type="button" @click="pick" class="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 px-3 py-2 text-sm font-medium text-purple-900 hover:bg-purple-100">
-                                    <x-icon name="refresh" class="size-4" /> Ganti File
+                                    <x-icon name="refresh" class="size-4" /> Ganti Berkas
                                 </button>
                             </div>
                         </div>

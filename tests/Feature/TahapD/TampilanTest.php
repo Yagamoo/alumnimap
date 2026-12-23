@@ -43,7 +43,7 @@ class TampilanTest extends TestCase
 
         foreach ($rute as $url) {
             $isi = $this->get($url)->assertOk();
-            foreach (['Verified', 'Validated', 'Ecosystem', 'Gateway', 'Realtime'] as $kata) {
+            foreach (['Verified', 'Validated', 'Ecosystem', 'Gateway', 'Realtime', 'Preview', 'Ganti File'] as $kata) {
                 $isi->assertDontSee($kata);
             }
         }
