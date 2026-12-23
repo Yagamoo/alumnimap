@@ -1,34 +1,32 @@
-# AlumniMap Sprint 1: cara pasang
+# Catatan AlumniMap
 
-Isi ZIP ini mengikuti struktur proyek Laravel. Salin ke root proyek (timpa file yang sama), lalu:
+Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan akhir Sprint 3.
+
+## Cara pasang
 
 ```bash
-npm install            # menambah alpinejs
+composer install
+npm install
+cp .env.example .env           # hanya jika .env belum ada, lalu isi koneksi database
+php artisan key:generate       # hanya untuk .env baru
 php artisan storage:link
 php artisan migrate            # jangan migrate:fresh: perintah itu menghapus semua data
 php artisan db:seed            # hanya untuk database baru yang masih kosong
-npm run dev            # atau: npm run build
+npm run build                  # atau: npm run dev selama mengembangkan
 ```
 
-Opsional di `.env`:
+## Halaman yang belum ada
+Dua tautan masih mengarah ke pesan "akan hadir di sprint berikutnya" (lihat bagian akhir `routes/web.php`):
 
-```
-AMIKOM_STAT_MODE=demo   # tampilkan angka desain (1.850+ usaha, 34 provinsi, 18.400+ alumni)
-                        # default "db": semua angka dihitung dari database
-```
+- Forum B2B: `/segera/forum`
+- Lupa kata sandi: `/segera/password-request`
 
-## Yang berubah
-- **Model**: `User`, `AlumniProfile`, `Business`, `BusinessCategory`, `BusinessAnalytic` memakai versi perbaikan. Model lain tidak berubah.
-- **Migrasi / seeder**: versi perbaikan (kolom jenjang, tahun_masuk, provinsi, tags, slug, dst.). `LandingDemoSeeder` ikut dijalankan dari `DatabaseSeeder`.
-- **Rute** (`routes/web.php`): `/`, `/masuk`, `/daftar/alumni`, `/daftar/masyarakat`, `/keluar`, `/dashboard`.
-  `/peta`, `/forum-b2b`, `/usaha/{id}`, `/lupa-sandi`, `/syarat-ketentuan`, `/kebijakan-privasi`, `/bantuan` masih halaman "segera hadir".
-- **Font**: Plus Jakarta Sans dimuat lewat `<link>` di layout; opsi `fonts` Instrument Sans di `vite.config.js` dihapus.
-- `resources/css/app.css` dan `resources/js/app.js` ditimpa.
+Tautan Kebijakan Privasi, Syarat & Ketentuan, Pedoman Verifikasi, Pusat Bantuan, dan Indeks Pertumbuhan Alumni di footer dan formulir pendaftaran masih kosong (`#`) dan belum punya halaman.
 
 ## Perilaku
 - Login satu input: email → `users.email`, selain itu → `alumni_profiles.nim`. Gagal 5 kali berurutan mengunci akun 15 menit (hitungan email dan NIM digabung). Akun `suspended` ditolak; akun `pending` boleh masuk.
-- Registrasi alumni: user (`pending`) + profil dibuat dalam satu transaksi; ijazah disimpan di disk privat `storage/app/private/private/ijazah/`. No. WA dinormalisasi ke `62…`.
-- Registrasi masyarakat: akun langsung `active` + `approved`. No. telepon dan gender opsional (sesuai kolom nullable).
+- Registrasi alumni: user (`pending`) + profil dibuat dalam satu transaksi; ijazah disimpan di disk privat `storage/app/private/ijazah/`. Berkas dari versi lama ada di `storage/app/private/private/ijazah/` dan masih dipakai, jadi jangan dihapus. No. WA dinormalisasi ke `62…`.
+- Registrasi masyarakat: akun langsung `active` + `approved`. Nomor telepon dan jenis kelamin wajib diisi.
 - Foto sampul usaha yang filenya belum ada diganti placeholder berwarna klaster.
 
 ## Batas unggahan PHP
@@ -73,9 +71,11 @@ Hal yang perlu diingat:
 - Alamat tunnel gratis biasanya berubah setiap dijalankan, jadi perbarui di dashboard.
 - Selama tunnel menyala, aplikasi lokal bisa dibuka siapa pun yang tahu alamatnya. Matikan setelah selesai.
 - Balasan 403 berarti signature tidak cocok (biasanya server key berbeda). Balasan 500 berarti gangguan sementara dan Midtrans akan mengirim ulang.
-- Nomor pesanan yang sudah pernah dibayar tidak bisa dipakai lagi di akun Midtrans yang sama, misalnya setelah database diisi ulang.
 
 Kartu uji sandbox: `4811 1111 1111 1114` berhasil, `4911 1111 1111 1113` ditolak. CVV `123`, masa berlaku bulan apa pun di masa depan, OTP `112233`.
+
+## Notifikasi WhatsApp (Fonnte)
+Isi `FONNTE_TOKEN` di `.env`, lalu jalankan `php artisan config:clear`. Jika kosong, pesan WhatsApp dilewati tanpa error dan notifikasi di aplikasi tetap masuk.
 
 ## Pesanan Masuk, pesanan bermasalah, dan notifikasi
 

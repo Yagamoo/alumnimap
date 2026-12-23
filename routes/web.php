@@ -162,7 +162,7 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
     });
 });
 
-// Placeholder fitur di luar Sprint 2
+// Placeholder fitur yang belum dibuat (di luar Sprint 3)
 foreach ([
     'forum' => 'Forum B2B',
     'password.request' => 'Fitur lupa kata sandi',
