@@ -40,7 +40,7 @@ Route::get('/direktori', [PetaController::class, 'direktori'])->name('direktori'
 Route::get('/usaha/{business}/{slug?}', [UsahaPublikController::class, 'show'])
     ->whereNumber('business')->name('usaha.show');
 Route::post('/usaha/{business}/interaksi', [UsahaPublikController::class, 'interaksi'])
-    ->whereNumber('business')->middleware('throttle:60,1')->name('usaha.interaksi');
+    ->whereNumber('business')->middleware('throttle:60,1,interaksi')->block(5, 5)->name('usaha.interaksi');
 
 // Halaman statis
 Route::view('/syarat-ketentuan', 'statis.syarat')->name('syarat');

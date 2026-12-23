@@ -28,14 +28,7 @@ class UsahaPublikController extends Controller
             return redirect()->to($business->url(), 301);
         }
 
-        // Hitung tayangan sekali per sesi per usaha, lewati pemilik/admin.
-        if ($business->status_verifikasi === 'approved' && ! $pemilik && ! $user?->isAdmin()) {
-            $kunci = "dilihat.{$business->id}";
-            if (! $request->session()->has($kunci)) {
-                BusinessAnalytic::create(['business_id' => $business->id, 'jenis_interaksi' => 'view_profile']);
-                $request->session()->put($kunci, true);
-            }
-        }
+        $this->catat($request, $business, 'view_profile', "dilihat.{$business->id}");
 
         PembatalanPesanan::akhiriYangLewat($business->id); // stok yang tampil sudah termasuk pesanan kedaluwarsa
         $business->load(['category', 'alumniProfile']);
@@ -125,17 +118,24 @@ class UsahaPublikController extends Controller
         return back()->with('success', 'Laporan terkirim. Tim DAK akan meninjaunya.');
     }
 
-    /** Catat klik rute/kontak. Hanya usaha aktif, bukan dari pemilik/admin. */
+    /** Catat klik rute/kontak. Rutenya memakai block() supaya dua klik bersamaan dalam satu sesi tetap dihitung sekali. */
     public function interaksi(Request $request, Business $business): Response
     {
         $data = $request->validate(['jenis' => ['required', 'in:click_route,click_contact']]);
-        $user = $request->user();
-
-        if ($business->status_verifikasi === 'approved' && ! $this->pemilik($business, $user) && ! $user?->isAdmin()) {
-            BusinessAnalytic::create(['business_id' => $business->id, 'jenis_interaksi' => $data['jenis']]);
-        }
+        $this->catat($request, $business, $data['jenis'], "klik.{$data['jenis']}.{$business->id}");
 
         return response()->noContent();
+    }
+
+    /** Sekali per sesi per usaha per jenis. Hanya usaha aktif, bukan dari pemilik atau admin. */
+    private function catat(Request $request, Business $business, string $jenis, string $kunci): void
+    {
+        $user = $request->user();
+        if ($business->status_verifikasi !== 'approved' || $this->pemilik($business, $user) || $user?->isAdmin() || $request->session()->has($kunci)) {
+            return;
+        }
+        BusinessAnalytic::create(['business_id' => $business->id, 'jenis_interaksi' => $jenis]);
+        $request->session()->put($kunci, true);
     }
 
     private function pemilik(Business $b, $user): bool
