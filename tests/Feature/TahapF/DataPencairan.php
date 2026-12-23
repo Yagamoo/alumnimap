@@ -17,7 +17,7 @@ trait DataPencairan
 {
     use BuatData;
 
-    protected const REKENING = '0012345678';
+    protected const REKENING = '0098765432';
 
     protected Business $usaha;
 

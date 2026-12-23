@@ -44,7 +44,7 @@ class PencairanPenjualTest extends TestCase
         $this->get($this->halaman())->assertOk()->assertSeeInOrder(['Saldo tersedia', 'Rp 350.000', 'Saldo tertahan', 'Rp 251.000', 'Sudah ditransfer', 'Rp 150.000'])
             ->assertSee('Pesanan belum selesai')->assertSee('Rp 70.000')->assertSee('Masih dalam masa tunggu')->assertSee('Rp 80.000')
             ->assertSee('Sedang ditinjau admin')->assertSee('Rp 11.000')->assertSee('Dana ditarik bank')->assertSee('Rp 90.000')
-            ->assertSee('REF-1')->assertSee('•••• 5678')->assertDontSee(self::REKENING);
+            ->assertSee('REF-1')->assertSee('•••• 5432')->assertDontSee(self::REKENING);
     }
 
     public function test_pengajuan_tersimpan_dan_formulir_diganti_status(): void
@@ -137,7 +137,7 @@ class PencairanPenjualTest extends TestCase
         $lama = $this->ajukan(50000);
         AlurPencairan::tolak($lama, $this->admin, 'Alasan uji');
 
-        $this->get($this->halaman())->assertSee('Rekening terakhir')->assertSee('•••• 5678')->assertDontSee(self::REKENING);
+        $this->get($this->halaman())->assertSee('Rekening terakhir')->assertSee('•••• 5432')->assertDontSee(self::REKENING);
         $this->kirim(['rekening_dari' => $lama->id, 'nama_bank' => null, 'nomor_rekening' => null, 'nama_pemilik' => null])->assertSessionHas('success');
         $baru = PencairanDana::latest('id')->first();
         $this->assertSame([self::REKENING, 'Bank Karangan', 'Nama Karangan'], [$baru->nomor_rekening, $baru->nama_bank, $baru->nama_pemilik]);

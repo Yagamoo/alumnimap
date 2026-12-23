@@ -68,7 +68,7 @@ class PencairanAdminTest extends TestCase
 
         $p->refresh();
         $this->assertSame(['ditransfer', 'REF-77', 'Lewat m-banking', $this->admin->id], [$p->status, $p->nomor_referensi, $p->catatan_admin, $p->diselesaikan_oleh]);
-        $this->tab('riwayat')->assertSee('REF-77')->assertSee('•••• 5678')->assertDontSee(self::REKENING);
+        $this->tab('riwayat')->assertSee('REF-77')->assertSee('•••• 5432')->assertDontSee(self::REKENING);
     }
 
     public function test_penolakan_wajib_beralasan(): void

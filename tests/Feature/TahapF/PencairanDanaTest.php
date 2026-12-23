@@ -188,7 +188,7 @@ class PencairanDanaTest extends TestCase
 
         $mentah = DB::table('pencairan_dana')->value('nomor_rekening');
         $this->assertStringNotContainsString(self::REKENING, $mentah);
-        $this->assertStringNotContainsString('12345678', $mentah);
+        $this->assertStringNotContainsString('98765432', $mentah);
         $this->assertSame(self::REKENING, $p->fresh()->nomor_rekening);
         $this->assertStringNotContainsString('nomor_rekening', $p->fresh()->toJson());
         $this->assertSame(['diajukan', $this->penjual->id, '2026-12-23 10:00:00'], [$p->status, $p->diajukan_oleh, $p->diajukan_at->toDateTimeString()]);
@@ -400,7 +400,7 @@ class PencairanDanaTest extends TestCase
     {
         $this->pesanan(100000);
         $p = $this->ajukan(100000);
-        $this->assertSame([self::REKENING, '•••• 5678'], [$p->nomorTerbaca(), $p->nomorSamar()]);
+        $this->assertSame([self::REKENING, '•••• 5432'], [$p->nomorTerbaca(), $p->nomorSamar()]);
         $this->rusakkanRekening($p);
         $p = $p->fresh();
 

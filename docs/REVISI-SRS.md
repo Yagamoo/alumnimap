@@ -33,7 +33,7 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 
 | No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
 |---|---|---|---|---|
-| 16 | 4.5.1 Gambar 4.5 (ERD) | Belum memuat keranjang, audit, masalah pesanan, notifikasi, dan penghitung invoice | Tambahkan `cart_items`, `audit_logs`, `masalah_pesanan`, `notifikasi`, dan `nomor_invoice` (rincian di bawah) | Tabel ini ada di basis data. `masyarakat` dan `foto_products` sudah ada di ERD. |
+| 16 | 4.5.1 Gambar 4.5 (ERD) | Belum memuat keranjang, audit, masalah pesanan, notifikasi, dan penghitung invoice | Tambahkan `cart_items`, `audit_logs`, `masalah_pesanan`, `notifikasi`, `pencairan_dana`, dan `nomor_invoice` (rincian di bawah) | Tabel ini ada di basis data. `masyarakat` dan `foto_products` sudah ada di ERD. |
 | 17 | 4.5.2 Gambar 4.6 (Class Diagram) dan teksnya | Tidak memuat `masyarakat` dan `foto_products`; foto produk ditulis sebagai kolom di `products` | Tambahkan `masyarakat`, `foto_products`, dan semua tabel pada baris 16; hapus kolom foto dari `products` | ERD dan class diagram belum sama. Satu produk bisa punya sampai 5 foto. |
 | 18 | 4.5.1 Gambar 4.5, entitas Orders | Tidak punya `ID_Business` | Tambahkan `business_id` beserta relasi Businesses 1:M Orders | Setiap pesanan milik satu usaha. Class diagram sudah memuat kolom ini, ERD belum. |
 | 19 | Gambar 4.5 dan 4.6, tabel `orders` | Hanya status pembayaran, nominal, dan data pembeli | Tambahkan `status_pesanan`, `metode_penyerahan`, `alamat_pengiriman`, `catatan_pembeli`, `batas_bayar_at`, `kunci_checkout`, `diproses_at`, `siap_diambil_at`, `dikirim_at`, `selesai_at`, `dibatalkan_at` | Dibutuhkan untuk alur pesanan, batas bayar, dan pencegahan pesanan ganda. |
@@ -58,6 +58,7 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 | `audit_logs` | `user_id`, `aksi`, `target_tipe`, `target_id`, `keterangan`, `ip_address` | users 1:M |
 | `masalah_pesanan` | `order_id`, `jenis` (`perlu_refund`, `perlu_admin`, `permintaan_batal`), `status` (`terbuka`, `selesai`), `kunci`, `alasan`, `diajukan_oleh`, `keputusan`, `catatan`, `tanggal_refund`, `diselesaikan_oleh`, `diselesaikan_at` | orders 1:M, users 1:M (pengaju dan admin) |
 | `notifikasi` | `user_id`, `kunci`, `judul`, `pesan`, `tautan`, `dibaca_at` | users 1:M |
+| `pencairan_dana` (AM-18, menunggu persetujuan dosen) | `business_id`, `diajukan_oleh`, `jumlah`, `nama_bank`, `nomor_rekening` (terenkripsi), `nama_pemilik`, `status` (`diajukan`, `diproses`, `ditransfer`, `ditolak`, `dibatalkan`), `alasan_penolakan`, `tanggal_transfer`, `nomor_referensi`, `bukti_transfer`, `catatan_admin`, `diproses_oleh`, `diselesaikan_oleh`, dan waktu tiap status | businesses 1:M, users 1:M (pengaju dan admin) |
 | `nomor_invoice` | `tanggal`, `terakhir` | tidak ada (penghitung nomor per hari) |
 | `masyarakat` (hanya kurang di class diagram) | `user_id`, `nama`, `no_telp`, `gender` | users 1:1 |
 | `foto_products` (hanya kurang di class diagram) | `product_id`, `foto_produk` | products 1:M |
@@ -98,6 +99,23 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 | 48 | 4.2 (teks) dan Gambar 4.1, dibandingkan dengan Tabel 2.1, Tabel 2.2, dan 4.1.b | Use case memberi akses Forum B2B kepada Masyarakat, bagian lain hanya kepada Alumni | **Usulan tim, menunggu persetujuan dosen:** Forum B2B hanya untuk Alumni. Hapus garis Masyarakat ke Forum pada Gambar 4.1 dan sebutannya di teks 4.2 | Tabel fitur, tabel hak akses, dan dokumen Konsep menyebut forum sebagai jejaring antar-alumni. |
 | 49 | 4.2 (teks) | "memiliki 16 use case" | 20 use case sesuai Gambar 4.1 saat ini (termasuk Login), lalu sesuaikan setelah baris 44 | Jumlah di teks tidak sama dengan gambar. |
 | 50 | 4.1.a, 4.1.b, Tabel 2.1 (belum ada) | Pengelolaan produk, voucher, dan pesanan masuk tidak punya kode AM | Masukkan Katalog Produk dan Voucher ke AM-09, serta Pesanan Masuk ke AM-07, atau beri kode baru | Perencanaan Sprint 3 mengerjakannya, tetapi tabel fitur tidak menyebut produk dan voucher. |
+| 62 | Tabel 2.1, Tabel 2.2, 4.1.b, 4.1.c (belum ada) | Penerusan dana ke penjual tidak disebut | **Menunggu persetujuan dosen:** tambahkan **AM-18 Pencairan Dana** untuk Alumni dan Admin (rincian di bawah) | Semua pembayaran masuk ke satu akun Midtrans pengelola, jadi harus ada cara penjual menerima uangnya. |
+
+**AM-18 Pencairan Dana (sudah dibuat, menunggu persetujuan dosen)**
+
+| Bagian SRS | Isi yang ditambahkan |
+|---|---|
+| Use case Alumni | Melihat Saldo, Mengajukan Pencairan, Membatalkan Pencairan, dan Melihat Riwayat Pencairan |
+| Use case Admin | Memproses Pencairan, Menolak Pencairan, dan Mencatat Transfer |
+| Alur | Diajukan, lalu Diproses, lalu Ditransfer. Admin bisa menolak dari Diajukan atau Diproses. Alumni hanya bisa membatalkan dari Diajukan. Ditransfer, Ditolak, dan Dibatalkan adalah status akhir |
+| Pesanan yang masuk saldo | Lunas, selesai lebih dari 3 hari, tidak sedang ditinjau admin atau diajukan pembatalannya, dan dananya tidak ditarik bank. Nilainya `total_bayar` |
+| Saldo tersedia | Nilai pesanan di atas dikurangi pencairan yang diajukan, diproses, dan ditransfer. Dihitung dari data setiap kali, tidak disimpan |
+| Aturan pengajuan | Minimal Rp 50.000 kecuali menarik seluruh saldo; satu pengajuan aktif per usaha; tidak bisa jika usaha atau akun disuspend, atau saldo negatif |
+| Validasi pengajuan (6.1) | Jumlah berupa rupiah bulat; bank dipilih dari daftar atau diketik; nomor rekening 5 sampai 30 digit angka; nama pemilik tanpa angka; kata sandi akun wajib benar, dan 5 kali salah mengunci pengajuan selama 15 menit |
+| Validasi admin (6.2) | Alasan penolakan wajib. Menolak yang sudah Diproses wajib disertai pernyataan bahwa uangnya belum ditransfer. Tanggal transfer tidak di masa depan dan tidak sebelum pengajuan. Nomor referensi wajib. Bukti opsional PDF/JPG/JPEG/PNG maksimal 2 MB |
+| Setelah Diproses | Jika saldo turun atau usaha disuspend, transfer tetap bisa dicatat, tetapi admin harus mengonfirmasi peringatannya |
+| Syarat hapus (melengkapi baris 46) | Usaha dan akun tidak bisa dihapus selama saldo belum nol, ada dana belum selesai, dalam masa tunggu, atau ditinjau admin, atau ada pencairan aktif. Dana yang ditarik bank dan pesanan tanpa tanggal selesai tidak menghalangi |
+| Keamanan | Nomor rekening dan bukti transfer dienkripsi (AES-256). Nomor lengkap hanya dilihat admin selama Diajukan dan Diproses. Semua tindakan masuk audit log tanpa nomor rekening |
 
 **Kode fitur di SRS dan Konsep**
 
@@ -128,7 +146,11 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 
 ## Keterbatasan sistem
 
-- **Pencairan dana ke penjual belum ada.** Semua pembayaran masuk ke satu akun Midtrans milik pengelola, dan SRS tidak menjelaskan kapan dan bagaimana dana diteruskan ke penjual. Fitur ini direncanakan di Tahap F, menunggu persetujuan dosen.
+- **Pencairan dana ditransfer manual.** Admin mentransfer lewat bank di luar aplikasi, lalu mencatatnya. Aplikasi tidak mencocokkannya dengan mutasi bank, jadi catatan yang salah tidak terdeteksi otomatis.
+- **Biaya pencairan belum diatur.** Biaya Midtrans dan biaya transfer ditanggung pengelola sampai ada keputusan.
+- **`partial_refund` mengeluarkan seluruh nilai pesanan dari saldo**, termasuk bagian yang tidak dikembalikan ke pembeli.
+- **Saldo negatif hanya bisa tertutup oleh penjualan berikutnya.** Ini terjadi jika bank menarik dana yang sudah dicairkan. Penagihan ke penjual dilakukan di luar aplikasi.
+- **Pesanan selesai tanpa tanggal selesai tidak bisa dicairkan.** Ini hanya terjadi pada data lama, dan jumlahnya tampil di halaman admin.
 - **Refund dilakukan di luar aplikasi.** Aplikasi hanya mencatat keputusan, tanggal, dan catatan refund.
 - **Admin hanya menerima notifikasi di aplikasi.** Akun admin tidak menyimpan nomor WhatsApp.
 - **WhatsApp dan webhook asli belum diuji.** Webhook diuji dengan permintaan tiruan yang bertanda tangan benar. Pembayaran diuji langsung di Midtrans **sandbox**, dan statusnya diambil lewat pengecekan status, bukan webhook.
@@ -138,14 +160,11 @@ Tim yang memutuskan revisi mana yang diterima. Setelah itu, catat di halaman **R
 - **Belum dipasang di hosting.** HTTPS (3.4 butir a dan 5.1.2.3 butir b) baru bisa dipenuhi setelah itu.
 - **Verifikasi alumni masih manual.** Admin DAK memeriksa ijazah atau SKL satu per satu. Aplikasi tidak terhubung dengan data kampus.
 - **Cadangan lama bisa memuat berkas yang belum terenkripsi.** Semua ijazah di penyimpanan aplikasi sudah terenkripsi sejak 23 Desember 2026, dan unggahan baru langsung dienkripsi. Salinan yang dibuat sebelum itu harus dijaga atau dihapus secara terpisah.
-- **Berkas terenkripsi bergantung pada `APP_KEY`.** Jika kunci itu hilang, ijazah dan NIB tidak bisa dibuka lagi.
+- **Berkas terenkripsi bergantung pada `APP_KEY`.** Jika kunci itu hilang, ijazah, NIB, dan bukti transfer tidak bisa dibuka lagi.
+- **Nomor rekening juga bergantung pada `APP_KEY`.** Jika kunci berubah tanpa `APP_PREVIOUS_KEYS`, nomornya tampil sebagai "tidak bisa dibaca". Pengajuan itu hanya bisa ditolak, lalu diajukan ulang.
 - **Lupa kata sandi belum ada.** Class diagram sudah memuat `resetPassword()` di `users`, tetapi tautannya masih menampilkan pesan "belum tersedia".
 - **Panduan PDF belum ada**, padahal diminta SRS 2.6 butir a. Bantuan online pada butir b sudah dipenuhi lewat halaman Pusat Bantuan.
 - **Syarat & Ketentuan dan Kebijakan Privasi masih draf.** Keduanya menunggu persetujuan pengelola, dan kontak, tanggal berlaku, serta lama penyimpanan data masih kosong.
-
-## Direncanakan di Tahap F
-
-- Pencairan dana ke penjual: direncanakan di Tahap F, menunggu persetujuan dosen.
 
 ## Ditunda ke Sprint 4
 

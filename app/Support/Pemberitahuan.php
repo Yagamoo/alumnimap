@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Notifikasi;
 use App\Models\Order;
+use App\Models\PencairanDana;
 use App\Models\User;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Notifikasi pesanan di aplikasi dan lewat WhatsApp. Baru dikirim setelah transaksi database selesai, hanya sekali
+ * Notifikasi pesanan dan pencairan di aplikasi dan lewat WhatsApp. Baru dikirim setelah transaksi database selesai, hanya sekali
  * untuk tiap $kunci dan penerima, dan kegagalannya tidak pernah menggagalkan proses yang memanggil.
  */
 class Pemberitahuan
@@ -40,6 +41,24 @@ class Pemberitahuan
         });
     }
 
+    public static function pencairanKeAdmin(PencairanDana $p, string $judul, string $pesan): void
+    {
+        $tautan = route('admin.pencairan.index', ['tab' => $p->status === 'diajukan' ? 'diajukan' : 'riwayat'], false);
+        self::nanti(function () use ($p, $judul, $pesan, $tautan) {
+            foreach (User::where('role', 'admin')->get() as $admin) {
+                self::simpan($admin, "pencairan:{$p->id}:{$p->status}", $judul, $pesan, $tautan, $admin->nomorWa());
+            }
+        });
+    }
+
+    public static function pencairanKePenjual(PencairanDana $p, string $judul, string $pesan): void
+    {
+        self::nanti(function () use ($p, $judul, $pesan) {
+            $pemilik = $p->business?->alumniProfile?->user;
+            self::simpan($pemilik, "pencairan:{$p->id}:{$p->status}", $judul, $pesan, route('portal.pencairan.index', ['usaha' => $p->business_id], false), $pemilik?->nomorWa());
+        });
+    }
+
     private static function simpan(?User $penerima, string $kunci, string $judul, string $pesan, string $tautan, ?string $nomor): void
     {
         if (! $penerima || $penerima->trashed()) {
@@ -62,7 +81,7 @@ class Pemberitahuan
             try {
                 $kirim();
             } catch (Throwable $e) {
-                Log::warning('Notifikasi pesanan gagal dibuat: '.$e->getMessage());
+                Log::warning('Notifikasi gagal dibuat: '.$e->getMessage());
             }
         });
     }

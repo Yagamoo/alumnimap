@@ -36,12 +36,37 @@ class DampakPesanan
     public static function penghalangHapus(Business|User $target, string $nama): ?string
     {
         $nomor = self::pesanan($target)->aktif()->orderBy('id')->pluck('order_number');
-        if ($nomor->isEmpty()) {
-            return null;
-        }
         $lain = $nomor->count() - 20;
+        $sebab = array_filter([
+            $nomor->isEmpty() ? null : "masih ada {$nomor->count()} pesanan aktif: ".$nomor->take(20)->implode(', ').($lain > 0 ? ", dan {$lain} lainnya" : ''),
+            ...self::danaTersisa($target),
+        ]);
 
-        return "{$nama} belum bisa dihapus karena masih ada {$nomor->count()} pesanan aktif: ".$nomor->take(20)->implode(', ').($lain > 0 ? ", dan {$lain} lainnya" : '').'.';
+        return $sebab ? "{$nama} belum bisa dihapus karena ".implode('; ', $sebab).'.' : null;
+    }
+
+    /**
+     * Uang yang masih harus dibereskan. Dana yang ditarik bank dan pesanan tanpa tanggal selesai tidak menghalangi,
+     * karena keduanya tidak akan pernah bisa dicairkan.
+     *
+     * @return string[]
+     */
+    private static function danaTersisa(Business|User $target): array
+    {
+        $usaha = $target instanceof Business ? collect([$target->id => $target->nama_usaha])
+            : ($target->alumniProfile?->businesses()->withTrashed()->orderBy('id')->pluck('nama_usaha', 'id') ?? collect());
+
+        return SaldoUsaha::hitungBanyak($usaha->keys()->all())->map(function (SaldoUsaha $s, int $id) use ($usaha) {
+            $tertahan = $s->totalTertahan() - $s->tertahan['dana_ditarik']['nilai'];
+            $sisa = array_filter([
+                $s->tersedia > 0 ? 'saldo tersedia '.Rupiah::format($s->tersedia) : null,
+                $s->tersedia < 0 ? 'saldo negatif '.Rupiah::format($s->tersedia) : null,
+                $tertahan > 0 ? 'dana tertahan '.Rupiah::format($tertahan) : null,
+                $s->aktif() > 0 ? 'pencairan '.Rupiah::format($s->aktif()).' belum selesai' : null,
+            ]);
+
+            return $sisa ? "dana usaha {$usaha[$id]} belum beres (".implode(', ', $sisa).')' : null;
+        })->filter()->values()->all();
     }
 
     /**

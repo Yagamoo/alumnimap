@@ -33,10 +33,15 @@ class AuditLog extends Model
         'pesanan.refund' => ['Refund dicatat', 'banknote', 'emerald'],
         'pesanan.tinjau' => ['Pesanan ditinjau', 'clipboard', 'purple'],
         'pesanan.lanjut' => ['Status pesanan diubah', 'refresh', 'purple'],
+        'pencairan.ajukan' => ['Pencairan diajukan', 'wallet', 'purple'],
+        'pencairan.batalkan' => ['Pencairan dibatalkan', 'x', 'red'],
+        'pencairan.proses' => ['Pencairan diproses', 'refresh', 'purple'],
+        'pencairan.transfer' => ['Pencairan ditransfer', 'banknote', 'emerald'],
+        'pencairan.tolak' => ['Pencairan ditolak', 'x', 'red'],
         'laporan.tindak' => ['Laporan ditindak', 'clipboard', 'purple'],
     ];
 
-    /** Catat aktivitas admin yang sedang login. */
+    /** Catat aktivitas pengguna yang sedang login: admin, dan penjual untuk pencairan dana. */
     public static function catat(string $aksi, ?Model $target, string $keterangan): self
     {
         return static::create([

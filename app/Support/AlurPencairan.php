@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Exceptions\AksiPencairanDitolak;
 use App\Exceptions\PencairanPerluKonfirmasi;
+use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\PencairanDana;
 use App\Models\User;
@@ -36,11 +37,14 @@ class AlurPencairan
             }
             self::periksaJumlah($data['jumlah'], SaldoUsaha::hitung($usaha->id)->tersedia);
 
-            return PencairanDana::create([
+            $p = PencairanDana::create([
                 'business_id' => $usaha->id, 'diajukan_oleh' => $pengaju->id, 'jumlah' => $data['jumlah'],
                 'nama_bank' => $data['nama_bank'], 'nomor_rekening' => $data['nomor_rekening'], 'nama_pemilik' => $data['nama_pemilik'],
                 'status' => 'diajukan', 'diajukan_at' => now(),
             ]);
+            self::kabarkan($p, $usaha);
+
+            return $p;
         });
     }
 
@@ -163,8 +167,43 @@ class AlurPencairan
                 throw new AksiPencairanDitolak('Pencairan ini sudah berstatus '.PencairanDana::STATUS[$p->status].', jadi tindakan ini tidak bisa dilakukan.');
             }
             $p->update([...$isi($p, $usaha), 'status' => $ke, "{$ke}_at" => now()]);
+            self::kabarkan($p, $usaha);
         });
         $pencairan->refresh();
+    }
+
+    /** Audit log ikut dalam transaksi. Notifikasi dikirim sesudahnya, dan kegagalannya tidak membatalkan apa pun. */
+    private static function kabarkan(PencairanDana $p, Business $usaha): void
+    {
+        $ini = 'pencairan '.Rupiah::format($p->jumlah)." untuk usaha {$usaha->nama_usaha}";
+        $alasan = self::tanpaNomor($p, (string) $p->alasan_penolakan);
+        [$aksi, $catatan] = match ($p->status) {
+            'diajukan' => ['ajukan', "Mengajukan {$ini}"],
+            'dibatalkan' => ['batalkan', "Membatalkan {$ini}"],
+            'diproses' => ['proses', "Memproses {$ini}"],
+            'ditransfer' => ['transfer', "Mencatat transfer {$ini} tanggal {$p->tanggal_transfer->toDateString()}"],
+            'ditolak' => ['tolak', "Menolak {$ini}: {$alasan}"],
+        };
+        AuditLog::catat("pencairan.{$aksi}", $p, $catatan);
+
+        match ($p->status) {
+            'diajukan' => Pemberitahuan::pencairanKeAdmin($p, 'Pengajuan pencairan dana', ucfirst($ini).' menunggu diperiksa.'),
+            'dibatalkan' => Pemberitahuan::pencairanKeAdmin($p, 'Pengajuan pencairan dibatalkan', "Penjual membatalkan {$ini}. Jangan ditransfer."),
+            'diproses' => Pemberitahuan::pencairanKePenjual($p, 'Pencairan dana diproses', ucfirst($ini).' sedang diproses admin.'),
+            'ditransfer' => Pemberitahuan::pencairanKePenjual($p, 'Dana sudah ditransfer', ucfirst($ini).' sudah ditransfer. Nomor referensinya ada di halaman Pencairan Dana.'),
+            'ditolak' => Pemberitahuan::pencairanKePenjual($p, 'Pencairan dana ditolak', ucfirst($ini)." ditolak. Alasan: {$alasan}"),
+        };
+    }
+
+    /** Admin bisa saja mengetik nomor rekening di alasan. Nomor itu tidak boleh ikut ke notifikasi, WhatsApp, atau audit log. */
+    private static function tanpaNomor(PencairanDana $p, string $teks): string
+    {
+        $nomor = $p->nomorTerbaca();
+        $pola = $nomor === null || ltrim($nomor, '0') === ''
+            ? '\d(?:[\s.\-]*\d){4,}' // nomornya tidak diketahui, jadi samarkan semua deretan angka panjang
+            : '[0\s.\-]*'.implode('[\s.\-]*', str_split(ltrim($nomor, '0')));
+
+        return trim(preg_replace("/{$pola}/", ' [nomor disamarkan]', $teks));
     }
 
     /**

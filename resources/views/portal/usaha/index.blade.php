@@ -54,7 +54,7 @@
     <form method="POST" :action="hapus?.url" @click.outside="hapus = null" class="w-full max-w-sm space-y-3 rounded-2xl bg-white p-6">
         @csrf @method('DELETE')
         <h3 class="text-lg font-bold text-slate-900">Hapus <span x-text="hapus?.nama"></span>?</h3>
-        <p class="text-sm text-slate-500">Usaha akan hilang dari daftar dan peta. Usaha yang masih punya pesanan aktif tidak bisa dihapus.</p>
+        <p class="text-sm text-slate-500">Usaha akan hilang dari daftar dan peta. Usaha yang masih punya pesanan aktif, saldo, dana tertahan, atau pencairan yang belum selesai tidak bisa dihapus.</p>
         <div class="flex gap-2"><button type="button" @click="hapus = null" class="flex-1 rounded-full border border-slate-200 py-2.5 text-sm font-semibold">Batal</button>
             <button class="flex-1 rounded-full bg-red-600 py-2.5 text-sm font-bold text-white">Hapus</button></div>
     </form>

@@ -6,7 +6,7 @@
         $bagian = [
             'daftar' => 'Mendaftar akun', 'tambah-usaha' => 'Menambah usaha', 'membeli' => 'Membeli produk',
             'cek-bayar' => 'Mengecek status pembayaran', 'proses-pesanan' => 'Memproses pesanan (penjual)',
-            'pembatalan' => 'Membatalkan pesanan', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
+            'pencairan' => 'Mencairkan dana (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
         ];
     @endphp
     <nav aria-label="Daftar isi" class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
@@ -52,6 +52,16 @@
         <li>Tekan <b>Tandai Siap Diambil</b> atau <b>Tandai Dikirim</b>, sesuai pilihan pembeli.</li>
         <li>Tekan <b>Selesaikan Pesanan</b> setelah barang diterima.</li>
     </ol>
+
+    <h2 id="pencairan">{{ $bagian['pencairan'] }}</h2>
+    <ol>
+        <li>Buka <b>Pencairan Dana</b> di dashboard, lalu pilih usahanya. Pesanan masuk saldo tersedia {{ config('pencairan.masa_tunggu_hari') }} hari setelah selesai.</li>
+        <li>Isi jumlah atau tekan <b>Tarik Semua</b>, lalu isi rekening tujuan. Minimal {{ \App\Support\Rupiah::format(config('pencairan.minimal')) }}, kecuali menarik semua.</li>
+        <li>Periksa ringkasannya, masukkan kata sandi akun, lalu tekan <b>Kirim Pengajuan</b>.</li>
+        <li>Selama statusnya <b>Diajukan</b>, pengajuan masih bisa dibatalkan.</li>
+        <li>Admin mentransfer secara manual. Tanggal dan nomor referensinya tampil di riwayat.</li>
+    </ol>
+    <p>Jika saldo tertahan, alasannya tampil di halaman yang sama.</p>
 
     <h2 id="pembatalan">{{ $bagian['pembatalan'] }}</h2>
     <ul>

@@ -3,7 +3,7 @@
 @section('content')
 <div class="mb-4">
     <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Audit Log</h1>
-    <p class="text-sm text-slate-500">Rekam jejak seluruh tindakan admin.</p>
+    <p class="text-sm text-slate-500">Rekam jejak tindakan admin dan pencairan dana oleh penjual.</p>
 </div>
 <form method="GET" class="mb-4 flex flex-wrap gap-2">
     <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari keterangan…" class="min-w-52 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
@@ -15,7 +15,7 @@
 </form>
 <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
     <table class="w-full min-w-[640px] text-left text-sm">
-        <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-4 py-3">Waktu</th><th class="px-4 py-3">Admin</th><th class="px-4 py-3">Aksi</th><th class="px-4 py-3">Keterangan</th><th class="px-4 py-3">IP</th></tr></thead>
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-4 py-3">Waktu</th><th class="px-4 py-3">Pelaku</th><th class="px-4 py-3">Aksi</th><th class="px-4 py-3">Keterangan</th><th class="px-4 py-3">IP</th></tr></thead>
         <tbody class="divide-y divide-slate-100">
         @forelse ($log as $l)
             <tr>
