@@ -4,7 +4,7 @@
 @section('isi')
     @php
         $bagian = [
-            'daftar' => 'Mendaftar akun', 'tambah-usaha' => 'Menambah usaha', 'membeli' => 'Membeli produk',
+            'daftar' => 'Mendaftar akun', 'lupa-sandi' => 'Lupa kata sandi', 'tambah-usaha' => 'Menambah usaha', 'membeli' => 'Membeli produk',
             'cek-bayar' => 'Mengecek status pembayaran', 'proses-pesanan' => 'Memproses pesanan (penjual)',
             'pencairan' => 'Mencairkan dana (penjual)', 'statistik' => 'Membaca statistik usaha (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'forum' => 'Memakai Forum B2B', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
         ];
@@ -23,6 +23,14 @@
         <li>Alumni bisa masuk dengan email atau NIM. Status verifikasi tampil di dashboard.</li>
         <li>Jika ditolak, baca alasannya di dashboard, lalu pilih <b>Unggah ulang ijazah</b>.</li>
     </ul>
+
+    <h2 id="lupa-sandi">{{ $bagian['lupa-sandi'] }}</h2>
+    <ol>
+        <li>Buka <a href="{{ route('password.request') }}">Lupa Kata Sandi</a> dan isi email akun Anda.</li>
+        <li>Buka tautan di email yang masuk. Tautan berlaku {{ config('auth.passwords.users.expire') }} menit dan hanya bisa dipakai sekali.</li>
+        <li>Buat kata sandi baru, lalu masuk lagi. Semua perangkat lain otomatis dikeluarkan.</li>
+    </ol>
+    <p>Jika email tidak masuk, periksa folder spam dan pastikan alamatnya sama dengan saat mendaftar. Akun yang disuspend atau dihapus tidak dikirimi email.</p>
 
     <h2 id="tambah-usaha">{{ $bagian['tambah-usaha'] }}</h2>
     <ol>

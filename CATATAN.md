@@ -1,6 +1,6 @@
 # Catatan AlumniMap
 
-Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan Sprint 4 Tahap H (Statistik Usaha).
+Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan Sprint 4 Tahap I (Lupa Kata Sandi).
 
 ## Cara pasang
 
@@ -15,11 +15,8 @@ php artisan db:seed            # hanya untuk database baru yang masih kosong
 npm run build                  # atau: npm run dev selama mengembangkan
 ```
 
-## Halaman yang belum ada
-Tautan lupa kata sandi masih mengarah ke beranda dengan pesan "belum tersedia" (`/segera/password-request`, lihat bagian akhir `routes/web.php`).
-
 ## Halaman statis
-Syarat & Ketentuan (`/syarat-ketentuan`), Kebijakan Privasi (`/kebijakan-privasi`), dan Pusat Bantuan (`/bantuan`) ada di `resources/views/statis/`. Dua yang pertama masih draf dan menunggu persetujuan pengelola. Cari `[ISI]` di folder itu untuk bagian yang harus dilengkapi pengelola: nama pengelola, tanggal berlaku, lama penyimpanan data, dan kontak. Setelah disetujui, hapus `['draf' => true]` di baris pertama berkasnya.
+Syarat & Ketentuan (`/syarat-ketentuan`), Kebijakan Privasi (`/kebijakan-privasi`), dan Pusat Bantuan (`/bantuan`) ada di `resources/views/statis/`. Dua yang pertama masih draf dan menunggu persetujuan pengelola. Cari `[ISI]` di folder itu untuk bagian yang harus dilengkapi pengelola: nama pengelola, tanggal berlaku, lama penyimpanan data, penyedia email, dan kontak. Setelah disetujui, hapus `['draf' => true]` di baris pertama berkasnya.
 
 ## Perilaku
 - Login satu input: email → `users.email`, selain itu → `alumni_profiles.nim`. Gagal 5 kali berurutan mengunci akun 15 menit (hitungan email dan NIM digabung). Akun `suspended` ditolak; akun `pending` boleh masuk.
@@ -92,6 +89,34 @@ Kartu uji sandbox: `4811 1111 1111 1114` berhasil, `4911 1111 1111 1113` ditolak
 
 ## Notifikasi WhatsApp (Fonnte)
 Isi `FONNTE_TOKEN` di `.env`, lalu jalankan `php artisan config:clear`. Jika kosong, pesan WhatsApp dilewati tanpa error dan notifikasi di aplikasi tetap masuk.
+
+## Email (lupa kata sandi)
+Aplikasi mengirim dua email: tautan atur ulang, dan pemberitahuan setelah kata sandi diubah. Kodenya di `app/Support/ResetKataSandi.php`.
+
+### Mengisi akun Gmail
+1. Aktifkan Verifikasi 2 Langkah di akun Google, lalu buat **Sandi Aplikasi** di https://myaccount.google.com/apppasswords. Sandi Gmail biasa tidak bisa dipakai.
+2. Isi di `.env`:
+   ```
+   MAIL_MAILER=smtp
+   MAIL_SCHEME=null
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=alamat-anda@gmail.com
+   MAIL_PASSWORD="16 huruf sandi aplikasi"
+   MAIL_FROM_ADDRESS=alamat-anda@gmail.com
+   ```
+3. Jalankan `php artisan config:clear`, lalu nyalakan ulang `php artisan serve`.
+
+### Mencobanya
+1. Daftarkan akun dengan email yang bisa Anda buka.
+2. Buka `/lupa-kata-sandi`, kirim, lalu buka tautan di email **dari laptop yang sama**. Tautan memakai `APP_URL`. Jika isinya `http://localhost:8000`, tautan itu tidak bisa dibuka dari HP atau komputer lain.
+3. Jika email tidak masuk, periksa folder spam, lalu cari "Email kata sandi gagal dikirim" di `storage/logs/laravel.log`. Halamannya sengaja selalu menampilkan pesan yang sama.
+
+### Hal yang perlu diingat
+- `MAIL_MAILER=log` menulis isi email, termasuk tautannya, ke `storage/logs`. Pakai hanya di komputer sendiri.
+- Satu akun hanya dikirimi satu tautan per menit. Satu alamat IP dibatasi 10 permintaan per 15 menit, jadi beberapa orang di jaringan yang sama berbagi jatah itu.
+- `SESSION_DRIVER` harus tetap `database`. Dengan driver lain, perangkat yang sedang masuk tidak ikut keluar saat kata sandi diubah.
+- Email dikirim setelah respons selesai, tanpa antrean. Di hosting, pakai PHP-FPM atau LiteSpeed. Di server lain, browser bisa ikut menunggu pengiriman, sehingga lama jawabannya membocorkan email mana yang terdaftar.
 
 ## Pesanan Masuk, pesanan bermasalah, dan notifikasi
 

@@ -118,6 +118,21 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 | Suspend dan hapus akun | Postingan akun yang disuspend atau dihapus hanya dilihat admin, dan tampil lagi jika akunnya diaktifkan |
 | ERD dan class diagram | `b2b_forums` mendapat kolom `deleted_at` (*soft delete*) |
 
+**Lupa kata sandi (sudah dibuat di Sprint 4, 23 Desember 2026)**
+
+Class diagram sudah memuat `resetPassword()` di `users`, tetapi SRS tidak mengatur alurnya. Tambahkan ke 4.1, 6.1.b, dan 6.2.b:
+
+| Bagian | Aturan |
+|---|---|
+| Alur | Pengguna mengisi email, membuka tautan dari email, membuat kata sandi baru, lalu masuk lagi. Tidak masuk otomatis |
+| Kerahasiaan akun | Jawabannya selalu sama, baik email terdaftar maupun tidak. Akun yang disuspend atau dihapus tidak dikirimi email |
+| Token | Acak, disimpan sebagai hash, berlaku 60 menit, dan sekali pakai. Permintaan baru membatalkan token lama. Token salah, kedaluwarsa, dan sudah dipakai menampilkan pesan yang sama |
+| Batas | Satu email per menit per akun. Per alamat IP, 10 permintaan tautan dan 10 percobaan menyimpan per 15 menit |
+| Kata sandi baru | Aturannya sama dengan pendaftaran (6.1.a butir 2), dengan konfirmasi |
+| Setelah berhasil | Semua sesi keluar, "ingat saya" tidak berlaku lagi, kunci 15 menit (6.2.b butir 3) dibuka, dan pengguna dikirimi email pemberitahuan tanpa kata sandi |
+| Status akun | Diperiksa lagi saat kata sandi disimpan |
+| Basis data | Tabel `password_reset_tokens`: `email`, `token` (hash), `created_at` |
+
 **AM-13 Dashboard Statistik Usaha (sudah dibuat di Sprint 4, 23 Desember 2026)**
 
 SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b butir 6 dan 6.2.
@@ -197,13 +212,13 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 - **Cadangan lama bisa memuat berkas yang belum terenkripsi.** Semua ijazah di penyimpanan aplikasi sudah terenkripsi sejak 23 Desember 2026, dan unggahan baru langsung dienkripsi. Salinan yang dibuat sebelum itu harus dijaga atau dihapus secara terpisah.
 - **Berkas terenkripsi bergantung pada `APP_KEY`.** Jika kunci itu hilang, ijazah, NIB, dan bukti transfer tidak bisa dibuka lagi.
 - **Nomor rekening juga bergantung pada `APP_KEY`.** Jika kunci berubah tanpa `APP_PREVIOUS_KEYS`, nomornya tampil sebagai "tidak bisa dibaca". Pengajuan itu hanya bisa ditolak, lalu diajukan ulang.
-- **Lupa kata sandi belum ada.** Class diagram sudah memuat `resetPassword()` di `users`, tetapi tautannya masih menampilkan pesan "belum tersedia".
+- **Email sungguhan belum diuji.** Lupa kata sandi diuji dengan email tiruan. Akun pengirimnya diisi oleh pengelola.
+- **Halaman pendaftaran masih memberi tahu jika email sudah terdaftar** (6.2.a). Halaman lupa kata sandi tidak membocorkannya.
 - **Panduan PDF belum ada**, padahal diminta SRS 2.6 butir a. Bantuan online pada butir b sudah dipenuhi lewat halaman Pusat Bantuan.
 - **Syarat & Ketentuan dan Kebijakan Privasi masih draf.** Keduanya menunggu persetujuan pengelola, dan kontak, tanggal berlaku, serta lama penyimpanan data masih kosong.
 
 ## Ditunda ke Sprint 4
 
-- Lupa kata sandi, sesuai `resetPassword()` di class diagram.
 - Panduan penggunaan dalam format PDF (SRS 2.6 butir a).
 - UAT bersama pengguna.
 
