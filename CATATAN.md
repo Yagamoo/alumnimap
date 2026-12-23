@@ -1,6 +1,6 @@
 # Catatan AlumniMap
 
-Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan akhir Sprint 3.
+Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan Sprint 4 Tahap G (Forum B2B).
 
 ## Cara pasang
 
@@ -16,10 +16,7 @@ npm run build                  # atau: npm run dev selama mengembangkan
 ```
 
 ## Halaman yang belum ada
-Dua tautan masih mengarah ke beranda dengan pesan (lihat bagian akhir `routes/web.php`):
-
-- Forum B2B: `/segera/forum` ("segera hadir")
-- Lupa kata sandi: `/segera/password-request` ("belum tersedia")
+Tautan lupa kata sandi masih mengarah ke beranda dengan pesan "belum tersedia" (`/segera/password-request`, lihat bagian akhir `routes/web.php`).
 
 ## Halaman statis
 Syarat & Ketentuan (`/syarat-ketentuan`), Kebijakan Privasi (`/kebijakan-privasi`), dan Pusat Bantuan (`/bantuan`) ada di `resources/views/statis/`. Dua yang pertama masih draf dan menunggu persetujuan pengelola. Cari `[ISI]` di folder itu untuk bagian yang harus dilengkapi pengelola: nama pengelola, tanggal berlaku, lama penyimpanan data, dan kontak. Setelah disetujui, hapus `['draf' => true]` di baris pertama berkasnya.
@@ -113,6 +110,13 @@ Penjual mengajukan di **Pencairan Dana** (portal), admin mentransfer lewat bank,
 - Jangan menolak pencairan yang uangnya sudah dikirim. Penolakan mengembalikan saldo, jadi uang yang sama bisa ditarik dua kali.
 - Nomor rekening dan bukti transfer (`storage/app/private/bukti-transfer/`) dienkripsi dengan `APP_KEY`. Perintah `berkas:enkripsi` juga memeriksa folder bukti itu.
 - Usaha dan akun tidak bisa dihapus selama masih punya saldo, dana tertahan yang masih bisa cair, atau pencairan aktif.
+
+## Forum B2B
+Halamannya di `/forum`. Semua akun yang masuk bisa membaca, alumni terverifikasi menulis, dan admin hanya menghapus dengan alasan. Aturannya di `app/Policies/B2bForumPolicy.php`.
+
+- Batas 5 postingan per jam dan larangan salinan 24 jam ada di `app/Http/Controllers/ForumController.php`. Postingan yang sudah dihapus tetap dihitung.
+- Kata terlarang memakai daftar yang sama dengan ulasan: `kata_terlarang` di `config/amikom.php`.
+- Penghapusan hanya menandai `deleted_at`. Jangan rollback migrasi `100016` di database yang dipakai: penandanya hilang dan postingan yang sudah dihapus tampil lagi.
 
 ## Menjalankan tes
 Jalankan tes satu per satu: tunggu `php artisan test` selesai sebelum menjalankannya lagi, termasuk di terminal lain. `Storage::fake` memakai folder yang sama (`storage/framework/testing/disks`), jadi dua proses tes yang berjalan bersamaan saling menghapus berkas. Yang gagal biasanya `BerkasPrivatTest`, dan itu bukan bug aplikasi.

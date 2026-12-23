@@ -101,7 +101,7 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 | 50 | 4.1.a, 4.1.b, Tabel 2.1 (belum ada) | Pengelolaan produk, voucher, dan pesanan masuk tidak punya kode AM | Masukkan Katalog Produk dan Voucher ke AM-09, serta Pesanan Masuk ke AM-07, atau beri kode baru | Perencanaan Sprint 3 mengerjakannya, tetapi tabel fitur tidak menyebut produk dan voucher. |
 | 62 | Tabel 2.1, Tabel 2.2, 4.1.b, 4.1.c (belum ada) | Penerusan dana ke penjual tidak disebut | **Disetujui dosen, 23 Desember 2026.** Tambahkan **AM-18 Pencairan Dana** untuk Alumni dan Admin (rincian di bawah) | Semua pembayaran masuk ke satu akun Midtrans pengelola, jadi harus ada cara penjual menerima uangnya. |
 
-**AM-12 Forum B2B (disetujui dosen, 23 Desember 2026, dibuat di Sprint 4)**
+**AM-12 Forum B2B (sudah dibuat di Sprint 4, akses utamanya disetujui dosen, 23 Desember 2026)**
 
 | Bagian SRS | Isi yang disesuaikan |
 |---|---|
@@ -110,6 +110,13 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 | 4.1.a | Tambahkan butir 8: "Membaca forum B2B setelah login, tanpa menulis (AM-12)" |
 | 4.1.b butir 5 | "Berdiskusi di forum B2B (AM-12)" menjadi "Membaca dan menulis di forum B2B setelah terverifikasi (AM-12)" |
 | 4.2 (teks) dan Gambar 4.1 | Garis Masyarakat ke Forum tetap ada. Tegaskan bahwa Masyarakat hanya membaca, dan hanya Alumni terverifikasi yang menulis |
+| Alumni belum terverifikasi | **Keputusan tim, 23 Desember 2026.** Alumni yang belum disetujui atau ditolak hanya bisa membaca, sama seperti Masyarakat |
+| Use case Admin, 4.1.c | **Keputusan tim, 23 Desember 2026.** Admin bisa membaca forum dan menghapus postingan dengan alasan wajib, tetapi tidak bisa menulis atau mengubah. Penghapusan masuk audit log, dan penulis mendapat notifikasi beserta alasannya |
+| Validasi 6.1.g | Batas SRS dipakai apa adanya: judul 5 sampai 200 karakter, kategori dari daftar, isi 20 sampai 5.000 karakter. Tambahkan: panjang dihitung setelah spasi di awal dan akhir dibuang, dan kata terlarang ditolak seperti di ulasan |
+| Anti-spam (6.2, belum ada) | Maksimal 5 postingan per jam per akun. Postingan dengan judul dan isi yang sama persis dari akun yang sama ditolak selama 24 jam. Postingan yang sudah dihapus tetap dihitung |
+| Data penulis | Tampil: nama, prodi, tahun masuk, dan usaha yang sudah disetujui. Tidak tampil: NIM, email, dan nomor WhatsApp pribadi |
+| Suspend dan hapus akun | Postingan akun yang disuspend atau dihapus hanya dilihat admin, dan tampil lagi jika akunnya diaktifkan |
+| ERD dan class diagram | `b2b_forums` mendapat kolom `deleted_at` (*soft delete*) |
 
 **AM-18 Pencairan Dana (sudah dibuat, disetujui dosen, 23 Desember 2026)**
 
@@ -179,7 +186,6 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 
 ## Ditunda ke Sprint 4
 
-- Forum B2B (AM-12): alumni terverifikasi membaca dan menulis, masyarakat yang sudah login hanya membaca, dan tamu tidak bisa membuka (baris 48).
 - Statistik usaha lanjutan (AM-13), termasuk ringkasan penjualan. Dashboard alumni saat ini baru menampilkan kunjungan, klik rute, klik kontak, dan rating.
 - Lupa kata sandi, sesuai `resetPassword()` di class diagram.
 - Panduan penggunaan dalam format PDF (SRS 2.6 butir a).
@@ -188,4 +194,5 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 ## Pengembangan lanjutan
 
 - Validasi NIM ke data kampus. Butuh izin DAK, jadi tidak dijadwalkan di Sprint 4.
+- Kolom balasan di Forum B2B. SRS tidak mengaturnya, jadi pembaca menghubungi penulis lewat halaman usahanya.
 - Potongan biaya dari penjual saat pencairan. Untuk versi ini semua biaya ditanggung pengelola.
