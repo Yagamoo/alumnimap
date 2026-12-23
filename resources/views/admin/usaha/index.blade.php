@@ -18,7 +18,7 @@
     <button class="rounded-xl bg-purple-900 px-5 py-2 text-sm font-semibold text-white">Terapkan</button>
 </form>
 
-<div class="grid gap-6 lg:grid-cols-5">
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
     <form method="POST" action="{{ route('admin.usaha.massal') }}" class="lg:col-span-2" x-data="{ pilih: [], tolak: false }">
         @csrf
         <input type="hidden" name="aksi" x-ref="aksi" value="setujui">

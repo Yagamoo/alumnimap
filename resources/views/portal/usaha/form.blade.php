@@ -58,7 +58,7 @@
 @endif
 
 <form method="POST" enctype="multipart/form-data" x-data="usahaForm(@js($konfig))" @invalid.capture="keIsianSalah($event)"
-      action="{{ $olehAdmin ? route('admin.data.usaha.update', $usaha) : ($edit ? route('portal.usaha.update', $usaha) : route('portal.usaha.store')) }}" class="grid gap-6 lg:grid-cols-3">
+      action="{{ $olehAdmin ? route('admin.data.usaha.update', $usaha) : ($edit ? route('portal.usaha.update', $usaha) : route('portal.usaha.store')) }}" class="grid grid-cols-1 gap-6 lg:grid-cols-3">
     @csrf
     @if ($edit) @method('PUT') @endif
 

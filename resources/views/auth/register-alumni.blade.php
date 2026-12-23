@@ -230,7 +230,7 @@
                         <p class="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-center text-sm text-slate-600">
                             <x-icon name="circle-check" class="size-4 text-emerald-700" />
                             <span class="font-medium text-emerald-700">Standar Layanan Verifikasi (SLA):</span>
-                            Maksimal <strong class="text-slate-900">1x24 jam kerja</strong> oleh petugas DAK AMIKOM. Notifikasi status akan dikirim via WhatsApp &amp; Email terdaftar.
+                            Maksimal <strong class="text-slate-900">1x24 jam kerja</strong> oleh petugas DAK AMIKOM. Notifikasi status akan dikirim via WhatsApp.
                         </p>
                     </div>
                 </form>

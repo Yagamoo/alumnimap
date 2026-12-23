@@ -24,7 +24,7 @@
     <button class="rounded-xl bg-purple-900 px-5 py-2 text-sm font-semibold text-white">Terapkan</button>
 </form>
 
-<div class="grid gap-6 lg:grid-cols-5">
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
     {{-- Daftar + aksi massal --}}
     <form method="POST" action="{{ route('admin.alumni.massal') }}" class="lg:col-span-2" x-data="{ pilih: [], tolak: false }">
         @csrf
