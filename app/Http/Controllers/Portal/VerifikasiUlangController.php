@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Support\BerkasPrivat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,7 @@ class VerifikasiUlangController extends Controller
             ['file_ijazah.required' => 'Berkas ijazah wajib diunggah.', 'file_ijazah.mimes' => 'Format berkas harus PDF, JPG, atau PNG.', 'file_ijazah.max' => 'Ukuran berkas maksimal 2 MB.']
         );
 
-        $path = $request->file('file_ijazah')->store('ijazah', 'local');
+        $path = BerkasPrivat::simpan($request->file('file_ijazah'), 'ijazah');
 
         DB::transaction(function () use ($profil, $path, $request) {
             $lama = $profil->file_ijazah;

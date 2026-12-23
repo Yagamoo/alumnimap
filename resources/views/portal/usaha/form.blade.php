@@ -192,7 +192,7 @@
             <div><label class="{{ $label }}">Berkas NIB (PDF/JPG/PNG, maks. 4 MB)</label>
                 @if ($usaha->file_nib)<p class="mb-2 text-xs text-emerald-700">✓ Berkas sudah terunggah. <a href="{{ route($olehAdmin ? 'admin.usaha.nib' : 'portal.usaha.nib', $usaha) }}" target="_blank" class="font-bold underline">Lihat</a> — unggah baru hanya jika ingin mengganti.</p>@endif
                 <input type="file" name="file_nib" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm">
-                <p class="mt-1 text-xs text-slate-500">Berkas disimpan privat dan hanya dapat dilihat Anda dan admin DAK.</p></div>
+                <p class="mt-1 text-xs text-slate-500">Berkas NIB dienkripsi (AES-256) dan hanya bisa dibuka Anda dan admin.</p></div>
         </section>
 
         <div class="flex flex-wrap items-center justify-between gap-3">

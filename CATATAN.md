@@ -25,9 +25,25 @@ Tautan Kebijakan Privasi, Syarat & Ketentuan, Pedoman Verifikasi, Pusat Bantuan,
 
 ## Perilaku
 - Login satu input: email → `users.email`, selain itu → `alumni_profiles.nim`. Gagal 5 kali berurutan mengunci akun 15 menit (hitungan email dan NIM digabung). Akun `suspended` ditolak; akun `pending` boleh masuk.
-- Registrasi alumni: user (`pending`) + profil dibuat dalam satu transaksi; ijazah disimpan di disk privat `storage/app/private/ijazah/`. Berkas dari versi lama ada di `storage/app/private/private/ijazah/` dan masih dipakai, jadi jangan dihapus. No. WA dinormalisasi ke `62…`.
+- Registrasi alumni: user (`pending`) + profil dibuat dalam satu transaksi; ijazah disimpan terenkripsi di disk privat `storage/app/private/ijazah/`. Berkas dari versi lama ada di `storage/app/private/private/ijazah/` dan masih dipakai, jadi jangan dihapus. No. WA dinormalisasi ke `62…`.
 - Registrasi masyarakat: akun langsung `active` + `approved`. Nomor telepon dan jenis kelamin wajib diisi.
 - Foto sampul usaha yang filenya belum ada diganti placeholder berwarna klaster.
+
+## Enkripsi berkas ijazah dan NIB
+Ijazah dan NIB dienkripsi dengan Crypt bawaan Laravel (AES-256-CBC, kunci `APP_KEY`) sebelum disimpan, dan didekripsi hanya di memori saat dibuka. Kodenya di `app/Support/BerkasPrivat.php`.
+
+- **Jika `APP_KEY` hilang, berkas yang sudah terenkripsi tidak bisa dibuka lagi.** Jangan jalankan `php artisan key:generate` pada `.env` yang sudah dipakai.
+- Cadangkan `APP_KEY` di tempat terpisah dari cadangan berkas. Jika keduanya disimpan bersama, enkripsinya tidak melindungi apa pun.
+- Saat mengganti kunci, pindahkan kunci lama ke `APP_PREVIOUS_KEYS` di `.env` (pisahkan dengan koma jika lebih dari satu), lalu jalankan `php artisan config:clear`. Jangan hapus kunci lama selama masih ada berkas yang memakainya.
+
+Berkas dari sebelum fitur ini masih polos dan tetap bisa dibuka. Untuk mengenkripsinya, cadangkan dulu `storage/app/private`, lalu:
+
+```bash
+php artisan berkas:enkripsi --dry-run   # hanya menghitung
+php artisan berkas:enkripsi             # aman diulang
+```
+
+Berkas asli baru diganti setelah salinannya terbukti bisa didekripsi menjadi isi yang sama. Perintah berakhir dengan kode galat jika ada berkas yang tidak dikenali, tidak bisa dibuka, atau gagal.
 
 ## Batas unggahan PHP
 Form usaha dapat memuat logo, foto sampul, 4 foto galeri, dan berkas NIB sekaligus (sekitar 17 MB). Batas minimal di `php.ini`:

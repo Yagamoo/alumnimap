@@ -83,11 +83,12 @@
 
                 <h3 class="mb-2 mt-6 text-sm font-bold text-slate-900">Berkas Ijazah</h3>
                 @if ($p->ijazahAda())
-                    <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                    <div x-data="{ gagal: false }" class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
                         @if ($p->ijazahJenis() === 'pdf')
                             <iframe src="{{ route('admin.alumni.ijazah', $p) }}" class="h-96 w-full" title="Ijazah {{ $p->nama_lengkap }}"></iframe>
                         @else
-                            <img src="{{ route('admin.alumni.ijazah', $p) }}" alt="Ijazah {{ $p->nama_lengkap }}" class="mx-auto max-h-96">
+                            <img src="{{ route('admin.alumni.ijazah', $p) }}" alt="Ijazah {{ $p->nama_lengkap }}" class="mx-auto max-h-96" x-show="!gagal" x-on:error="gagal = true">
+                            <p x-show="gagal" x-cloak class="p-4 text-sm text-red-700">Berkas tidak bisa dibuka. Berkas rusak atau kunci enkripsinya tidak cocok.</p>
                         @endif
                     </div>
                     <a href="{{ route('admin.alumni.ijazah', $p) }}" target="_blank" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-purple-800">Buka di tab baru <x-icon name="external" class="size-3" /></a>

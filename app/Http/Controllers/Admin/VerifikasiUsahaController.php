@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\BusinessCategory;
+use App\Support\BerkasPrivat;
 use App\Support\Whatsapp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,7 +53,7 @@ class VerifikasiUsahaController extends Controller
     {
         abort_unless($business->file_nib && Storage::disk('local')->exists($business->file_nib), 404, 'Berkas NIB tidak ditemukan.');
 
-        return Storage::disk('local')->response($business->file_nib);
+        return BerkasPrivat::tampilkan($business->file_nib);
     }
 
     public function setujui(Request $request, Business $business): RedirectResponse

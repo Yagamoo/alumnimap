@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterAlumniRequest;
 use App\Models\User;
+use App\Support\BerkasPrivat;
 use App\Support\Statistik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -22,8 +23,8 @@ class RegisterAlumniController extends Controller
 
     public function store(RegisterAlumniRequest $request): RedirectResponse
     {
-        // Disk "local" = storage/app/private (tidak bisa diakses publik).
-        $path = $request->file('ijazah')->store('ijazah', 'local');
+        // Disimpan terenkripsi di storage/app/private (tidak bisa diakses publik).
+        $path = BerkasPrivat::simpan($request->file('ijazah'), 'ijazah');
 
         try {
             $user = DB::transaction(function () use ($request, $path) {

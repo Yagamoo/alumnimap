@@ -27,7 +27,7 @@
                 @endfor
             </div>
         </div>
-        <p class="mt-2 text-xs text-slate-500">8–64 karakter, memuat huruf besar, huruf kecil, angka, dan karakter khusus (misalnya @, #, $, !).</p>
+        <p class="mt-2 text-xs text-slate-500">8–64 karakter, memuat huruf besar, huruf kecil, angka, dan karakter khusus (misalnya @, #, $, !). Kata sandi disimpan dalam bentuk hash.</p>
         <x-form.error name="password" />
     </div>
 

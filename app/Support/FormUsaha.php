@@ -47,7 +47,7 @@ class FormUsaha
             $b->file_nib = null;
         }
         if ($r->hasFile('file_nib')) {
-            $b->file_nib = $r->file('file_nib')->store('nib', 'local');
+            $b->file_nib = BerkasPrivat::simpan($r->file('file_nib'), 'nib');
         }
 
         $galeri = collect($b->galeri ?? []);

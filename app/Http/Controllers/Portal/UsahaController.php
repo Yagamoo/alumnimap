@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\UsahaRequest;
 use App\Models\Business;
+use App\Support\BerkasPrivat;
 use App\Support\DampakPesanan;
 use App\Support\FormUsaha;
 use Illuminate\Http\RedirectResponse;
@@ -134,7 +135,7 @@ class UsahaController extends Controller
         Gate::authorize('update', $business);
         abort_unless($business->file_nib && Storage::disk('local')->exists($business->file_nib), 404);
 
-        return Storage::disk('local')->response($business->file_nib);
+        return BerkasPrivat::tampilkan($business->file_nib);
     }
 
     // ----------------------------------------------------------------

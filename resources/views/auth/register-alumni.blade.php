@@ -207,7 +207,7 @@
                         <div class="mt-6 flex gap-3 rounded-2xl bg-slate-100/80 px-5 py-4 text-sm leading-relaxed text-slate-600">
                             <x-icon name="shield-check" class="mt-0.5 size-5 shrink-0 text-purple-800" />
                             <p><span class="font-semibold text-slate-900">Kebijakan Privasi &amp; Keamanan Berkas:</span>
-                                Berkas ijazah hanya dipakai admin DAK untuk memeriksa data alumni dan tidak ditampilkan ke publik.</p>
+                                Berkas ijazah dienkripsi (AES-256) dan hanya bisa dibuka admin. Berkas dipakai untuk memeriksa data alumni dan tidak ditampilkan ke publik.</p>
                         </div>
                     </div>
 

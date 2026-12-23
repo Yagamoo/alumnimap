@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AlumniProfile;
 use App\Models\AuditLog;
+use App\Support\BerkasPrivat;
 use App\Support\Whatsapp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class VerifikasiAlumniController extends Controller
@@ -61,7 +61,7 @@ class VerifikasiAlumniController extends Controller
     {
         abort_unless($profile->ijazahAda(), 404, 'Berkas ijazah tidak ditemukan di penyimpanan.');
 
-        return Storage::disk('local')->response($profile->file_ijazah);
+        return BerkasPrivat::tampilkan($profile->file_ijazah);
     }
 
     public function setujui(Request $request, AlumniProfile $profile): RedirectResponse
