@@ -48,8 +48,13 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('register.alumni.store') }}" enctype="multipart/form-data" class="mt-10" novalidate>
-                    @csrf
+            <form method="POST" action="{{ route('register.alumni.store') }}" enctype="multipart/form-data" class="mt-10" novalidate
+                x-data="{ bisaKirim: false, cek() { this.bisaKirim = [...this.$root.elements].every(el => el.validity.valid) } }"
+                x-init="setTimeout(() => cek())"
+                @input="setTimeout(() => cek())"
+                @change="setTimeout(() => cek())"
+                @drop="setTimeout(() => cek())">       
+                   @csrf
 
                     {{-- 1. Akun --}}
                     @include('auth.partials.section-head', [
@@ -223,9 +228,10 @@
                     </div>
 
                     <div class="mt-10">
-                        <button class="flex w-full items-center justify-center gap-3 rounded-xl bg-purple-900 py-4 text-lg font-semibold text-white shadow-lg shadow-purple-900/25 transition hover:bg-purple-800 focus:outline-none focus:ring-4 focus:ring-purple-200">
+                        <button type="submit" disabled :disabled="!bisaKirim" class="flex w-full items-center justify-center gap-3 rounded-xl bg-purple-900 py-4 text-lg font-semibold text-white shadow-lg shadow-purple-900/25 transition hover:bg-purple-800 focus:outline-none focus:ring-4 focus:ring-purple-200 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none">
                             <x-icon name="send" class="size-5" /> Kirim Pendaftaran &amp; Verifikasi Ijazah
                         </button>
+                        <p x-show="!bisaKirim" class="mt-2 text-center text-xs text-slate-500">Lengkapi semua isian wajib dan unggah ijazah untuk mengaktifkan tombol.</p>
                         <p class="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-center text-sm text-slate-600">
                             <x-icon name="circle-check" class="size-4 text-emerald-700" />
                             Admin DAK akan memeriksa berkas Anda. Notifikasi status akan dikirim via WhatsApp.

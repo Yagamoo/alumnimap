@@ -38,8 +38,11 @@
                     <p>Anda alumni AMIKOM? <a href="{{ route('register.alumni') }}" class="font-semibold underline underline-offset-2">Daftar sebagai alumni</a> agar bisa mendaftarkan usaha dan mendapat lencana terverifikasi.</p>
                 </div>
 
-                <form method="POST" action="{{ route('register.masyarakat.store') }}" class="mt-10" novalidate>
-                    @csrf
+                <form method="POST" action="{{ route('register.masyarakat.store') }}" class="mt-10" novalidate
+                    x-data="{ bisaKirim: false, cek() { this.bisaKirim = [...this.$root.elements].every(el => el.validity.valid) } }"
+                    x-init="setTimeout(() => cek())"
+                    @input="setTimeout(() => cek())"
+                    @change="setTimeout(() => cek())">                    @csrf
 
                     {{-- 1. Data diri --}}
                     @include('auth.partials.section-head', [
@@ -100,9 +103,10 @@
                     </div>
 
                     <div class="mt-10">
-                        <button class="flex w-full items-center justify-center gap-3 rounded-xl bg-purple-900 py-4 text-lg font-semibold text-white shadow-lg shadow-purple-900/25 transition hover:bg-purple-800 focus:outline-none focus:ring-4 focus:ring-purple-200">
+                        <button type="submit" disabled :disabled="!bisaKirim" class="flex w-full items-center justify-center gap-3 rounded-xl bg-purple-900 py-4 text-lg font-semibold text-white shadow-lg shadow-purple-900/25 transition hover:bg-purple-800 focus:outline-none focus:ring-4 focus:ring-purple-200 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none">
                             <x-icon name="user-plus" class="size-5" /> Buat Akun Masyarakat
                         </button>
+                        <p x-show="!bisaKirim" class="mt-2 text-center text-xs text-slate-500">Lengkapi semua isian wajib untuk mengaktifkan tombol.</p>
                         <p class="mt-4 flex items-center justify-center gap-1.5 text-center text-sm text-slate-600">
                             <x-icon name="circle-check" class="size-4 text-emerald-700" />
                             Akun langsung aktif tanpa verifikasi berkas.

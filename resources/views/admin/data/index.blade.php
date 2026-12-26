@@ -1,6 +1,15 @@
 @extends('layouts.portal')
 @section('title', 'Manajemen Data')
 @section('content')
+@php
+    $btn = 'inline-flex items-center justify-center whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-bold shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1';
+    $btnUbah     = "$btn border-purple-200 bg-purple-50 text-purple-800 hover:bg-purple-100 focus:ring-purple-400";
+    $btnSuspend  = "$btn border-red-300 bg-white text-red-700 hover:bg-red-50 focus:ring-red-400";
+    $btnHapus    = "$btn border-red-600 bg-red-600 text-white hover:bg-red-700 focus:ring-red-400";
+    $btnAktifkan = "$btn border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 focus:ring-emerald-400";
+    $btnUnggulan = "$btn border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 focus:ring-amber-400";
+@endphp
+
 <div class="mb-4">
     <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Manajemen Data</h1>
     <p class="text-sm text-slate-500">Kelola akun dan usaha. Akun admin tidak dapat disuspend atau dihapus.</p>
@@ -32,18 +41,18 @@
                     <td class="px-4 py-3"><p class="font-semibold text-slate-900">{{ $row->nama_usaha }}@if ($row->is_featured) <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">★ Unggulan</span>@endif</p><p class="text-xs text-slate-500">{{ $row->category?->nama_kategori }}</p></td>
                     <td class="px-4 py-3">{{ $row->alumniProfile?->nama_lengkap ?? '-' }}</td>
                     <td class="px-4 py-3"><x-ui.status :status="$row->status_verifikasi" />@if($susp && $row->alasan_suspend)<p class="mt-1 text-xs text-slate-500">{{ $row->alasan_suspend }}</p>@endif</td>
-                    <td class="px-4 py-3"><div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                        <a href="{{ route('admin.data.usaha.edit', $row) }}" class="text-xs font-bold text-purple-800">Ubah</a>
+                    <td class="px-4 py-3"><div class="flex flex-wrap items-center justify-end gap-2">
+                        <a href="{{ route('admin.data.usaha.edit', $row) }}" class="{{ $btnUbah }}">Ubah</a>
                         @if ($row->status_verifikasi === 'approved')
                             <form method="POST" action="{{ route($row->is_featured ? 'admin.data.usaha.cabut-unggulan' : 'admin.data.usaha.unggulan', $row) }}" class="flex">@csrf @if ($row->is_featured) @method('DELETE') @endif
-                                <button class="text-xs font-bold text-amber-700">{{ $row->is_featured ? 'Cabut Unggulan' : 'Jadikan Unggulan' }}</button></form>
+                                <button class="{{ $btnUnggulan }}">{{ $row->is_featured ? 'Cabut Unggulan' : 'Jadikan Unggulan' }}</button></form>
                         @endif
                         @if ($susp)
-                            <form method="POST" action="{{ route('admin.data.usaha.aktifkan', $row) }}">@csrf<button class="text-xs font-bold text-emerald-700">Aktifkan</button></form>
+                            <form method="POST" action="{{ route('admin.data.usaha.aktifkan', $row) }}" class="flex">@csrf<button class="{{ $btnAktifkan }}">Aktifkan</button></form>
                         @elseif ($row->status_verifikasi === 'approved')
-                            <button type="button" @click="modal = { jenis: 'suspend', dampak: @js(\App\Support\DampakPesanan::teks($row)), url: '{{ route('admin.data.usaha.suspend', $row) }}', nama: @js($row->nama_usaha) }" class="text-xs font-bold text-red-700">Suspend</button>
+                            <button type="button" @click="modal = { jenis: 'suspend', dampak: @js(\App\Support\DampakPesanan::teks($row)), url: '{{ route('admin.data.usaha.suspend', $row) }}', nama: @js($row->nama_usaha) }" class="{{ $btnSuspend }}">Suspend</button>
                         @endif
-                        <button type="button" @click="modal = { jenis: 'hapus', url: '{{ route('admin.data.usaha.hapus', $row) }}', nama: @js($row->nama_usaha) }" class="text-xs font-bold text-red-700">Hapus</button>
+                        <button type="button" @click="modal = { jenis: 'hapus', url: '{{ route('admin.data.usaha.hapus', $row) }}', nama: @js($row->nama_usaha) }" class="{{ $btnHapus }}">Hapus</button>
                     </div></td>
                 </tr>
             @else
@@ -55,14 +64,14 @@
                     <td class="px-4 py-3"><p class="font-semibold text-slate-900">{{ $nama ?? '-' }}</p><p class="text-xs text-slate-500">{{ $row->email }}{{ $tab === 'alumni' ? ' · '.$row->alumniProfile?->nim : '' }}</p></td>
                     <td class="px-4 py-3"><x-ui.status :status="$row->status_verifikasi" /></td>
                     <td class="px-4 py-3"><x-ui.status :status="$susp ? 'suspended' : 'active'" />@if($susp && $row->alasan_suspend)<p class="mt-1 text-xs text-slate-500">{{ $row->alasan_suspend }}</p>@endif</td>
-                    <td class="px-4 py-3"><div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                        @if ($tab === 'alumni' && $row->alumniProfile)<a href="{{ route('admin.data.akun.edit', $row) }}" class="text-xs font-bold text-purple-800">Ubah</a>@endif
+                    <td class="px-4 py-3"><div class="flex flex-wrap items-center justify-end gap-2">
+                        @if ($tab === 'alumni' && $row->alumniProfile)<a href="{{ route('admin.data.akun.edit', $row) }}" class="{{ $btnUbah }}">Ubah</a>@endif
                         @if ($susp)
-                            <form method="POST" action="{{ route('admin.data.akun.aktifkan', $row) }}">@csrf<button class="text-xs font-bold text-emerald-700">Aktifkan</button></form>
+                            <form method="POST" action="{{ route('admin.data.akun.aktifkan', $row) }}" class="flex">@csrf<button class="{{ $btnAktifkan }}">Aktifkan</button></form>
                         @else
-                            <button type="button" @click="modal = { jenis: 'suspend', dampak: @js(\App\Support\DampakPesanan::teks($row)), url: '{{ route('admin.data.akun.suspend', $row) }}', nama: @js($nama ?? $row->email) }" class="text-xs font-bold text-red-700">Suspend</button>
+                            <button type="button" @click="modal = { jenis: 'suspend', dampak: @js(\App\Support\DampakPesanan::teks($row)), url: '{{ route('admin.data.akun.suspend', $row) }}', nama: @js($nama ?? $row->email) }" class="{{ $btnSuspend }}">Suspend</button>
                         @endif
-                        <button type="button" @click="modal = { jenis: 'hapus', url: '{{ route('admin.data.akun.hapus', $row) }}', nama: @js($nama ?? $row->email) }" class="text-xs font-bold text-red-700">Hapus</button>
+                        <button type="button" @click="modal = { jenis: 'hapus', url: '{{ route('admin.data.akun.hapus', $row) }}', nama: @js($nama ?? $row->email) }" class="{{ $btnHapus }}">Hapus</button>
                     </div></td>
                 </tr>
             @endif
