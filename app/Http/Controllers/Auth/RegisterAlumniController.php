@@ -59,7 +59,7 @@ class RegisterAlumniController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('home')->with(
+        return redirect()->route('peta')->with(
             'success',
             'Pendaftaran terkirim. Admin DAK akan memeriksa berkas Anda.'
         );

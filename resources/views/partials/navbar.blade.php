@@ -1,7 +1,7 @@
 @php
     $menu = [
-        ['Beranda', route('home'), request()->routeIs('home')],
         ['Peta Usaha', route('peta'), request()->routeIs('peta')],
+        ['Beranda', route('beranda'), request()->routeIs('beranda')],
         ['Forum B2B', route('forum.index'), request()->routeIs('forum.*')],
     ];
     if (auth()->user()?->bisaBelanja()) {
@@ -10,14 +10,11 @@
     if (auth()->check() && in_array(auth()->user()->role, ['admin', 'alumni'])) {
         $menu[] = ['Dashboard', auth()->user()->dashboardUrl(), false];
     }
-    if (! auth()->check()) {
-        $menu[] = ['Masuk', route('login'), request()->routeIs('login')];
-    }
     $jumlahKeranjang = auth()->user()?->bisaBelanja() ? (int) auth()->user()->cartItems()->sum('jumlah') : null;
 @endphp
 <header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
     <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+        <a href="{{ route('peta') }}" class="flex items-center gap-2.5">
             @include('partials.logo')
             <span class="text-[17px] font-bold tracking-tight text-slate-900">AlumniMap</span>
             <span class="text-sm font-semibold text-purple-800">Amikom</span>
@@ -76,6 +73,7 @@
                     </div>
                 </div>
             @else
+                <a href="{{ route('register') }}" class="hidden rounded-full border border-purple-200 px-5 py-2 text-sm font-semibold text-purple-900 transition hover:bg-purple-50 md:inline-flex">Daftar</a>
                 <a href="{{ route('login') }}"
                    class="hidden rounded-full bg-purple-900 px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-purple-900/20 transition hover:bg-purple-800 md:inline-flex">
                     Masuk
@@ -101,7 +99,10 @@
                 <button class="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-600">Keluar</button>
             </form>
         @else
-            <a href="{{ route('login') }}" class="mt-2 block rounded-full bg-purple-900 px-5 py-2.5 text-center text-sm font-semibold text-white">Masuk</a>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+                <a href="{{ route('register') }}" class="rounded-full border border-purple-200 px-5 py-2.5 text-center text-sm font-semibold text-purple-900">Daftar</a>
+                <a href="{{ route('login') }}" class="rounded-full bg-purple-900 px-5 py-2.5 text-center text-sm font-semibold text-white">Masuk</a>
+            </div>
         @endauth
     </div>
 </header>

@@ -39,7 +39,7 @@ class TampilanTest extends TestCase
     public function test_label_halaman_publik_berbahasa_indonesia(): void
     {
         $usaha = $this->buatUsaha($this->buatAlumni(), 'approved');
-        $rute = [route('home'), route('login'), route('register.alumni'), route('register.masyarakat'), $usaha->url()];
+        $rute = [route('beranda'), route('login'), route('register.alumni'), route('register.masyarakat'), $usaha->url()];
 
         foreach ($rute as $url) {
             $isi = $this->get($url)->assertOk();

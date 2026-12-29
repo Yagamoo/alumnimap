@@ -19,9 +19,13 @@ use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\TanpaJejak;
 use App\Http\Middleware\TuntaskanRespons;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', LandingController::class)->name('home');
+// Halaman pertama adalah peta (SRS 4.3.1 dan 4.4.1).
+Route::get('/', [PetaController::class, 'index'])->name('peta');
+Route::get('/beranda', LandingController::class)->name('beranda');
+Route::get('/peta', fn (Request $request) => redirect()->route('peta', $request->query())); // tautan lama
 
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [LoginController::class, 'create'])->name('login');
@@ -37,7 +41,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/daftar/masyarakat', [RegisterMasyarakatController::class, 'store'])->name('register.masyarakat.store');
 });
 
-// Bisa dibuka walau sedang masuk, supaya tautan dari email tidak diarahkan ke beranda.
+// Bisa dibuka walau sedang masuk, supaya tautan dari email tidak diarahkan ke dashboard.
 Route::middleware(TanpaJejak::class)->group(function () {
     Route::get('/atur-ulang-kata-sandi', [LupaKataSandiController::class, 'edit'])->name('password.reset');
     Route::post('/atur-ulang-kata-sandi', [LupaKataSandiController::class, 'update'])->middleware(TuntaskanRespons::class)->name('password.update');
@@ -46,7 +50,6 @@ Route::middleware(TanpaJejak::class)->group(function () {
 Route::post('/keluar', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 
 // ---------------------------------------------------------------- Publik: peta & detail usaha
-Route::get('/peta', [PetaController::class, 'index'])->name('peta');
 Route::get('/peta/data', [PetaController::class, 'data'])->name('peta.data');
 Route::get('/direktori', [PetaController::class, 'direktori'])->name('direktori');
 Route::get('/usaha/{business}/{slug?}', [UsahaPublikController::class, 'show'])
@@ -106,7 +109,7 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
     Route::get('/dashboard', fn () => redirect(auth()->user()->dashboardUrl()))->name('dashboard');
     Route::get('/usaha-baru', fn () => auth()->user()->role === 'alumni'
         ? redirect()->route('portal.usaha.create')
-        : redirect()->route('home')->with('info', 'Hanya alumni yang dapat mendaftarkan usaha.'))->name('usaha.create');
+        : redirect()->route('peta')->with('info', 'Hanya alumni yang dapat mendaftarkan usaha.'))->name('usaha.create');
 
     // ------------------------------------------------------------ Portal alumni
     Route::prefix('portal')->name('portal.')->middleware(EnsureRole::class.':alumni')->group(function () {

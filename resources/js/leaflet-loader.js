@@ -1,23 +1,8 @@
-/**
- * Leaflet dimuat on-demand supaya halaman lain tidak ikut berat.
- * markercluster butuh window.L, jadi window.L di-set sebelum plugin di-import.
- */
+/** Leaflet dimuat on-demand supaya halaman lain tidak ikut berat. Satu berkas, supaya unduhannya tidak berurutan. */
 let janji = null;
 
 export function muatLeaflet() {
-    if (!janji) {
-        janji = (async () => {
-            await import('leaflet/dist/leaflet.css');
-            const modul = await import('leaflet');
-            const L = modul.default ?? modul;
-            window.L = L;
-            await import('leaflet.markercluster/dist/MarkerCluster.css');
-            await import('leaflet.markercluster/dist/MarkerCluster.Default.css');
-            await import('leaflet.markercluster');
-            return L;
-        })();
-    }
-    return janji;
+    return (janji ??= import('./leaflet-paket').then((m) => m.default));
 }
 
 /**

@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Peta Usaha Alumni')
+@push('head')
+    <link rel="modulepreload" href="{{ Vite::asset('resources/js/leaflet-paket.js') }}">
+@endpush
 @section('content')
 @php
     $konfig = [

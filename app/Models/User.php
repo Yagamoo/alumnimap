@@ -67,7 +67,7 @@ class User extends Authenticatable
         return match ($this->role) {
             'admin' => route('admin.dashboard'),
             'alumni' => route('portal.dashboard'),
-            default => route('home'),
+            default => route('peta'),
         };
     }
 

@@ -44,7 +44,7 @@ class KlaimPublikTest extends TestCase
     {
         $usaha = $this->buatUsaha($this->buatAlumni(), 'approved');
 
-        foreach ([route('home'), route('login'), route('register.alumni'), route('register.masyarakat'), route('peta'), route('direktori'), $usaha->url()] as $url) {
+        foreach ([route('beranda'), route('login'), route('register.alumni'), route('register.masyarakat'), route('peta'), route('direktori'), $usaha->url()] as $url) {
             $teks = mb_strtolower($this->get($url)->assertOk()->getContent());
             foreach (self::KLAIM_LAMA as $klaim) {
                 $this->assertStringNotContainsString($klaim, $teks, $url);
@@ -54,7 +54,7 @@ class KlaimPublikTest extends TestCase
 
     public function test_pengganti_klaim_tampil(): void
     {
-        $this->get(route('home'))->assertSee('Pembayaran diproses lewat Midtrans.')
+        $this->get(route('beranda'))->assertSee('Pembayaran diproses lewat Midtrans.')
             ->assertSee('Ijazah atau SKL diperiksa manual oleh admin DAK.')
             ->assertSee('Ruang diskusi alumni.');
         $this->get(route('login'))->assertSee('Pembayaran diproses lewat Midtrans.')
@@ -82,7 +82,7 @@ class KlaimPublikTest extends TestCase
 
         $this->assertSame(['usaha' => 2, 'provinsi' => 2, 'klaster' => 1, 'produk' => 1], Statistik::ringkas());
 
-        $this->get(route('home'))->assertSeeTextInOrder(['2', 'Usaha Terverifikasi', '2', 'Provinsi di Indonesia', '1', 'Klaster Usaha', '1', 'Produk Aktif']);
+        $this->get(route('beranda'))->assertSeeTextInOrder(['2', 'Usaha Terverifikasi', '2', 'Provinsi di Indonesia', '1', 'Klaster Usaha', '1', 'Produk Aktif']);
     }
 
     public function test_angka_statistik_tidak_dibulatkan_ke_atas(): void
@@ -97,6 +97,6 @@ class KlaimPublikTest extends TestCase
         $this->buatUsaha($pemilik, 'approved', ['tags' => ['Kopi Susu']]);
         $this->buatUsaha($pemilik, 'pending', ['tags' => ['Rahasia']]);
 
-        $this->get(route('home'))->assertSee('Kopi Susu')->assertDontSee('Rahasia')->assertDontSee('#SoftwareHouse');
+        $this->get(route('beranda'))->assertSee('Kopi Susu')->assertDontSee('Rahasia')->assertDontSee('#SoftwareHouse');
     }
 }

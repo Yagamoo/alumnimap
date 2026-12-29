@@ -49,7 +49,7 @@
     }
     $luar = [
         ['Peta Usaha', route('peta'), 'map-pin'],
-        ['Beranda', route('home'), 'home'],
+        ['Beranda', route('beranda'), 'home'],
     ];
 @endphp
 <body class="min-h-screen bg-slate-50 font-sans text-slate-700 antialiased" x-data="{ nav: false }">
@@ -59,7 +59,7 @@
         <aside :class="nav ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
                class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:sticky lg:top-0 lg:h-screen">
             <div class="flex h-16 items-center justify-between border-b border-slate-100 pl-5 pr-3">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+                <a href="{{ route('peta') }}" class="flex items-center gap-2.5">
                     @include('partials.logo')
                     <span class="text-[17px] font-bold tracking-tight text-slate-900">AlumniMap</span>
                 </a>

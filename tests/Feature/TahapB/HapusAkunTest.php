@@ -64,7 +64,7 @@ class HapusAkunTest extends TestCase
 
         $this->getJson(route('peta.data'))->assertJsonPath('total', 0);
         $this->get(route('direktori'))->assertOk()->assertDontSee('Usaha Milik Terhapus');
-        $this->get(route('home'))->assertOk()->assertDontSee('Usaha Milik Terhapus');
+        $this->get(route('beranda'))->assertOk()->assertDontSee('Usaha Milik Terhapus');
         $this->get($this->usaha->url())->assertNotFound();
         $this->assertDatabaseHas('businesses', ['id' => $this->usaha->id]);
     }

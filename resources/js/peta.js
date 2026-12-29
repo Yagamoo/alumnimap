@@ -219,17 +219,30 @@ export function petaPublik(cfg) {
         _marker: {},
         _L: null,
         _tunda: null,
+        _siap: null,
+        _ke: 0,
 
         async init() {
-            const L = (this._L = await muatLeaflet());
-            this._peta = L.map(this.$refs.peta, { zoomControl: false }).setView([-2.5, 118], 5);
-            L.control.zoom({ position: 'bottomright' }).addTo(this._peta);
+            // Data usaha dan Leaflet diunduh bersamaan.
+            const data = this.ambil();
+            this._siap = muatLeaflet().then((L) => {
+                this._L = L;
+                this._peta = L.map(this.$refs.peta, { zoomControl: false, maxZoom: OSM.opsi.maxZoom });
+                L.control.zoom({ position: 'bottomright' }).addTo(this._peta);
+            });
+            for (const k of ['q', 'klaster', 'provinsi', 'unggulan', 'urut']) this.$watch(k, () => this.cariTunda());
+            this.$watch('radius', () => this.lokasi && this.cariTunda());
+            await this.cari(true, data);
+        },
+
+        /** Ubin baru diminta setelah posisi usaha diketahui, supaya tidak mengunduh dua tampilan. */
+        tampilkanPeta(titik) {
+            if (this._cluster) return;
+            const L = this._L;
+            titik.length ? this._peta.fitBounds(titik, { padding: [60, 60], maxZoom: 12, animate: false }) : this._peta.setView([-2.5, 118], 5);
             L.tileLayer(OSM.url, OSM.opsi).addTo(this._peta);
             this._cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50 });
             this._peta.addLayer(this._cluster);
-            for (const k of ['q', 'klaster', 'provinsi', 'unggulan', 'urut']) this.$watch(k, () => this.cariTunda());
-            this.$watch('radius', () => this.lokasi && this.cariTunda());
-            await this.cari(true);
         },
 
         cariTunda() {
@@ -252,43 +265,52 @@ export function petaPublik(cfg) {
             return p;
         },
 
-        async cari(pertama = false) {
+        async ambil() {
+            const r = await fetch(`${cfg.url}?${this.params()}`, { headers: { Accept: 'application/json' } });
+            if (!r.ok) throw new Error();
+            return r.json();
+        },
+
+        async cari(pertama = false, janji = this.ambil()) {
+            const ke = ++this._ke;
             this.loading = true;
             this.galat = '';
             try {
-                const r = await fetch(`${cfg.url}?${this.params()}`, { headers: { Accept: 'application/json' } });
-                if (!r.ok) throw new Error();
-                const j = await r.json();
+                const [j] = await Promise.all([janji, this._siap]);
+                if (ke !== this._ke) return; // jawaban pencarian lama
                 this.hasil = j.data;
                 this.total = j.total;
                 this.gambar(pertama);
             } catch {
+                if (ke !== this._ke) return;
                 this.galat = 'Gagal memuat data usaha. Coba lagi.';
+                if (this._peta) this.tampilkanPeta([]);
             } finally {
-                this.loading = false;
+                if (ke === this._ke) this.loading = false;
             }
         },
 
         gambar(pertama) {
             const L = this._L;
+            const titik = this.hasil.map((b) => [b.lat, b.lng]);
+            const baru = !this._cluster;
+            this.tampilkanPeta(titik);
             this._cluster.clearLayers();
             this._marker = {};
-            const titik = [];
             for (const b of this.hasil) {
                 const m = L.marker([b.lat, b.lng], { icon: this.ikonPin(b, this.terpilih?.id === b.id), title: b.nama });
                 m.bindPopup(() => kartuUsaha(b, cfg.ikon[b.ikon] ?? '', () => this.rute(b)), { minWidth: 240, maxWidth: 240 });
                 m.on('click', () => this.pilih(b, false));
-                this._cluster.addLayer(m);
                 this._marker[b.id] = m;
-                titik.push([b.lat, b.lng]);
             }
+            this._cluster.addLayers(Object.values(this._marker));
             if (this.lokasi) {
                 this._lokasiMarker?.remove();
                 this._lokasiMarker = L.circleMarker([this.lokasi.lat, this.lokasi.lng], { radius: 8, color: '#2563EB', fillOpacity: 0.9 }).addTo(this._peta);
                 this._radiusLingkar?.remove();
                 this._radiusLingkar = L.circle([this.lokasi.lat, this.lokasi.lng], { radius: this.radius * 1000, color: '#2563EB', weight: 1, fillOpacity: 0.05 }).addTo(this._peta);
             }
-            if (titik.length) this._peta.fitBounds(titik, { padding: [60, 60], maxZoom: pertama ? 12 : 15 });
+            if (titik.length && !baru) this._peta.fitBounds(titik, { padding: [60, 60], maxZoom: pertama ? 12 : 15 });
         },
 
         ikonPin(b, aktif) {
