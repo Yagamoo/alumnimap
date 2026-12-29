@@ -34,6 +34,11 @@ export function tombolJumlah(sebab) {
             this.$refs.angka.value = jepit;
             this.nilai = jepit;
         },
+        /** Pesan batas hilang begitu angka yang diketik sudah sesuai. */
+        ketik() {
+            this.baca();
+            if (this.nilai === null || (this.nilai >= this.min && this.nilai <= this.maks)) this.pesan = '';
+        },
         geser(d) {
             this.baca();
             this.tulis((this.nilai ?? 0) + d);

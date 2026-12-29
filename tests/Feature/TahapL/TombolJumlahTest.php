@@ -94,6 +94,13 @@ class TombolJumlahTest extends TestCase
         $this->assertSame(87000, (int) Order::sole()->total_bayar);
     }
 
+    public function test_pesan_batas_dihapus_saat_angka_yang_diketik_sudah_sesuai(): void
+    {
+        $this->get($this->kopi->url())->assertOk()->assertSee('@input="ketik()"', false);
+        $js = file_get_contents(resource_path('js/jumlah.js'));
+        $this->assertMatchesRegularExpression("/ketik\(\) \{\s+this\.baca\(\);\s+if \(this\.nilai === null \|\| \(this\.nilai >= this\.min && this\.nilai <= this\.maks\)\) this\.pesan = '';/", $js);
+    }
+
     public function test_batas_tombol_mengikuti_stok_dan_punya_label(): void
     {
         $cek = function (string $url, string $nama, int $min, int $maks) {
