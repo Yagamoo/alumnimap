@@ -152,6 +152,7 @@
                             <div class="flex items-center justify-between"><p class="text-sm font-bold text-slate-900">{{ $u->nama_pengulas }}</p><p class="text-xs text-slate-500">{{ $u->created_at?->diffForHumans() }}</p></div>
                             <p class="text-sm text-amber-700" role="img" aria-label="{{ (int) $u->rating }} dari 5 bintang">{{ str_repeat('★', (int) $u->rating) }}{{ str_repeat('☆', 5 - (int) $u->rating) }}</p>
                             @if ($u->komentar)<p class="mt-1 text-sm text-slate-600">{{ $u->komentar }}</p>@endif
+                            @if (auth()->user()?->isAdmin())@include('usaha.hapus-ulasan')@endif
                         </div>
                     @empty
                         <p class="py-6 text-center text-sm text-slate-500">Belum ada ulasan.</p>

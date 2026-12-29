@@ -190,6 +190,7 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
         Route::get('/laporan', [Admin\LaporanController::class, 'index'])->name('laporan.index');
         Route::post('/laporan/{report}', [Admin\LaporanController::class, 'tindak'])->whereNumber('report')->name('laporan.tindak');
 
+        Route::delete('/ulasan/{review}', [Admin\UlasanController::class, 'hapus'])->whereNumber('review')->name('ulasan.hapus');
         Route::delete('/forum/{forum}', [Admin\ForumController::class, 'hapus'])->whereNumber('forum')->name('forum.hapus');
 
         Route::get('/pesanan', [Admin\PesananBermasalahController::class, 'index'])->name('pesanan.index');
