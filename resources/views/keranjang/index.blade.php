@@ -19,7 +19,7 @@
                     <li @class(['flex gap-4 rounded-2xl border bg-white p-4', 'border-red-300 bg-red-50/40' => $masalah, 'border-slate-200' => ! $masalah])>
                         <x-foto-produk :produk="$i->product" class="size-20 shrink-0 rounded-xl" />
                         <div class="min-w-0 flex-1">
-                            <p class="break-words text-sm font-bold text-slate-900">{{ $i->product->nama_produk }}</p>
+                            <p class="break-words text-sm font-bold text-slate-900">@if ($i->product->bisaDibuka())<a href="{{ $i->product->url() }}" class="hover:underline">{{ $i->product->nama_produk }}</a>@else{{ $i->product->nama_produk }}@endif</p>
                             <p class="text-xs text-slate-500">{{ \App\Support\Rupiah::format($i->product->harga) }} per barang</p>
                             @if ($masalah)<p class="mt-1 flex items-start gap-1 text-xs font-semibold text-red-700"><x-icon name="alert" class="size-4 shrink-0" /> {{ $masalah }}</p>@endif
                             <div class="mt-3 flex flex-wrap items-center gap-3">

@@ -14,6 +14,7 @@ use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\PetaController;
 use App\Http\Controllers\Portal;
+use App\Http\Controllers\ProdukPublikController;
 use App\Http\Controllers\UsahaPublikController;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureRole;
@@ -54,6 +55,8 @@ Route::get('/peta/data', [PetaController::class, 'data'])->name('peta.data');
 Route::get('/direktori', [PetaController::class, 'direktori'])->name('direktori');
 Route::get('/usaha/{business}/{slug?}', [UsahaPublikController::class, 'show'])
     ->whereNumber('business')->name('usaha.show');
+Route::get('/produk/{product}/{slug?}', [ProdukPublikController::class, 'show'])
+    ->whereNumber('product')->name('produk.show');
 Route::post('/usaha/{business}/interaksi', [UsahaPublikController::class, 'interaksi'])
     ->whereNumber('business')->middleware('throttle:60,1,interaksi')->block(5, 5)->name('usaha.interaksi');
 
