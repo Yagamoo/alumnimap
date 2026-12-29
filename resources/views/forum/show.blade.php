@@ -5,10 +5,14 @@
     <a href="{{ route('forum.index') }}" class="text-xs font-semibold text-purple-800">← Kembali ke forum</a>
     <div @class(['mt-3 grid items-start gap-5', 'lg:grid-cols-[minmax(0,1fr)_20rem]' => $post->alumniProfile->businesses->isNotEmpty()])>
     <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-        @include('forum.kategori', ['kategori' => $post->kategori_post])
+        <div class="flex flex-wrap gap-2">@include('forum.kategori', ['kategori' => $post->kategori_post])@include('forum.status', ['status' => $post->status_post])</div>
         <h1 class="mt-3 break-words text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">{{ $post->judul_post }}</h1>
         <div class="mt-4 flex items-start gap-3 border-b border-slate-100 pb-4">@include('forum.avatar', ['p' => $post->alumniProfile])<div class="min-w-0 flex-1">@include('forum.penulis', ['maks' => 0])</div></div>
         <div class="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">{{ $post->isi_post }}</div>
+        @unless ($post->terbuka())
+            <p class="mt-5 rounded-xl bg-slate-100 p-3 text-sm text-slate-700">{{ $post->status_post === 'bermitra' ? 'Penulis sudah menemukan mitra.' : 'Penulis menandai postingan ini sudah selesai.' }} Postingan ini hanya bisa dibaca.</p>
+        @endunless
+        @can('ubahStatus', $post)@include('forum.ubah-status')@endcan
         @canany(['update', 'delete'], $post)
             <div class="mt-6 flex gap-4 border-t border-slate-100 pt-4 text-sm font-bold">
                 <a href="{{ route('forum.edit', $post) }}" class="text-purple-800">Ubah</a>

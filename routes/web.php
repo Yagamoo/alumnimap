@@ -99,6 +99,7 @@ Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
     Route::get('/forum/{forum}', [ForumController::class, 'show'])->whereNumber('forum')->name('forum.show');
     Route::get('/forum/{forum}/ubah', [ForumController::class, 'edit'])->whereNumber('forum')->name('forum.edit');
     Route::put('/forum/{forum}', [ForumController::class, 'update'])->whereNumber('forum')->name('forum.update');
+    Route::post('/forum/{forum}/status', [ForumController::class, 'status'])->whereNumber('forum')->name('forum.status');
     Route::delete('/forum/{forum}', [ForumController::class, 'destroy'])->whereNumber('forum')->name('forum.destroy');
 
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');

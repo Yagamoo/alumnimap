@@ -19,12 +19,16 @@
             <option value="">Semua kategori</option>
             @foreach (\App\Models\B2bForum::KATEGORI as $nilai => $label)<option value="{{ $nilai }}" @selected($kategori === $nilai)>{{ $label }}</option>@endforeach
         </select>
+        <select name="status" aria-label="Status" class="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm sm:flex-none">
+            <option value="">Semua status</option>
+            @foreach (\App\Models\B2bForum::STATUS as $nilai => $label)<option value="{{ $nilai }}" @selected($status === $nilai)>{{ $label }}</option>@endforeach
+        </select>
         <button class="rounded-full bg-purple-900 px-6 py-2.5 text-sm font-semibold text-white">Cari</button>
-        @if ($q !== '' || $kategori)<a href="{{ route('forum.index') }}" class="inline-flex items-center rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600">Hapus filter</a>@endif
+        @if ($q !== '' || $kategori || $status)<a href="{{ route('forum.index') }}" class="inline-flex items-center rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600">Hapus filter</a>@endif
     </form>
 
     @if ($daftar->isEmpty())
-        <p class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">{{ $q !== '' || $kategori ? 'Tidak ada postingan yang cocok.' : 'Belum ada postingan.' }}</p>
+        <p class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">{{ $q !== '' || $kategori || $status ? 'Tidak ada postingan yang cocok.' : 'Belum ada postingan.' }}</p>
     @else
         {{-- Linimasa: garis di belakang avatar hanya tampil mulai layar tablet. --}}
         <ol class="relative space-y-4 before:absolute before:inset-y-6 before:left-5.5 before:hidden before:w-px before:bg-slate-200 sm:before:block">
@@ -36,7 +40,7 @@
                             <span class="sm:hidden">@include('forum.avatar', ['p' => $post->alumniProfile])</span>
                             <div class="min-w-0 flex-1">@include('forum.penulis', ['maks' => 2])</div>
                         </div>
-                        <div class="mt-3 flex flex-wrap gap-2">@include('forum.kategori', ['kategori' => $post->kategori_post])</div>
+                        <div class="mt-3 flex flex-wrap gap-2">@include('forum.kategori', ['kategori' => $post->kategori_post])@include('forum.status', ['status' => $post->status_post])</div>
                         <h2 class="mt-2 break-words text-base font-bold leading-snug text-slate-900 sm:text-lg"><a href="{{ route('forum.show', $post) }}" class="hover:text-purple-800">{{ $post->judul_post }}</a></h2>
                         <p class="mt-1.5 line-clamp-3 break-words text-sm leading-relaxed text-slate-600">{{ \Illuminate\Support\Str::limit($post->isi_post, 300) }}</p>
                         <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">

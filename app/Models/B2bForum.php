@@ -19,6 +19,11 @@ class B2bForum extends Model
     /** Nilai enum kategori_post => label. */
     public const KATEGORI = ['kemitraan' => 'Kemitraan', 'supplier' => 'Supplier', 'investasi' => 'Investasi', 'diskusi' => 'Diskusi'];
 
+    /** Nilai enum status_post => label. Diubah hanya lewat ForumController::status(), jadi tidak ada di Fillable. */
+    public const STATUS = ['terbuka' => 'Terbuka', 'bermitra' => 'Sudah Bermitra', 'selesai' => 'Selesai'];
+
+    protected $attributes = ['status_post' => 'terbuka'];
+
     /** Postingan dari akun yang disuspend atau dihapus hanya terlihat oleh admin. */
     #[Scope]
     protected function terlihatOleh(Builder $query, User $user): void
@@ -45,12 +50,17 @@ class B2bForum extends Model
         return $this->load(['alumniProfile.businesses' => fn ($q) => $q->approved()->with('category')->withAvg('reviews', 'rating')->withCount('reviews')->orderBy('id')]);
     }
 
-    /** Tombol WhatsApp tampil untuk orang lain selama akun penulisnya aktif. Nomornya selalu kontak bisnis usaha. */
+    public function terbuka(): bool
+    {
+        return $this->status_post === 'terbuka';
+    }
+
+    /** Tombol WhatsApp tampil untuk orang lain selama postingannya terbuka dan akun penulisnya aktif. Nomornya selalu kontak bisnis usaha. */
     public function bisaDihubungi(User $pembaca): bool
     {
         $penulis = $this->alumniProfile->user;
 
-        return $this->alumni_id !== $pembaca->alumniProfile?->id && $penulis && ! $penulis->isSuspended();
+        return $this->terbuka() && $this->alumni_id !== $pembaca->alumniProfile?->id && $penulis && ! $penulis->isSuspended();
     }
 
     public function pesanWhatsapp(Business $usaha): string
