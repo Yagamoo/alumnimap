@@ -15,16 +15,17 @@
 
     <form method="GET" action="{{ route('forum.index') }}" class="mb-5 flex flex-wrap gap-2" role="search">
         <input type="search" name="q" value="{{ $q }}" maxlength="200" aria-label="Cari judul atau isi" placeholder="Cari judul atau isi…" class="w-full min-w-0 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm sm:w-auto sm:flex-1">
-        <select name="kategori" aria-label="Kategori" class="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm sm:flex-none">
+        <select name="kategori" aria-label="Kategori" class="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-3 py-2.5 text-sm sm:flex-none sm:px-4">
             <option value="">Semua kategori</option>
             @foreach (\App\Models\B2bForum::KATEGORI as $nilai => $label)<option value="{{ $nilai }}" @selected($kategori === $nilai)>{{ $label }}</option>@endforeach
         </select>
-        <select name="status" aria-label="Status" class="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm sm:flex-none">
+        <select name="status" aria-label="Status" class="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-3 py-2.5 text-sm sm:flex-none sm:px-4">
             <option value="">Semua status</option>
             @foreach (\App\Models\B2bForum::STATUS as $nilai => $label)<option value="{{ $nilai }}" @selected($status === $nilai)>{{ $label }}</option>@endforeach
         </select>
-        <button class="rounded-full bg-purple-900 px-6 py-2.5 text-sm font-semibold text-white">Cari</button>
-        @if ($q !== '' || $kategori || $status)<a href="{{ route('forum.index') }}" class="inline-flex items-center rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600">Hapus filter</a>@endif
+        {{-- Di HP tombolnya di baris sendiri, supaya teks kedua pilihan terbaca penuh. --}}
+        <button class="w-full rounded-full bg-purple-900 px-6 py-2.5 text-sm font-semibold text-white sm:w-auto">Cari</button>
+        @if ($q !== '' || $kategori || $status)<a href="{{ route('forum.index') }}" class="inline-flex w-full items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 sm:w-auto">Hapus filter</a>@endif
     </form>
 
     @if ($daftar->isEmpty())
