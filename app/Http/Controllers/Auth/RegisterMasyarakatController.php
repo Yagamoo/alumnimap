@@ -32,7 +32,7 @@ class RegisterMasyarakatController extends Controller
 
             $user->masyarakat()->create([
                 'nama' => $request->nama,
-                'no_telp' => $request->no_telp,
+                'no_telp' => $request->validated('no_telp'),
                 'gender' => $request->gender,
             ]);
 

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Portal;
 
 use App\Models\Business;
+use App\Rules\EmailLengkap;
 use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -61,7 +62,8 @@ class UsahaRequest extends FormRequest
 
         return [
             'aksi' => ['required', 'in:draft,ajukan'],
-            'nama_usaha' => ['required', 'string', 'min:3', 'max:150'],
+            // SRS 6.1.c.1: huruf, angka, spasi, dan tanda baca umum. Emoji serta < dan > ditolak.
+            'nama_usaha' => ['required', 'string', 'min:3', 'max:150', 'regex:/^[\p{L}\p{M}\p{Nd} &.,\'’"“”\-–\/():!?+#@%]+$/u'],
             'bentuk_usaha' => [$wajib, Rule::in(array_keys(config('amikom.bentuk_usaha')))],
             'category_id' => ['required', 'exists:business_categories,id'],
             'tahun_berdiri' => ['nullable', 'integer', 'between:1990,'.date('Y')],
@@ -89,7 +91,7 @@ class UsahaRequest extends FormRequest
             'radius_layanan_km' => ['nullable', 'integer', 'between:1,100'],
 
             'kontak_bisnis' => [$wajib, 'nullable', 'regex:/^62\d{8,13}$/'],
-            'email_bisnis' => ['nullable', 'email', 'max:150'],
+            'email_bisnis' => ['bail', 'nullable', new EmailLengkap, 'max:150'],
             'link_website_sosmed' => ['nullable', 'url', 'max:255'],
             'instagram' => ['nullable', 'string', 'max:60', 'regex:/^@?[A-Za-z0-9._]+$/'],
 
@@ -152,10 +154,10 @@ class UsahaRequest extends FormRequest
             'between' => ':Attribute harus antara :min dan :max.',
             'latitude.between' => ':Attribute di luar wilayah Indonesia.',
             'longitude.between' => ':Attribute di luar wilayah Indonesia.',
+            'nama_usaha.regex' => 'Nama usaha hanya boleh berisi huruf, angka, spasi, dan tanda baca umum seperti & . , \' - / ( ).',
             'kontak_bisnis.regex' => 'Nomor WhatsApp tidak valid.',
             'instagram.regex' => 'Username Instagram tidak valid.',
             'url' => 'Format :attribute tidak valid (awali dengan https://).',
-            'email' => 'Format :attribute tidak valid.',
             'galeri.max' => 'Galeri maksimal 4 foto.',
         ];
     }

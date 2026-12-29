@@ -7,7 +7,7 @@
     $isian = [
         'nama_lengkap' => ['Nama Lengkap', 'text', $profil->nama_lengkap],
         'email' => ['Email', 'email', $akun->email],
-        'no_wa' => ['Nomor WhatsApp', 'tel', $profil->no_wa],
+        'no_wa' => ['Nomor WhatsApp', 'tel', \App\Support\Phone::tampil($profil->no_wa)],
         'nim' => ['NIM', 'text', $profil->nim],
         'tahun_masuk' => ['Tahun Masuk', 'number', $profil->tahun_masuk],
         'tahun_lulus' => ['Tahun Lulus', 'number', $profil->tahun_lulus],

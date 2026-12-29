@@ -44,7 +44,7 @@ class RegisterAlumniController extends Controller
                     'tahun_masuk' => $request->tahun_masuk,
                     'tahun_lulus' => $request->tahun_lulus,
                     'file_ijazah' => $path,
-                    'no_wa' => $request->no_wa,
+                    'no_wa' => $request->validated('no_wa'),
                     'status_verifikasi' => 'pending',
                     'agreed_at' => now(),
                 ]);

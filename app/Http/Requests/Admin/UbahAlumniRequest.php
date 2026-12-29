@@ -22,7 +22,7 @@ class UbahAlumniRequest extends RegisterAlumniRequest
 
         return [
             ...Arr::except(parent::rules(), ['password', 'ijazah', 'setuju']),
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($akun->id)],
+            'email' => [...$this->aturanEmail(), Rule::unique('users', 'email')->ignore($akun->id)],
             'nim' => [
                 'required', 'string', 'max:20', 'regex:/^\d{2}\.\d{2}\.\d{4}$/',
                 Rule::unique('alumni_profiles', 'nim')->ignore($akun->alumniProfile?->id),

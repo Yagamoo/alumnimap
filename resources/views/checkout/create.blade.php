@@ -24,7 +24,7 @@
                 <input id="nama_pembeli" name="nama_pembeli" value="{{ old('nama_pembeli', $user->display_name) }}" required maxlength="100" autocomplete="name" class="{{ $input }}">
                 <x-form.error name="nama_pembeli" /></div>
             <div><label class="{{ $label }}" for="no_wa_pembeli">Nomor WhatsApp *</label>
-                <input id="no_wa_pembeli" name="no_wa_pembeli" type="tel" value="{{ old('no_wa_pembeli', $user->nomorWa()) }}" required maxlength="25" placeholder="0812 3456 7890" class="{{ $input }}">
+                <input id="no_wa_pembeli" name="no_wa_pembeli" type="tel" value="{{ old('no_wa_pembeli', \App\Support\Phone::tampil($user->nomorWa())) }}" required maxlength="25" placeholder="0812 3456 7890" class="{{ $input }}">
                 <p class="mt-1 text-xs text-slate-500">Penjual menghubungi Anda lewat nomor ini.</p>
                 <x-form.error name="no_wa_pembeli" /></div>
             <fieldset><legend class="{{ $label }}">Cara Penyerahan *</legend>

@@ -57,7 +57,7 @@
                             <div @class(['flex overflow-hidden rounded-xl border bg-slate-100 transition focus-within:border-purple-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-purple-100', 'border-red-300' => $errors->has('no_telp'), 'border-transparent' => ! $errors->has('no_telp')])>
                                 <span class="flex items-center border-r border-slate-200 bg-slate-200/60 px-4 text-sm font-medium text-slate-600">+62</span>
                                 <input id="no_telp" name="no_telp" type="tel" inputmode="tel" required autocomplete="tel-national"
-                                       value="{{ old('no_telp') ? preg_replace('/^62/', '', old('no_telp')) : '' }}" placeholder="812-3456-7890"
+                                       value="{{ preg_replace('/^\+?62[\s-]*/', '', (string) old('no_telp')) }}" placeholder="812-3456-7890"
                                        class="w-full border-0 bg-transparent px-4 py-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0">
                             </div>
                             <x-form.error name="no_telp" />
