@@ -36,7 +36,7 @@ class ForumController extends Controller
 
     public function show(Request $request, int $forum): View
     {
-        return view('forum.show', ['post' => B2bForum::terlihatOleh($request->user())->denganPenulis()->findOrFail($forum)]);
+        return view('forum.show', ['post' => B2bForum::terlihatOleh($request->user())->denganPenulis()->findOrFail($forum)->muatUsahaLengkap()]);
     }
 
     public function create(): View

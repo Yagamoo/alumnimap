@@ -1,12 +1,13 @@
 @extends(auth()->user()->role === 'masyarakat' ? 'layouts.app' : 'layouts.portal')
 @section('title', $post->judul_post)
 @section('content')
-<div @class(['max-w-3xl', 'mx-auto px-4 py-8 sm:px-6' => auth()->user()->role === 'masyarakat']) x-data="{ hapus: @js($errors->has('alasan')) }">
+<div @class(['max-w-6xl', 'mx-auto px-4 py-8 sm:px-6' => auth()->user()->role === 'masyarakat']) x-data="{ hapus: @js($errors->has('alasan')) }">
     <a href="{{ route('forum.index') }}" class="text-xs font-semibold text-purple-800">← Kembali ke forum</a>
-    <article class="mt-3 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+    <div @class(['mt-3 grid items-start gap-5', 'lg:grid-cols-[minmax(0,1fr)_20rem]' => $post->alumniProfile->businesses->isNotEmpty()])>
+    <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
         @include('forum.kategori', ['kategori' => $post->kategori_post])
         <h1 class="mt-3 break-words text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">{{ $post->judul_post }}</h1>
-        <div class="mt-3 border-b border-slate-100 pb-4">@include('forum.penulis', ['maks' => null])</div>
+        <div class="mt-4 flex items-start gap-3 border-b border-slate-100 pb-4">@include('forum.avatar', ['p' => $post->alumniProfile])<div class="min-w-0 flex-1">@include('forum.penulis', ['maks' => 0])</div></div>
         <div class="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">{{ $post->isi_post }}</div>
         @canany(['update', 'delete'], $post)
             <div class="mt-6 flex gap-4 border-t border-slate-100 pt-4 text-sm font-bold">
@@ -17,6 +18,13 @@
             <div class="mt-6 border-t border-slate-100 pt-4"><button type="button" @click="hapus = true" class="text-sm font-bold text-red-700">Hapus postingan</button></div>
         @endcanany
     </article>
+    @if ($post->alumniProfile->businesses->isNotEmpty())
+        <aside id="usaha" class="min-w-0 scroll-mt-24 space-y-4">
+            <h2 class="font-bold text-slate-900">Usaha Penulis</h2>
+            @foreach ($post->alumniProfile->businesses as $b)@include('forum.usaha')@endforeach
+        </aside>
+    @endif
+    </div>
 
     @php $admin = auth()->user()->isAdmin(); @endphp
     @if ($admin || auth()->user()->can('delete', $post))

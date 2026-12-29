@@ -28,15 +28,34 @@ class B2bForum extends Model
         }
     }
 
-    /** Hanya data penulis yang boleh tampil. NIM, email, dan nomor WhatsApp tidak ikut diambil. */
+    /** Hanya data penulis yang boleh tampil. NIM, email, dan nomor WhatsApp pribadi tidak ikut diambil. */
     #[Scope]
     protected function denganPenulis(Builder $query): void
     {
         $query->with([
             'alumniProfile:id,user_id,nama_lengkap,prodi,tahun_masuk',
             'alumniProfile.user:id,status_akun',
-            'alumniProfile.businesses' => fn ($q) => $q->approved()->select('id', 'alumni_id', 'nama_usaha')->orderBy('id'),
+            'alumniProfile.businesses' => fn ($q) => $q->approved()->select('id', 'alumni_id', 'nama_usaha', 'kontak_bisnis')->orderBy('id'),
         ]);
+    }
+
+    /** Usaha penulis yang sudah disetujui, lengkap untuk kartu di halaman detail. */
+    public function muatUsahaLengkap(): static
+    {
+        return $this->load(['alumniProfile.businesses' => fn ($q) => $q->approved()->with('category')->withAvg('reviews', 'rating')->withCount('reviews')->orderBy('id')]);
+    }
+
+    /** Tombol WhatsApp tampil untuk orang lain selama akun penulisnya aktif. Nomornya selalu kontak bisnis usaha. */
+    public function bisaDihubungi(User $pembaca): bool
+    {
+        $penulis = $this->alumniProfile->user;
+
+        return $this->alumni_id !== $pembaca->alumniProfile?->id && $penulis && ! $penulis->isSuspended();
+    }
+
+    public function pesanWhatsapp(Business $usaha): string
+    {
+        return "Halo {$usaha->nama_usaha}, saya membaca postingan \"{$this->judul_post}\" di Forum B2B AlumniMap Amikom dan ingin membahasnya.";
     }
 
     public function pernahDiubah(): bool

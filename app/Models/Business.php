@@ -100,9 +100,14 @@ class Business extends Model
         return "https://www.google.com/maps/dir/?api=1&destination={$this->latitude},{$this->longitude}";
     }
 
-    public function whatsappLink(): ?string
+    /** Tautan ke WhatsApp kontak bisnis, dengan $pesan yang sudah terisi jika diberikan. */
+    public function whatsappLink(?string $pesan = null): ?string
     {
-        return $this->kontak_bisnis ? 'https://wa.me/'.preg_replace('/\D+/', '', $this->kontak_bisnis) : null;
+        if (! $this->kontak_bisnis) {
+            return null;
+        }
+
+        return 'https://wa.me/'.preg_replace('/\D+/', '', $this->kontak_bisnis).($pesan === null ? '' : '?text='.rawurlencode($pesan));
     }
 
     public static function urlFile(?string $path): ?string
