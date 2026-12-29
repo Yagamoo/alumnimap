@@ -27,7 +27,7 @@
             <p class="mt-1 text-xs text-slate-500">Minimal Rp 100, tanpa sen. Titik ribuan ditulis otomatis.</p>
             <x-form.error name="harga" /></div>
         <div><label class="{{ $label }}" for="stock">Stok *</label>
-            <input id="stock" type="number" name="stock" value="{{ old('stock', $produk->stock) }}" required min="0" max="{{ \App\Http\Requests\Portal\ProdukRequest::MAKS_STOK }}" step="1" class="{{ $input }}">
+            <x-form.jumlah id="stock" name="stock" :value="old('stock', $produk->stock)" :min="0" :max="\App\Http\Requests\Portal\ProdukRequest::MAKS_STOK" label="stok" sebab="" berlabel />
             @if ($produk->exists)<input type="hidden" name="stock_awal" value="{{ old('stock_awal', $produk->stock) }}">@endif
             <p class="mt-1 text-xs text-slate-500">Isi 0 jika habis. Produk tetap tampil dengan label "Stok habis".</p>
             <x-form.error name="stock" /><x-form.error name="stock_awal" /></div>

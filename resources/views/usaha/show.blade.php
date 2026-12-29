@@ -93,10 +93,10 @@
                                             @else<span class="rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">Stok habis</span>@endif
                                         </div>
                                         @if ($bolehBeli && $p->stock > 0)
-                                            <form method="POST" action="{{ route('keranjang.tambah', $p) }}" class="relative z-10 mt-3 flex gap-2">
+                                            <form method="POST" action="{{ route('keranjang.tambah', $p) }}" class="relative z-10 mt-3 flex flex-wrap items-start gap-2">
                                                 @csrf
-                                                <input type="number" name="jumlah" value="1" min="1" max="{{ $p->stock }}" step="1" required aria-label="Jumlah {{ $p->nama_produk }}" class="w-16 rounded-full border border-slate-200 px-3 py-2 text-center text-sm">
-                                                <button class="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-purple-900 px-3 py-2 text-xs font-bold text-white hover:bg-purple-800"><x-icon name="cart" class="size-4 shrink-0" /> Tambah ke Keranjang</button>
+                                                <x-form.jumlah :id="'jumlah-'.$p->id" :max="$p->stock" :label="'jumlah '.$p->nama_produk" />
+                                                <button class="flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-purple-900 px-4 py-2 text-xs font-bold text-white hover:bg-purple-800"><x-icon name="cart" class="size-4 shrink-0" /> Tambah ke Keranjang</button>
                                             </form>
                                         @endif
                                     </div>

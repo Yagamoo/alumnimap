@@ -55,6 +55,10 @@
     background-size: 32px 32px;
 }
 
+/* Isian jumlah punya tombol − dan + sendiri. Panah bawaan disembunyikan hanya jika tombolnya ada. */
+button:not([x-cloak]) + .angka-polos { appearance: textfield; }
+button:not([x-cloak]) + .angka-polos::-webkit-inner-spin-button, button:not([x-cloak]) + .angka-polos::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
 /* Pin peta (Leaflet divIcon) */
 .pin-wrap { background: none; border: 0; }
 .pin {

@@ -2,6 +2,7 @@
 import Alpine from 'alpinejs';
 import { petaTampil, usahaForm, petaPublik, interaksi } from './peta';
 import { unggahFoto } from './foto';
+import { keranjang, tombolJumlah } from './jumlah';
 import { pasangKirim } from './kirim';
 import { pasangUang, titik } from './uang';
 
@@ -143,6 +144,8 @@ Alpine.data('usahaForm', usahaForm);
 Alpine.data('petaPublik', petaPublik);
 Alpine.data('interaksi', interaksi);
 Alpine.data('unggahFoto', unggahFoto);
+Alpine.data('tombolJumlah', tombolJumlah);
+Alpine.data('keranjang', keranjang);
 
 /** Formulir pencairan: isian, lalu ringkasan. Jumlah disimpan seperti yang tampil di layar. */
 Alpine.data('formPencairan', (awal) => ({ ...awal, rp: (n) => `Rp ${titik(n) || '0'}` }));
