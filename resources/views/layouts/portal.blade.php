@@ -36,19 +36,19 @@
         $pesananBaru = \App\Models\Order::where('status_pembayaran', 'settlement')->where('status_pesanan', 'baru')
             ->whereIn('business_id', $user->alumniProfile?->businesses()->withTrashed()->select('id') ?? [])->count();
         $menu = [
-            ['Dashboard', route('portal.dashboard'), 'grid', 'portal.dashboard', null],
+            ['Dashboard Usaha', route('portal.dashboard'), 'grid', 'portal.dashboard', null],
             ['Statistik', route('portal.statistik'), 'bar-chart', 'portal.statistik', null],
             ['Usaha Saya', route('portal.usaha.index'), 'store', 'portal.usaha.*', null],
             ['Tambah Usaha', route('portal.usaha.create'), 'plus', 'portal.usaha.create', null],
             ['Pesanan Masuk', route('portal.pesanan.index'), 'clipboard', 'portal.pesanan.*', $pesananBaru],
             ['Pencairan Dana', route('portal.pencairan.index'), 'wallet', 'portal.pencairan.*', null],
-            ['Produk', route('portal.produk.index'), 'shopping-bag', 'portal.produk.*', null],
-            ['Voucher', route('portal.voucher.index'), 'tag', 'portal.voucher.*', null],
+            ['Katalog Produk', route('portal.produk.index'), 'shopping-bag', 'portal.produk.*', null],
+            ['Voucher Promo', route('portal.voucher.index'), 'tag', 'portal.voucher.*', null],
             ['Forum B2B', route('forum.index'), 'network', 'forum.*', null],
         ];
     }
     $luar = [
-        ['Peta Usaha', route('peta'), 'map-pin'],
+        ['Eksplor Peta', route('peta'), 'map-pin'],
         ['Beranda', route('beranda'), 'home'],
     ];
 @endphp
@@ -68,10 +68,11 @@
             <p class="px-5 pb-1 pt-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ $admin ? 'Admin DAK' : 'Portal Alumni' }}</p>
             <nav class="flex-1 space-y-1 overflow-y-auto px-3">
                 @foreach ($menu as [$label, $url, $ikon, $pola, $badge])
+                    @php $aktif = request()->routeIs($pola) && ! ($pola === 'portal.usaha.*' && request()->routeIs('portal.usaha.create')); @endphp
                     <a href="{{ $url }}" @class([
                         'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition',
-                        'bg-purple-900 text-white' => request()->routeIs($pola),
-                        'text-slate-600 hover:bg-slate-100' => ! request()->routeIs($pola),
+                        'bg-purple-900 text-white' => $aktif,
+                        'text-slate-600 hover:bg-slate-100' => ! $aktif,
                     ])>
                         <x-icon :name="$ikon" class="size-4.5" />
                         <span class="flex-1">{{ $label }}</span>

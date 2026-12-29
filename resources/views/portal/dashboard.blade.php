@@ -1,5 +1,5 @@
 @extends('layouts.portal')
-@section('title', 'Dashboard Alumni')
+@section('title', 'Dashboard Usaha')
 @section('content')
 @php $st = $profil->status_verifikasi; @endphp
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">

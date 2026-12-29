@@ -15,7 +15,7 @@
     @endif
 
     <form method="POST" action="{{ route('checkout.store') }}" class="mt-6 grid gap-6 lg:grid-cols-3"
-          x-data="{ metode: @js(old('metode_penyerahan', 'pickup')), kirim: false }" @submit="$event.submitter?.hasAttribute('formaction') || (kirim = true)" @pageshow.window="kirim = false">
+          x-data="{ metode: @js(old('metode_penyerahan', 'pickup')) }">
         @csrf
         <input type="hidden" name="sidik" value="{{ $ringkasan['sidik'] }}">
         <input type="hidden" name="kunci" value="{{ $kunci }}">
@@ -70,7 +70,7 @@
             </dl>
             <p class="rounded-xl bg-purple-50 p-3 text-xs text-purple-900"><b>Ongkir belum termasuk total.</b> Untuk pengiriman kurir, ongkir disepakati langsung dengan penjual lewat WhatsApp.</p>
             <x-form.error name="sidik" /><x-form.error name="kunci" />
-            <button :disabled="kirim" class="w-full rounded-full bg-purple-900 px-5 py-3 text-sm font-bold text-white hover:bg-purple-800 disabled:opacity-60"><span x-text="kirim ? 'Memproses...' : 'Buat Pesanan'">Buat Pesanan</span></button>
+            <button class="w-full rounded-full bg-purple-900 px-5 py-3 text-sm font-bold text-white hover:bg-purple-800">Buat Pesanan</button>
             <p class="text-center text-xs text-slate-500">Batas bayar {{ \App\Support\Checkout::JAM_BAYAR }} jam setelah pesanan dibuat.</p>
         </aside>
     </form>

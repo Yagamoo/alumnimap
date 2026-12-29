@@ -76,6 +76,15 @@ class SaldoUsaha
             ->latest('selesai_at')->latest('id')->get(['id', 'order_number', 'business_id', 'total_bayar', 'selesai_at'])->groupBy('business_id');
     }
 
+    /** Pesanan lunas berstatus selesai tanpa tanggal selesai. Tidak masuk saldo sampai tanggalnya diperiksa. */
+    public static function pesananTanpaTanggal(): Collection
+    {
+        [$kelompok, $isi] = self::kelompok();
+
+        return self::pesanan()->with('business:id,nama_usaha')->whereRaw("{$kelompok} = 'tanpa_tanggal'", $isi)
+            ->oldest('id')->get(['id', 'order_number', 'business_id', 'total_bayar', 'created_at']);
+    }
+
     public function totalTertahan(): int
     {
         return array_sum(array_column($this->tertahan, 'nilai'));

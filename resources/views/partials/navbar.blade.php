@@ -1,6 +1,6 @@
 @php
     $menu = [
-        ['Peta Usaha', route('peta'), request()->routeIs('peta')],
+        ['Eksplor Peta', route('peta'), request()->routeIs('peta')],
         ['Beranda', route('beranda'), request()->routeIs('beranda')],
         ['Forum B2B', route('forum.index'), request()->routeIs('forum.*')],
     ];
@@ -8,7 +8,7 @@
         $menu[] = ['Pesanan Saya', route('pesanan.index'), request()->routeIs('pesanan.*')];
     }
     if (auth()->check() && in_array(auth()->user()->role, ['admin', 'alumni'])) {
-        $menu[] = ['Dashboard', auth()->user()->dashboardUrl(), false];
+        $menu[] = [auth()->user()->role === 'alumni' ? 'Dashboard Usaha' : 'Dashboard', auth()->user()->dashboardUrl(), false];
     }
     $jumlahKeranjang = auth()->user()?->bisaBelanja() ? (int) auth()->user()->cartItems()->sum('jumlah') : null;
 @endphp

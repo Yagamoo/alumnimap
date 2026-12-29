@@ -44,6 +44,9 @@ class OrderSeeder extends Seeder
                 'metode_penyerahan' => 'pickup',
             ]
         );
+        // Tanpa tanggal selesai, pesanan tidak masuk saldo penjual. Tanggal yang sudah ada tidak diubah.
+        $order->selesai_at ??= $order->created_at->addDay();
+        $order->save();
 
         OrderItem::updateOrCreate(
             ['order_id' => $order->id, 'product_id' => $product->id],

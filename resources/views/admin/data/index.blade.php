@@ -2,7 +2,7 @@
 @section('title', 'Manajemen Data')
 @section('content')
 @php
-    $btn = 'inline-flex items-center justify-center whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-bold shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1';
+    $btn = 'inline-flex items-center justify-center whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-bold shadow-sm transition focus:outline-none focus:ring-2 focus:ring-offset-1';
     $btnUbah     = "$btn border-purple-200 bg-purple-50 text-purple-800 hover:bg-purple-100 focus:ring-purple-400";
     $btnSuspend  = "$btn border-red-300 bg-white text-red-700 hover:bg-red-50 focus:ring-red-400";
     $btnHapus    = "$btn border-red-600 bg-red-600 text-white hover:bg-red-700 focus:ring-red-400";
@@ -41,7 +41,7 @@
                     <td class="px-4 py-3"><p class="font-semibold text-slate-900">{{ $row->nama_usaha }}@if ($row->is_featured) <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">★ Unggulan</span>@endif</p><p class="text-xs text-slate-500">{{ $row->category?->nama_kategori }}</p></td>
                     <td class="px-4 py-3">{{ $row->alumniProfile?->nama_lengkap ?? '-' }}</td>
                     <td class="px-4 py-3"><x-ui.status :status="$row->status_verifikasi" />@if($susp && $row->alasan_suspend)<p class="mt-1 text-xs text-slate-500">{{ $row->alasan_suspend }}</p>@endif</td>
-                    <td class="px-4 py-3"><div class="flex flex-wrap items-center justify-end gap-2">
+                    <td class="px-4 py-3"><div class="flex items-center justify-end gap-1.5">
                         <a href="{{ route('admin.data.usaha.edit', $row) }}" class="{{ $btnUbah }}">Ubah</a>
                         @if ($row->status_verifikasi === 'approved')
                             <form method="POST" action="{{ route($row->is_featured ? 'admin.data.usaha.cabut-unggulan' : 'admin.data.usaha.unggulan', $row) }}" class="flex">@csrf @if ($row->is_featured) @method('DELETE') @endif
@@ -64,7 +64,7 @@
                     <td class="px-4 py-3"><p class="font-semibold text-slate-900">{{ $nama ?? '-' }}</p><p class="text-xs text-slate-500">{{ $row->email }}{{ $tab === 'alumni' ? ' · '.$row->alumniProfile?->nim : '' }}</p></td>
                     <td class="px-4 py-3"><x-ui.status :status="$row->status_verifikasi" /></td>
                     <td class="px-4 py-3"><x-ui.status :status="$susp ? 'suspended' : 'active'" />@if($susp && $row->alasan_suspend)<p class="mt-1 text-xs text-slate-500">{{ $row->alasan_suspend }}</p>@endif</td>
-                    <td class="px-4 py-3"><div class="flex flex-wrap items-center justify-end gap-2">
+                    <td class="px-4 py-3"><div class="flex items-center justify-end gap-1.5">
                         @if ($tab === 'alumni' && $row->alumniProfile)<a href="{{ route('admin.data.akun.edit', $row) }}" class="{{ $btnUbah }}">Ubah</a>@endif
                         @if ($susp)
                             <form method="POST" action="{{ route('admin.data.akun.aktifkan', $row) }}" class="flex">@csrf<button class="{{ $btnAktifkan }}">Aktifkan</button></form>

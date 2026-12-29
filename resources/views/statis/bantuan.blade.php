@@ -21,8 +21,8 @@
     <ul>
         <li><b>Masyarakat umum:</b> isi <a href="{{ route('register.masyarakat') }}">formulir pendaftaran</a>. Akun langsung aktif.</li>
         <li><b>Alumni:</b> isi <a href="{{ route('register.alumni') }}">formulir alumni</a> dan unggah ijazah atau SKL (PDF, JPG, atau PNG, maksimal 2 MB). Admin DAK akan memeriksa berkas Anda.</li>
-        <li>Alumni bisa masuk dengan email atau NIM. Status verifikasi tampil di dashboard.</li>
-        <li>Jika ditolak, baca alasannya di dashboard, lalu pilih <b>Unggah ulang ijazah</b>.</li>
+        <li>Alumni bisa masuk dengan email atau NIM. Status verifikasi tampil di <b>Dashboard Usaha</b>.</li>
+        <li>Jika ditolak, baca alasannya di <b>Dashboard Usaha</b>, lalu pilih <b>Unggah ulang ijazah</b>.</li>
     </ul>
 
     <h2 id="lupa-sandi">{{ $bagian['lupa-sandi'] }}</h2>
@@ -39,7 +39,7 @@
         <li>Isi profil usaha, lokasi di peta, dan kontak. Foto sampul (JPG atau PNG, maksimal 3 MB) boleh ditambahkan.</li>
         <li>NIB tidak wajib. Jika diisi, nomor 13 digit dan berkasnya (PDF, JPG, atau PNG, maksimal 4 MB) harus lengkap.</li>
         <li>Pilih <b>Simpan Draft</b> untuk melanjutkan nanti, atau <b>Ajukan Verifikasi</b> jika sudah lengkap.</li>
-        <li>Setelah disetujui admin, usaha dan produknya tampil untuk publik. Kelola produk dan voucher dari halaman usaha Anda di dashboard.</li>
+        <li>Setelah disetujui admin, usaha dan produknya tampil untuk publik. Kelola isinya lewat menu <b>Katalog Produk</b> dan <b>Voucher Promo</b> di dashboard.</li>
     </ol>
 
     <h2 id="membeli">{{ $bagian['membeli'] }}</h2>

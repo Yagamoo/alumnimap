@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Peta Usaha Alumni')
+@section('title', 'Eksplor Peta')
 @push('head')
     <link rel="modulepreload" href="{{ Vite::asset('resources/js/leaflet-paket.js') }}">
 @endpush
@@ -17,7 +17,7 @@
     <aside class="flex w-full flex-col border-slate-200 bg-white lg:w-[400px] lg:border-r">
         <div class="space-y-3 border-b border-slate-100 p-3 lg:p-4">
             <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-                <h1 class="text-base font-extrabold text-slate-900 lg:text-lg">Peta Usaha Alumni</h1>
+                <h1 class="text-base font-extrabold text-slate-900 lg:text-lg">Eksplor Peta</h1>
                 @guest<p class="text-xs text-slate-500">Baru di sini? <a href="{{ route('beranda') }}" class="font-bold text-purple-800 underline">Beranda</a> · <a href="{{ route('register') }}" class="font-bold text-purple-800 underline">Daftar</a></p>@endguest
             </div>
             <div class="relative">

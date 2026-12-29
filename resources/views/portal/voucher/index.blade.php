@@ -1,8 +1,8 @@
 @extends('layouts.portal')
-@section('title', 'Voucher')
+@section('title', 'Voucher Promo')
 @section('content')
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <div><h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Voucher</h1><p class="text-sm text-slate-500">Buat kode promo untuk pembeli usaha Anda.</p></div>
+    <div><h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Voucher Promo</h1><p class="text-sm text-slate-500">Buat kode promo untuk pembeli usaha Anda.</p></div>
     @if ($usaha && ! $terkunci)
         <a href="{{ route('portal.voucher.create', $usaha) }}" class="inline-flex items-center gap-2 rounded-full bg-purple-900 px-5 py-2.5 text-sm font-semibold text-white"><x-icon name="plus" class="size-4" /> Tambah Voucher</a>
     @endif

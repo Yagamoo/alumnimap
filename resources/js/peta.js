@@ -10,7 +10,7 @@ export function petaTampil({ lat, lng, warna = '#581C87', ikon = '', zoom = 15 }
             const L = await muatLeaflet();
             const peta = L.map(this.$refs.peta, { scrollWheelZoom: false, zoomControl: true }).setView([lat, lng], zoom);
             L.tileLayer(OSM.url, OSM.opsi).addTo(peta);
-            L.marker([lat, lng], { icon: pin(L, warna, false, ikon) }).addTo(peta);
+            L.marker([lat, lng], { icon: pin(L, warna, false, ikon), interactive: false, keyboard: false }).addTo(peta);
             setTimeout(() => peta.invalidateSize(), 200);
         },
     };
@@ -84,7 +84,7 @@ export function usahaForm(cfg) {
             const L = this._L;
             if (!L || !this._peta) return;
             if (!this._marker) {
-                this._marker = L.marker([lat, lng], { icon: pin(L), draggable: true }).addTo(this._peta);
+                this._marker = L.marker([lat, lng], { icon: pin(L), draggable: true, title: 'Geser untuk mengatur titik usaha' }).addTo(this._peta);
                 this._marker.on('dragend', () => {
                     const p = this._marker.getLatLng();
                     this.taruh(p.lat, p.lng, false);

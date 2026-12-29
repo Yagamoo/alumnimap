@@ -10,13 +10,24 @@
     <p class="text-sm text-slate-500">Periksa pengajuan, transfer lewat bank, lalu catat hasilnya di sini.</p></div>
 
 <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-    @foreach ([['Belum dicairkan', $total['belum'], 'Tersedia ditambah yang sedang diajukan, semua usaha'], ['Tersedia', $total['tersedia'], 'Belum diajukan penjual'], ['Dalam pengajuan', $total['aktif'], 'Diajukan dan diproses'], ['Tertahan', $total['tertahan'], 'Belum bisa dicairkan']] as [$judul, $nilai, $ket])
+    @foreach ([['Belum dicairkan', $total['belum'], 'Sudah boleh dicairkan, dikurangi yang sudah ditransfer'], ['Tersedia', $total['tersedia'], 'Belum diajukan penjual'], ['Dalam pengajuan', $total['aktif'], 'Diajukan dan diproses'], ['Tertahan', $total['tertahan'], 'Belum bisa dicairkan']] as [$judul, $nilai, $ket])
         <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs font-semibold text-slate-500">{{ $judul }}</p>
             <p class="mt-1 break-words text-xl font-extrabold tabular-nums text-slate-900">{{ $R($nilai) }}</p><p class="mt-1 text-xs text-slate-500">{{ $ket }}</p></div>
     @endforeach
 </div>
 @if ($total['usaha_negatif'])<p class="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-800"><b>{{ $total['usaha_negatif'] }} usaha bersaldo negatif</b>, totalnya {{ $R($total['negatif']) }}.</p>@endif
-@if ($total['tanpa_tanggal']['jumlah'])<p class="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><b>{{ $total['tanpa_tanggal']['jumlah'] }} pesanan selesai tanpa tanggal selesai</b> ({{ $R($total['tanpa_tanggal']['nilai']) }}) tidak ikut dihitung ke saldo.</p>@endif
+@if ($total['tanpa_tanggal']['jumlah'])
+<details class="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+    <summary><b>{{ $total['tanpa_tanggal']['jumlah'] }} pesanan selesai tanpa tanggal selesai</b> ({{ $R($total['tanpa_tanggal']['nilai']) }}) tidak ikut dihitung ke saldo. <span class="font-semibold underline">Lihat rinciannya</span></summary>
+    <ul class="mt-2 divide-y divide-amber-200">
+        @foreach ($tanpaTanggal as $o)
+            <li class="flex flex-wrap justify-between gap-x-4 py-2"><span class="min-w-0 break-words"><b>{{ $o->order_number }}</b> · {{ $o->business?->nama_usaha ?? 'Usaha sudah dihapus' }}
+                <span class="block text-xs">Dipesan {{ $o->created_at->translatedFormat('d M Y H:i') }}</span></span><b class="tabular-nums">{{ $R($o->total_bayar) }}</b></li>
+        @endforeach
+    </ul>
+    <p class="mt-2">Alasannya: dana baru bisa dicairkan {{ config('pencairan.masa_tunggu_hari') }} hari setelah pesanan selesai. Tanpa tanggal selesai, masa tunggu itu tidak bisa dihitung.</p>
+</details>
+@endif
 
 <x-ui.tabs :tabs="$daftarTab" :aktif="$tab" :hitung="$hitung" />
 @if ($errors->any())<div role="alert" class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">@foreach ($errors->all() as $galat)<p>{{ $galat }}</p>@endforeach</div>@endif

@@ -1,6 +1,7 @@
 // import './bootstrap';
 import Alpine from 'alpinejs';
 import { petaTampil, usahaForm, petaPublik, interaksi } from './peta';
+import { pasangKirim } from './kirim';
 
 /** Toggle lihat sandi + indikator kekuatan + cek konfirmasi. */
 // Email dan token dari tautan email ada setelah "#". Isian dari server dipakai saat formulir ditampilkan lagi.
@@ -41,6 +42,27 @@ Alpine.data('passwordStrength', () => ({
     },
     get mismatch() {
         return this.confirm.length > 0 && this.confirm !== this.password;
+    },
+}));
+
+/** Formulir pendaftaran: tombol kirim aktif setelah semua isian wajib terisi. Pemeriksaan sebenarnya ada di server. */
+Alpine.data('formDaftar', () => ({
+    bisaKirim: false,
+    emailSalah: false,
+    init() {
+        this.tunda();
+        addEventListener('pageshow', () => this.tunda()); // isian yang dipulihkan browser
+    },
+    /** Menunggu isian berkas dan x-model selesai diperbarui. */
+    tunda() {
+        setTimeout(() => this.cek());
+    },
+    cek() {
+        const isian = [...this.$root.elements].filter((el) => el.type !== 'submit');
+        const email = this.$root.elements.email;
+        const emailSah = email.validity.valid && /@[^@\s]+\.[^@\s.]{2,}$/.test(email.value);
+        this.bisaKirim = emailSah && isian.every((el) => el.validity.valid);
+        this.emailSalah = !emailSah && isian.every((el) => (el === email ? el.value !== '' : el.validity.valid));
     },
 }));
 
@@ -118,6 +140,8 @@ Alpine.data('petaTampil', petaTampil);
 Alpine.data('usahaForm', usahaForm);
 Alpine.data('petaPublik', petaPublik);
 Alpine.data('interaksi', interaksi);
+
+pasangKirim();
 
 window.Alpine = Alpine;
 Alpine.start();

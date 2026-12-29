@@ -20,7 +20,7 @@
             <a href="{{ route('admin.alumni.index') }}" class="text-xs font-semibold text-purple-800 hover:underline">Lihat semua</a>
         </div>
         @forelse ($antrianAlumni as $a)
-            <a href="{{ route('admin.alumni.index', ['pilih' => $a->id]) }}" class="flex items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-0">
+            <a href="{{ route('admin.alumni.index', ['pilih' => $a->id]) }}" class="flex items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-0 hover:bg-slate-50">
                 <div class="min-w-0">
                     <p class="truncate text-sm font-semibold text-slate-900">{{ $a->nama_lengkap }}</p>
                     <p class="truncate text-xs text-slate-500">{{ $a->nim }} · {{ $a->prodi }} · {{ $a->tahun_lulus ?? '-' }}</p>
@@ -38,7 +38,7 @@
             <a href="{{ route('admin.usaha.index') }}" class="text-xs font-semibold text-purple-800 hover:underline">Lihat semua</a>
         </div>
         @forelse ($antrianUsaha as $b)
-            <a href="{{ route('admin.usaha.index', ['pilih' => $b->id]) }}" class="flex items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-0">
+            <a href="{{ route('admin.usaha.index', ['pilih' => $b->id]) }}" class="flex items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-0 hover:bg-slate-50">
                 <div class="min-w-0">
                     <p class="truncate text-sm font-semibold text-slate-900">{{ $b->nama_usaha }}</p>
                     <p class="truncate text-xs text-slate-500">{{ $b->category?->nama_kategori }} · {{ $b->alumniProfile?->nama_lengkap }}</p>
@@ -69,7 +69,7 @@
             <a href="{{ route('admin.laporan.index') }}" class="text-xs font-semibold text-purple-800 hover:underline">Lihat semua</a>
         </div>
         @forelse ($laporan as $l)
-            <div class="border-t border-slate-100 py-3 first:border-0">
+            <div class="border-t border-slate-100 py-3 first:border-0 hover:bg-slate-50">
                 <div class="flex items-center justify-between gap-2">
                     <p class="truncate text-sm font-semibold text-slate-900">{{ $l->business?->nama_usaha }}</p>
                     <x-ui.status :status="$l->status_laporan" />
