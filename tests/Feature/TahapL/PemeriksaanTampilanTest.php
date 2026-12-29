@@ -82,4 +82,26 @@ class PemeriksaanTampilanTest extends TestCase
         $css = file_get_contents(resource_path('css/app.css'));
         $this->assertMatchesRegularExpression('/\.kartu-foto \{[^}]*height: 104px;[^}]*overflow: hidden;/', $css);
     }
+
+    public function test_tombol_filter_forum_dan_keranjang_rapi_di_layar_kecil(): void
+    {
+        $produk = $this->buatProduk($this->buatUsaha($this->buatAlumni()));
+        $this->actingAs($this->buatMasyarakat());
+
+        $this->get('/forum')->assertOk()->assertSee('class="w-full rounded-full bg-purple-900 px-6 py-2.5 text-sm font-semibold text-white sm:w-auto">Cari', false);
+        $html = $this->get($produk->url())->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#Jumlah</label>\s*<div class="flex flex-wrap items-start gap-3">#', $html);
+    }
+
+    public function test_isian_pencarian_beranda_punya_penanda_fokus(): void
+    {
+        $this->assertSame(3, substr_count($this->get('/beranda')->assertOk()->getContent(), 'focus-within:ring-2 focus-within:ring-purple-700'));
+    }
+
+    public function test_lokasi_anda_dan_radius_tampil_di_peta(): void
+    {
+        $js = file_get_contents(resource_path('js/peta.js'));
+        $this->assertStringContainsString('<span class="lokasi-nama">Lokasi Anda</span>', $js);
+        $this->assertStringContainsString('fitBounds(this._radiusLingkar.getBounds()', $js);
+    }
 }
