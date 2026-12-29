@@ -27,7 +27,7 @@
             <x-form.error name="tipe_diskon" /></div>
         <div><label class="{{ $label }}" for="nilai_diskon">Nilai Diskon <span x-text="tipe === 'persentase' ? '(%)' : '(Rp)'"></span> *</label>
             <input id="nilai_diskon" name="nilai_diskon" value="{{ $angka('nilai_diskon') }}" required inputmode="numeric" pattern="[0-9]*" title="Angka saja, tanpa titik" x-uang="tipe === 'persentase' ? { min: 1, max: 100, rupiah: false } : { min: 1000, max: {{ $maks }} }" class="{{ $input }}">
-            <p class="mt-1 text-xs text-slate-500" x-text="tipe === 'persentase' ? 'Antara 1 dan 100.' : 'Minimal Rp 1.000. Titik ribuan ditulis otomatis.'"></p>
+            <p class="mt-1 text-xs text-slate-500" x-text="tipe === 'persentase' ? 'Antara 1 dan 100.' : 'Minimal Rp 1.000. Titik pemisah angka ditulis otomatis.'"></p>
             <x-form.error name="nilai_diskon" /></div>
         <div x-show="tipe === 'persentase'"><label class="{{ $label }}" for="maks_potongan">Maksimal Potongan (Rp)</label>
             <input id="maks_potongan" name="maks_potongan" value="{{ $angka('maks_potongan') }}" :disabled="tipe !== 'persentase'" inputmode="numeric" pattern="[0-9]*" title="Angka saja, tanpa titik" x-uang="{ min: 1, max: {{ $maks }} }" class="{{ $input }}">

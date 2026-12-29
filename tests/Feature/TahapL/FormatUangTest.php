@@ -64,4 +64,16 @@ class FormatUangTest extends TestCase
         $this->actingAs($profil->user)->from($form)->post(route('portal.produk.store', $usaha), ['nama_produk' => 'Kopi & Teh', 'harga' => '1234567', 'stock' => 1, 'is_active' => 1])->assertRedirect($form);
         $this->assertStringContainsString('value="1234567"', $this->input($this->get($form)->getContent(), 'harga'));
     }
+
+    public function test_form_pencairan_bisa_dikirim_tanpa_javascript(): void
+    {
+        $this->travelTo(now()->subDays(10));
+        $pesanan = $this->buatPesanan($this->buatMasyarakat(), $produk = $this->buatProduk($this->buatUsaha($profil = $this->buatAlumni()), ['harga' => 100000]));
+        $pesanan->forceFill(['status_pembayaran' => 'settlement', 'status_pesanan' => 'selesai', 'selesai_at' => now()])->save();
+        $this->travelBack();
+        $html = $this->actingAs($profil->user)->get(route('portal.pencairan.index', ['usaha' => $produk->business_id]))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<noscript><style>#langkah-kirim \{ display: block !important; \}/', $html);
+        $this->assertStringContainsString('id="langkah-kirim"', $html);
+        $this->assertStringContainsString('x-uang="{ min: 1, max: 99999999999 }"', $html);
+    }
 }

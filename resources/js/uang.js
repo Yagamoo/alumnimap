@@ -1,5 +1,5 @@
 /**
- * Titik ribuan pada isian uang: x-uang="{ min: 100, max: 999999999 }".
+ * Titik pemisah pada isian uang: x-uang="{ min: 100, max: 999999999 }".
  * Yang tampil "25.000", yang dikirim ke server "25000". Semuanya diolah sebagai teks, jadi tidak ada digit yang dibulatkan.
  * Tanpa JavaScript, isiannya tetap menerima angka biasa.
  */
@@ -55,7 +55,7 @@ export function pasangUang(Alpine) {
             tulis(mentah, Math.max(0, kiri(el.selectionStart) - nolDepan));
         };
 
-        /** Menghapus tepat di titik ribuan ikut menghapus digit di sebelahnya, bukan hanya titiknya. */
+        /** Menghapus tepat di titik pemisah ikut menghapus digit di sebelahnya, bukan hanya titiknya. */
         const sebelumHapus = (e) => {
             const p = el.selectionStart;
             if (p !== el.selectionEnd) return;
