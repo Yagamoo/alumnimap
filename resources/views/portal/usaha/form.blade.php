@@ -109,24 +109,24 @@
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
-                <div><label class="{{ $label }}">Logo (JPG/PNG/WebP, maks. 2 MB)</label>
-                    @if ($usaha->logoUrl())<img src="{{ $usaha->logoUrl() }}" alt="Logo saat ini" class="mb-2 size-16 rounded-xl object-cover">@endif
-                    <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" class="block w-full text-sm"></div>
-                <div><label class="{{ $label }}">Foto Sampul (JPG/PNG, maks. 3 MB)</label>
-                    @if ($usaha->coverUrl())<img src="{{ $usaha->coverUrl() }}" alt="Sampul saat ini" class="mb-2 h-16 rounded-xl object-cover">@endif
-                    <input type="file" name="foto_sampul" accept=".jpg,.jpeg,.png" class="block w-full text-sm"></div>
+                <div>
+                    @if ($usaha->logoUrl())<div class="mb-2 flex items-center gap-3"><img src="{{ $usaha->logoUrl() }}" alt="Logo saat ini" class="size-16 rounded-xl object-cover"><p class="text-xs text-slate-500">Logo saat ini. Diganti jika Anda memilih foto baru.</p></div>@endif
+                    <x-form.foto id="logo" name="logo" label="Logo" ganti :format="['jpg', 'jpeg', 'png', 'webp']" /></div>
+                <div>
+                    @if ($usaha->coverUrl())<div class="mb-2 flex items-center gap-3"><img src="{{ $usaha->coverUrl() }}" alt="Sampul saat ini" class="h-16 max-w-32 rounded-xl object-cover"><p class="text-xs text-slate-500">Sampul saat ini. Diganti jika Anda memilih foto baru.</p></div>@endif
+                    <x-form.foto id="foto_sampul" name="foto_sampul" label="Foto Sampul" ganti :mb="3" /></div>
             </div>
             <div>
-                <label class="{{ $label }}">Galeri Foto (maks. 4, JPG/PNG/WebP, masing-masing 2 MB)</label>
                 @if ($galeriLama->isNotEmpty())
-                    <div class="mb-2 flex flex-wrap gap-3">
+                    <fieldset class="mb-3"><legend class="{{ $label }}">Galeri Tersimpan</legend>
+                    <div class="flex flex-wrap gap-3">
                         @foreach ($galeriLama as $g)
-                            <label class="relative"><img src="{{ $g['url'] }}" alt="" class="size-20 rounded-xl object-cover">
-                                <span class="mt-1 flex items-center gap-1 text-[11px] text-slate-500"><input type="checkbox" name="hapus_galeri[]" value="{{ $g['path'] }}"> hapus</span></label>
+                            <label class="relative"><img src="{{ $g['url'] }}" alt="Foto galeri {{ $loop->iteration }}" class="size-20 rounded-xl object-cover">
+                                <span class="mt-1 flex items-center gap-1 text-xs text-slate-600"><input type="checkbox" name="hapus_galeri[]" value="{{ $g['path'] }}" @checked(in_array($g['path'], (array) old('hapus_galeri'), true))> Hapus</span></label>
                         @endforeach
-                    </div>
+                    </div></fieldset>
                 @endif
-                <input type="file" name="galeri[]" multiple accept=".jpg,.jpeg,.png,.webp" class="block w-full text-sm">
+                <x-form.foto id="galeri" name="galeri[]" label="Tambah Foto Galeri" :maks="\App\Models\Business::MAKS_GALERI" :tersimpan="count($usaha->galeri ?? [])" hapus="hapus_galeri[]" :format="['jpg', 'jpeg', 'png', 'webp']" />
             </div>
         </section>
 

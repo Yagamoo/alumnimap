@@ -32,13 +32,13 @@
             <p class="mt-1 text-xs text-slate-500">Isi 0 jika habis. Produk tetap tampil dengan label "Stok habis".</p>
             <x-form.error name="stock" /><x-form.error name="stock_awal" /></div>
     </div>
-    <div><label class="{{ $label }}" for="foto">Tambah Foto (jpg, jpeg, png, maks. 2 MB per foto)</label>
-        @if ($sisa > 0)
-            <input id="foto" type="file" name="foto[]" multiple accept=".jpg,.jpeg,.png" class="block w-full text-sm">
-            <p class="mt-1 text-xs text-slate-500">Maksimal {{ \App\Models\Product::MAKS_FOTO }} foto per produk. Bisa menambah {{ $sisa }} foto lagi.</p>
-        @else<p class="text-sm text-slate-500">Sudah {{ \App\Models\Product::MAKS_FOTO }} foto. Hapus salah satu untuk menambah yang baru.</p>@endif
-        <x-form.error name="foto" />
-        @foreach ($errors->get('foto.*') as $pesan)<p class="mt-1.5 text-xs font-medium text-red-600">{{ $pesan[0] }}</p>@endforeach</div>
+    @if ($sisa > 0)
+        <x-form.foto id="foto" name="foto[]" label="Tambah Foto" :maks="\App\Models\Product::MAKS_FOTO" :tersimpan="$produk->fotoProducts->count()" />
+    @else
+        <div><p class="{{ $label }}">Tambah Foto</p>
+            <p class="text-sm text-slate-500">Sudah {{ \App\Models\Product::MAKS_FOTO }} foto. Hapus salah satu untuk menambah yang baru.</p>
+            <x-form.error name="foto" /></div>
+    @endif
     <fieldset><legend class="{{ $label }}">Status</legend>
         <div class="flex gap-5 text-sm">
             @foreach (['1' => 'Aktif', '0' => 'Nonaktif'] as $nilai => $teks)

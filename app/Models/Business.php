@@ -65,6 +65,8 @@ class Business extends Model
         'suspended' => 'Disuspend',
     ];
 
+    public const MAKS_GALERI = 4;
+
     protected function casts(): array
     {
         return [

@@ -61,6 +61,14 @@ class UsahaRequest extends FormRequest
         ]);
     }
 
+    /** Tempat kosong di galeri setelah foto yang dicentang dihapus. Tanpa ini, foto yang berlebih hilang tanpa pesan. */
+    private function sisaGaleri(): int
+    {
+        $tetap = array_diff($this->usaha()?->galeri ?? [], array_filter((array) $this->input('hapus_galeri'), 'is_string'));
+
+        return max(0, Business::MAKS_GALERI - count($tetap));
+    }
+
     public function rules(): array
     {
         $wajib = $this->harusLengkap() ? 'required' : 'nullable';
@@ -82,7 +90,7 @@ class UsahaRequest extends FormRequest
 
             'logo' => ['nullable', 'file', ...$gambar],
             'foto_sampul' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png', 'max:3072'],
-            'galeri' => ['nullable', 'array', 'max:4'],
+            'galeri' => ['nullable', 'array', 'max:'.$this->sisaGaleri()],
             'galeri.*' => ['file', ...$gambar],
             'hapus_galeri' => ['nullable', 'array'],
             'hapus_galeri.*' => ['string'],
@@ -164,7 +172,7 @@ class UsahaRequest extends FormRequest
             'nama_usaha.regex' => 'Nama usaha hanya boleh berisi huruf, angka, spasi, dan tanda baca umum seperti & . , \' - / ( ).',
             'instagram.regex' => 'Username Instagram tidak valid.',
             'url' => 'Format :attribute tidak valid (awali dengan https://).',
-            'galeri.max' => 'Galeri maksimal 4 foto.',
+            'galeri.max' => 'Galeri maksimal '.Business::MAKS_GALERI.' foto, termasuk yang sudah tersimpan.',
         ];
     }
 }
