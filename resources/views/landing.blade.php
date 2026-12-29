@@ -32,15 +32,15 @@
 
                 {{-- Pencarian --}}
                 <form action="{{ route('peta') }}" method="GET"
-                      class="mx-auto mt-9 flex max-w-3xl flex-col gap-2 rounded-3xl border border-slate-200 bg-white p-2 shadow-xl shadow-purple-900/5 md:flex-row md:items-center md:rounded-full">
-                    <label class="relative flex flex-1 items-center">
+                      class="mx-auto mt-9 flex max-w-4xl flex-col gap-2 rounded-3xl border border-slate-200 bg-white p-2 shadow-xl shadow-purple-900/5 lg:flex-row lg:items-center lg:rounded-full">
+                    <label class="relative flex flex-1 items-center rounded-full focus-within:ring-2 focus-within:ring-purple-700">
                         <span class="sr-only">Cari nama usaha</span>
                         <x-icon name="search" class="pointer-events-none absolute left-4 size-4 text-slate-500" />
-                        <input type="search" name="q" placeholder="Cari nama usaha, produk, atau layanan…"
+                        <input type="search" name="q" aria-label="Cari nama usaha, produk, atau layanan" placeholder="Cari nama usaha, produk, atau layanan…"
                                class="w-full rounded-full border-0 bg-transparent py-3 pl-11 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-0">
                     </label>
-                    <span class="hidden h-6 w-px bg-slate-200 md:block"></span>
-                    <label class="relative flex items-center md:w-44">
+                    <span class="hidden h-6 w-px bg-slate-200 lg:block"></span>
+                    <label class="relative flex items-center rounded-full focus-within:ring-2 focus-within:ring-purple-700 lg:w-44">
                         <span class="sr-only">Klaster</span>
                         <x-icon name="layers" class="pointer-events-none absolute left-4 size-4 text-slate-500" />
                         <select name="klaster" class="w-full appearance-none rounded-full border-0 bg-transparent py-3 pl-10 pr-8 text-sm font-medium text-slate-700 focus:outline-none focus:ring-0">
@@ -51,8 +51,8 @@
                         </select>
                         <x-icon name="chevron-down" class="pointer-events-none absolute right-3 size-4 text-slate-500" />
                     </label>
-                    <span class="hidden h-6 w-px bg-slate-200 md:block"></span>
-                    <label class="relative flex items-center md:w-44">
+                    <span class="hidden h-6 w-px bg-slate-200 lg:block"></span>
+                    <label class="relative flex items-center rounded-full focus-within:ring-2 focus-within:ring-purple-700 lg:w-44">
                         <span class="sr-only">Provinsi</span>
                         <x-icon name="map-pin" class="pointer-events-none absolute left-4 size-4 text-emerald-600" />
                         <select name="provinsi" class="w-full appearance-none rounded-full border-0 bg-transparent py-3 pl-10 pr-8 text-sm font-medium text-slate-700 focus:outline-none focus:ring-0">
@@ -282,7 +282,7 @@
                     Belum ada usaha terverifikasi.
                 </p>
             @else
-                <div x-ref="track" class="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-4">
+                <div x-ref="track" class="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 pb-4">
                     @foreach ($unggulan as $b)
                         @php $warna = $b->category->warna(); @endphp
                         <article class="w-[280px] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg sm:w-[292px]">

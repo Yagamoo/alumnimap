@@ -19,7 +19,7 @@
 
 <form method="GET" class="my-4 flex gap-2">
     <input type="hidden" name="tab" value="{{ $tab }}">
-    <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari…" class="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
+    <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari di tab ini" placeholder="Cari…" class="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
     <button class="rounded-xl bg-purple-900 px-5 py-2 text-sm font-semibold text-white">Cari</button>
 </form>
 @error('alasan')<p class="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{{ $message }}</p>@enderror
@@ -76,7 +76,7 @@
                 </tr>
             @endif
         @empty
-            <tr><td colspan="4" class="p-8 text-center text-slate-500">Tidak ada data.</td></tr>
+            <tr><td colspan="4" class="p-8 text-left text-slate-500 sm:text-center">Tidak ada data.</td></tr>
         @endforelse
         </tbody>
     </table>
@@ -91,7 +91,7 @@
         <p x-show="modal?.jenis === 'suspend'" class="text-sm text-slate-500">Alasan akan dikirim ke pemilik melalui WhatsApp dan dicatat di audit log.</p>
         <p x-show="modal?.jenis === 'suspend'" x-text="modal?.dampak" class="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900"></p>
         <p x-show="modal?.jenis === 'hapus'" class="rounded-xl bg-red-50 p-3 text-sm text-red-800">{{ $tab === 'usaha' ? 'Usaha akan hilang dari peta dan direktori.' : 'Akun tidak bisa login lagi dan usahanya hilang dari peta. Email dan NIM-nya tidak bisa didaftarkan ulang.' }} Ditolak selama masih ada pesanan aktif. Tidak ada tombol untuk mengembalikannya. Alasan dicatat di audit log.</p>
-        <textarea name="alasan" rows="3" required minlength="5" maxlength="400" placeholder="Alasan (wajib, minimal 5 karakter)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></textarea>
+        <textarea name="alasan" aria-label="Alasan" rows="3" required minlength="5" maxlength="400" placeholder="Alasan (wajib, minimal 5 karakter)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></textarea>
         <div class="flex gap-2">
             <button type="button" @click="modal = null" class="flex-1 rounded-full border border-slate-200 py-2.5 text-sm font-semibold">Batal</button>
             <button class="flex-1 rounded-full bg-red-600 py-2.5 text-sm font-bold text-white" x-text="modal?.jenis === 'hapus' ? 'Hapus' : 'Suspend'"></button>

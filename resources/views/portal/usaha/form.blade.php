@@ -103,7 +103,7 @@
                 <div class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 p-2">
                     <template x-for="(t, i) in tags" :key="t"><span class="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-900">#<span x-text="t"></span>
                         <button type="button" @click="tags.splice(i, 1)" aria-label="Hapus tag">×</button></span></template>
-                    <input type="text" x-model="tagBaru" @keydown.enter.prevent="tambahTag()" @keydown.comma.prevent="tambahTag()" @blur="tambahTag()" placeholder="Ketik lalu Enter" class="min-w-32 flex-1 border-0 p-1 text-sm focus:ring-0">
+                    <input type="text" x-model="tagBaru" aria-label="Tambah tag" @keydown.enter.prevent="tambahTag()" @keydown.comma.prevent="tambahTag()" @blur="tambahTag()" placeholder="Ketik lalu Enter" class="min-w-32 flex-1 border-0 p-1 text-sm focus:ring-0">
                 </div>
                 <input type="hidden" name="tags" :value="tags.join(',')">
             </div>
@@ -149,12 +149,12 @@
                 <div class="relative h-72 overflow-hidden rounded-xl border border-slate-200"><div x-ref="peta" class="size-full"></div></div>
                 <p class="mt-1 text-xs text-slate-500">Klik peta atau geser pin untuk menentukan titik. <span x-show="gpsPesan" x-text="gpsPesan" class="font-semibold text-red-600"></span></p>
                 <div class="mt-2 grid grid-cols-2 gap-3">
-                    <input name="latitude" x-model="lat" @change="geser()" placeholder="Latitude" class="{{ $input }}" inputmode="decimal">
-                    <input name="longitude" x-model="lng" @change="geser()" placeholder="Longitude" class="{{ $input }}" inputmode="decimal">
+                    <input name="latitude" aria-label="Latitude" x-model="lat" @change="geser()" placeholder="Latitude" class="{{ $input }}" inputmode="decimal">
+                    <input name="longitude" aria-label="Longitude" x-model="lng" @change="geser()" placeholder="Longitude" class="{{ $input }}" inputmode="decimal">
                 </div>
             </div>
             <div><label class="{{ $label }}">Radius Layanan: <span x-text="radius"></span> km</label>
-                <input type="range" name="radius_layanan_km" min="1" max="100" x-model.number="radius" class="w-full accent-purple-900"></div>
+                <input type="range" name="radius_layanan_km" aria-label="Radius layanan dalam km" min="1" max="100" x-model.number="radius" class="w-full accent-purple-900"></div>
         </section>
 
         {{-- Langkah 3: Kontak --}}
@@ -174,8 +174,8 @@
                                 <input type="checkbox" :name="`jadwal[${h}][aktif]`" value="1" x-model="j.aktif" class="rounded border-slate-300 text-purple-900"> <span x-text="j.label"></span></label>
                             <template x-if="j.aktif">
                                 <div class="flex items-center gap-2 text-sm">
-                                    <input type="time" :name="`jadwal[${h}][buka]`" x-model="j.buka" class="rounded-lg border-slate-200 px-2 py-1 text-sm"> –
-                                    <input type="time" :name="`jadwal[${h}][tutup]`" x-model="j.tutup" class="rounded-lg border-slate-200 px-2 py-1 text-sm"> WIB</div>
+                                    <input type="time" :name="`jadwal[${h}][buka]`" :aria-label="`Jam buka ${j.label}`" x-model="j.buka" class="rounded-lg border-slate-200 px-2 py-1 text-sm"> –
+                                    <input type="time" :name="`jadwal[${h}][tutup]`" :aria-label="`Jam tutup ${j.label}`" x-model="j.tutup" class="rounded-lg border-slate-200 px-2 py-1 text-sm"> WIB</div>
                             </template>
                             <span x-show="!j.aktif" class="text-xs text-slate-500">Tutup</span>
                         </div>
@@ -191,7 +191,7 @@
             <p class="rounded-xl bg-purple-50 p-3 text-xs text-purple-900">NIB tidak wajib. Jika diisi, nomor dan berkasnya harus lengkap. Mengosongkan nomor NIB juga menghapus berkasnya.</p>
             <div><label class="{{ $label }}">Berkas NIB (PDF/JPG/PNG, maks. 4 MB)</label>
                 @if ($usaha->file_nib)<p class="mb-2 text-xs text-emerald-700">✓ Berkas sudah terunggah. <a href="{{ route($olehAdmin ? 'admin.usaha.nib' : 'portal.usaha.nib', $usaha) }}" target="_blank" class="font-bold underline">Lihat</a> — unggah baru hanya jika ingin mengganti.</p>@endif
-                <input type="file" name="file_nib" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm">
+                <input type="file" name="file_nib" aria-label="Berkas NIB" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm">
                 <p class="mt-1 text-xs text-slate-500">Berkas NIB dienkripsi (AES-256) dan hanya bisa dibuka Anda dan admin.</p></div>
         </section>
 

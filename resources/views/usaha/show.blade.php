@@ -138,7 +138,7 @@
                                         @endforeach
                                     </div>
                                     <input type="hidden" name="rating" :value="r">
-                                    <textarea name="komentar" rows="3" maxlength="500" placeholder="Ceritakan pengalaman Anda (minimal 10 karakter, tanpa tautan)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">{{ old('komentar', $ulasanSaya?->komentar) }}</textarea>
+                                    <textarea name="komentar" aria-label="Komentar ulasan" rows="3" maxlength="500" placeholder="Ceritakan pengalaman Anda (minimal 10 karakter, tanpa tautan)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">{{ old('komentar', $ulasanSaya?->komentar) }}</textarea>
                                     {{-- Honeypot anti-bot --}}
                                     <div class="absolute -left-[9999px]" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
                                     @error('rating')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
@@ -210,11 +210,11 @@
                                 <button type="button" @click="buka = !buka" class="text-sm font-semibold text-slate-500 hover:text-red-600"><x-icon name="flag" class="inline size-4" /> Laporkan usaha ini</button>
                                 <form method="POST" action="{{ route('usaha.laporan', $usaha) }}" x-show="buka" x-cloak class="mt-3 space-y-2">
                                     @csrf
-                                    <select name="alasan_laporan" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                                    <select name="alasan_laporan" aria-label="Alasan laporan" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
                                         <option value="">Pilih alasan…</option>
                                         @foreach (config('amikom.alasan_laporan') as $k => $t)<option value="{{ $k }}" @selected(old('alasan_laporan') === $k)>{{ $t }}</option>@endforeach
                                     </select>
-                                    <textarea name="deskripsi_laporan" rows="3" maxlength="1000" placeholder="Jelaskan singkat" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">{{ old('deskripsi_laporan') }}</textarea>
+                                    <textarea name="deskripsi_laporan" aria-label="Penjelasan laporan" rows="3" maxlength="1000" placeholder="Jelaskan singkat" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">{{ old('deskripsi_laporan') }}</textarea>
                                     @error('alasan_laporan')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
                                     @error('deskripsi_laporan')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
                                     <button class="w-full rounded-full bg-red-600 py-2.5 text-sm font-bold text-white">Kirim Laporan</button>

@@ -10,14 +10,14 @@
 
 <form method="GET" class="my-4 flex flex-wrap gap-2">
     <input type="hidden" name="tab" value="{{ $tab }}">
-    <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama atau NIM…" class="min-w-52 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm focus:border-purple-700 focus:ring-purple-700">
-    <select name="prodi" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+    <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari nama atau NIM" placeholder="Cari nama atau NIM…" class="min-w-52 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm focus:border-purple-700 focus:ring-purple-700">
+    <select name="prodi" aria-label="Program studi" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
         <option value="">Semua prodi</option>
         @foreach (collect(config('amikom.program_studi'))->flatMap(fn ($prodi) => array_keys($prodi))->unique()->sort() as $p)
             <option value="{{ $p }}" @selected(request('prodi') === $p)>{{ $p }}</option>
         @endforeach
     </select>
-    <select name="lulus" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+    <select name="lulus" aria-label="Tahun lulus" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
         <option value="">Semua tahun lulus</option>
         @foreach ($tahunLulus as $t)<option value="{{ $t }}" @selected(request('lulus') == $t)>{{ $t }}</option>@endforeach
     </select>
@@ -33,7 +33,7 @@
             @forelse ($daftar as $a)
                 <div @class(['flex items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0', 'bg-purple-50' => $terpilih?->id === $a->id])>
                     @if ($a->status_verifikasi === 'pending')
-                        <input type="checkbox" name="ids[]" value="{{ $a->id }}" x-model="pilih" class="rounded border-slate-300 text-purple-900">
+                        <input type="checkbox" name="ids[]" value="{{ $a->id }}" aria-label="Pilih {{ $a->nama_lengkap }}" x-model="pilih" class="rounded border-slate-300 text-purple-900">
                     @else
                         <span class="w-4"></span>
                     @endif
@@ -57,7 +57,7 @@
             <button type="button" @click="tolak = !tolak" class="rounded-full border border-red-200 px-4 py-2 text-xs font-bold text-red-700">Tolak Terpilih</button>
         </div>
         <div x-show="tolak && pilih.length" x-cloak class="mt-2 flex gap-2">
-            <input type="text" name="alasan_penolakan" placeholder="Alasan penolakan…" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <input type="text" name="alasan_penolakan" aria-label="Alasan penolakan" placeholder="Alasan penolakan…" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
             <button type="submit" @click="$refs.aksi.value = 'tolak'" class="rounded-xl bg-red-600 px-4 text-xs font-bold text-white">Tolak</button>
         </div>
         <div class="mt-4">{{ $daftar->links() }}</div>
@@ -107,7 +107,7 @@
                     <div class="mt-6 border-t border-slate-100 pt-5">
                         <form method="POST" action="{{ route('admin.alumni.setujui', $p) }}" class="space-y-3">
                             @csrf
-                            <textarea name="catatan_internal" rows="2" placeholder="Catatan internal (opsional, tidak terlihat alumni)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">{{ old('catatan_internal', $p->catatan_internal) }}</textarea>
+                            <textarea name="catatan_internal" aria-label="Catatan internal" rows="2" placeholder="Catatan internal (opsional, tidak terlihat alumni)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">{{ old('catatan_internal', $p->catatan_internal) }}</textarea>
                             <div class="flex gap-2">
                                 <button class="flex-1 rounded-full bg-emerald-700 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Setujui</button>
                                 <button type="button" @click="tolak = !tolak" class="flex-1 rounded-full border border-red-200 py-2.5 text-sm font-bold text-red-700 hover:bg-red-50">Tolak</button>
@@ -120,7 +120,7 @@
                                     <button type="button" @click="$refs.alasan.value = @js($alasan)" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200">{{ $alasan }}</button>
                                 @endforeach
                             </div>
-                            <textarea x-ref="alasan" name="alasan_penolakan" rows="2" required placeholder="Alasan penolakan (dikirim ke alumni)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">{{ old('alasan_penolakan') }}</textarea>
+                            <textarea x-ref="alasan" name="alasan_penolakan" aria-label="Alasan penolakan" rows="2" required placeholder="Alasan penolakan (dikirim ke alumni)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">{{ old('alasan_penolakan') }}</textarea>
                             @error('alasan_penolakan')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
                             <button class="w-full rounded-full bg-red-600 py-2.5 text-sm font-bold text-white">Konfirmasi Penolakan</button>
                         </form>

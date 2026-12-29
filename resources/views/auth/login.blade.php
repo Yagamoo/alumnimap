@@ -141,11 +141,11 @@
 
                         <div class="grid gap-3 sm:grid-cols-2">
                             <a href="{{ route('register.alumni') }}"
-                               class="flex items-center justify-center gap-2 rounded-xl border border-purple-200 bg-purple-50/60 py-3.5 text-[15px] font-semibold text-purple-900 transition hover:bg-purple-100">
+                               class="flex items-center justify-center gap-2 rounded-xl border px-2 text-center border-purple-200 bg-purple-50/60 py-3.5 text-sm font-semibold text-purple-900 transition hover:bg-purple-100">
                                 <x-icon name="graduation-cap" class="size-5" /> Daftar sebagai Alumni
                             </a>
                             <a href="{{ route('register.masyarakat') }}"
-                               class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3.5 text-[15px] font-semibold text-slate-700 transition hover:bg-slate-50">
+                               class="flex items-center justify-center gap-2 rounded-xl border px-2 text-center border-slate-200 bg-white py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                                 <x-icon name="user-plus" class="size-5" /> Daftar Masyarakat Umum
                             </a>
                         </div>

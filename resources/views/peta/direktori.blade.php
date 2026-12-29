@@ -6,8 +6,8 @@
     <p class="mt-1 text-slate-500">Seluruh usaha terverifikasi alumni AMIKOM Yogyakarta.</p>
 
     <form method="GET" class="my-6 flex flex-wrap gap-2">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari usaha atau produk…" class="min-w-52 flex-1 rounded-full border border-slate-200 px-5 py-2.5 text-sm">
-        <select name="klaster" class="rounded-full border border-slate-200 px-4 py-2.5 text-sm">
+        <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari usaha atau produk" placeholder="Cari usaha atau produk…" class="min-w-52 flex-1 rounded-full border border-slate-200 px-5 py-2.5 text-sm">
+        <select name="klaster" aria-label="Klaster" class="rounded-full border border-slate-200 px-4 py-2.5 text-sm">
             <option value="">Semua klaster</option>
             @foreach ($klaster as $k)<option value="{{ $k->slug }}" @selected(request('klaster') === $k->slug)>{{ $k->nama_kategori }}</option>@endforeach
         </select>

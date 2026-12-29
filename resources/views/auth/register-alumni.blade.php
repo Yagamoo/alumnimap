@@ -156,7 +156,7 @@
                             'sub' => 'Dokumen autentikasi keabsahan data alumni AMIKOM', 'langkah' => 'Langkah 3 dari 3', 'solid' => true,
                         ])
 
-                        <input x-ref="input" id="ijazah" name="ijazah" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                        <input x-ref="input" id="ijazah" name="ijazah" aria-label="Berkas ijazah atau SKL" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
                                class="sr-only" @change="change" required>
                         <noscript><style>#ijazah { position: static; width: auto; height: auto; margin-top: 1.5rem; clip-path: none; }</style></noscript>
 
