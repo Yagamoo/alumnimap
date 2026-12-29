@@ -213,7 +213,7 @@ export function petaPublik(cfg) {
         galat: '',
         gpsPesan: '',
         terpilih: null,
-        panel: true,
+        panel: '', // 'filter' atau 'daftar'; hanya berlaku di HP dan tablet
         _peta: null,
         _cluster: null,
         _marker: {},
@@ -243,6 +243,14 @@ export function petaPublik(cfg) {
             L.tileLayer(OSM.url, OSM.opsi).addTo(this._peta);
             this._cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50 });
             this._peta.addLayer(this._cluster);
+        },
+
+        bukaPanel(nama) {
+            this.panel = this.panel === nama ? '' : nama;
+        },
+
+        get jumlahFilter() {
+            return [this.klaster, this.provinsi, this.unggulan, this.lokasi].filter(Boolean).length;
         },
 
         cariTunda() {
@@ -325,6 +333,10 @@ export function petaPublik(cfg) {
             const m = this._marker[b.id];
             m?.setIcon(this.ikonPin(b, true));
             if (dariDaftar && m) {
+                if (this.panel) {
+                    this.panel = '';
+                    this.$nextTick(() => this.$refs.bingkai.scrollIntoView({ block: 'nearest' }));
+                }
                 this._peta.once('moveend', () => this._cluster.zoomToShowLayer(m, () => m.openPopup()));
                 this._peta.setView([b.lat, b.lng], Math.max(this._peta.getZoom(), 16));
             }

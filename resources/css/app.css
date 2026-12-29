@@ -7,7 +7,13 @@
 
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    /* Sedikit lebih gelap dari bawaan Tailwind, supaya teks abu-abu tetap 4,5 : 1 di latar abu-abu muda. */
+    --color-slate-500: oklch(52% 0.046 257.417);
     /* Warna utama AlumniMap = purple-900 (#581C87) bawaan Tailwind */
+}
+
+@layer base {
+    ::placeholder { color: var(--color-slate-500); opacity: 1; }
 }
 
 [x-cloak] { display: none !important; }

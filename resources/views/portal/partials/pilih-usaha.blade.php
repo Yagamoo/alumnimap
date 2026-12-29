@@ -1,6 +1,6 @@
 {{-- Pemilih usaha + alasan jika katalognya hanya bisa dilihat. Butuh: $daftar, $usaha, $terkunci, $rute. --}}
 @if ($daftar->isEmpty())
-    <p class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400">Belum ada usaha. Tambahkan usaha dan tunggu verifikasi admin DAK terlebih dahulu.</p>
+    <p class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-500">Belum ada usaha. Tambahkan usaha dan tunggu verifikasi admin DAK terlebih dahulu.</p>
 @else
     <nav class="no-scrollbar mb-4 flex gap-2 overflow-x-auto" aria-label="Pilih usaha">
         @foreach ($daftar as $b)

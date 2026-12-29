@@ -35,14 +35,14 @@
                     <x-ui.status :status="$b->status_verifikasi" />
                 </div>
             @empty
-                <p class="p-8 text-center text-sm text-slate-400">Tidak ada data.</p>
+                <p class="p-8 text-center text-sm text-slate-500">Tidak ada data.</p>
             @endforelse
         </div>
         @error('ids')<p class="mt-2 text-xs text-red-600">{{ $message }}</p>@enderror
         @error('alasan_penolakan')<p class="mt-2 text-xs text-red-600">{{ $message }}</p>@enderror
         <div class="mt-3 flex flex-wrap items-center gap-2" x-show="pilih.length" x-cloak>
             <span class="text-xs text-slate-500" x-text="pilih.length + ' dipilih'"></span>
-            <button type="submit" @click="$refs.aksi.value = 'setujui'" class="rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Setujui Terpilih</button>
+            <button type="submit" @click="$refs.aksi.value = 'setujui'" class="rounded-full bg-emerald-700 px-4 py-2 text-xs font-bold text-white">Setujui Terpilih</button>
             <button type="button" @click="tolak = !tolak" class="rounded-full border border-red-200 px-4 py-2 text-xs font-bold text-red-700">Tolak Terpilih</button>
         </div>
         <div x-show="tolak && pilih.length" x-cloak class="mt-2 flex gap-2">
@@ -68,7 +68,7 @@
 
                 <dl class="mt-5 grid grid-cols-2 gap-4 text-sm">
                     @foreach ([['Alamat', $b->alamat_lengkap], ['Kota / Provinsi', trim($b->kota_kabupaten.', '.$b->provinsi, ', ')], ['WhatsApp', $b->kontak_bisnis], ['Email', $b->email_bisnis], ['Jam Operasional', $b->jam_operasional], ['Koordinat', $b->latitude ? $b->latitude.', '.$b->longitude : null]] as [$k, $v])
-                        <div><dt class="text-xs font-semibold uppercase text-slate-400">{{ $k }}</dt><dd class="font-semibold text-slate-800">{{ $v ?: '-' }}</dd></div>
+                        <div><dt class="text-xs font-semibold uppercase text-slate-500">{{ $k }}</dt><dd class="font-semibold text-slate-800">{{ $v ?: '-' }}</dd></div>
                     @endforeach
                 </dl>
 
@@ -103,7 +103,7 @@
                             @csrf
                             <textarea name="catatan_internal" rows="2" placeholder="Catatan internal (opsional)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">{{ old('catatan_internal', $b->catatan_internal) }}</textarea>
                             <div class="flex gap-2">
-                                <button class="flex-1 rounded-full bg-emerald-600 py-2.5 text-sm font-bold text-white">Setujui</button>
+                                <button class="flex-1 rounded-full bg-emerald-700 py-2.5 text-sm font-bold text-white">Setujui</button>
                                 <button type="button" @click="tolak = !tolak" class="flex-1 rounded-full border border-red-200 py-2.5 text-sm font-bold text-red-700">Tolak</button>
                             </div>
                         </form>
@@ -121,7 +121,7 @@
                 @endif
             </div>
         @else
-            <div class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400">Pilih usaha dari daftar untuk melihat detail.</div>
+            <div class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-500">Pilih usaha dari daftar untuk melihat detail.</div>
         @endif
     </div>
 </div>

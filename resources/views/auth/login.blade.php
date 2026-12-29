@@ -87,11 +87,11 @@
                             <div>
                                 <label for="login" class="text-sm font-semibold text-slate-800">NIM atau Email</label>
                                 <div class="relative mt-2">
-                                    <x-icon name="user-circle" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
+                                    <x-icon name="user-circle" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-500" />
                                     <input id="login" name="login" type="text" value="{{ old('login') }}" required autofocus autocomplete="username"
                                            placeholder="Contoh: 21.11.4567 atau nama@email.com"
                                            @class([
-                                               'w-full rounded-xl border bg-slate-50 py-3.5 pl-12 pr-4 text-[15px] text-slate-900 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-400',
+                                               'w-full rounded-xl border bg-slate-50 py-3.5 pl-12 pr-4 text-[15px] text-slate-900 placeholder:text-slate-500 transition focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-400',
                                                'border-red-300' => $errors->has('login'),
                                                'border-slate-300' => ! $errors->has('login'),
                                            ])>
@@ -105,15 +105,15 @@
                                     <a href="{{ route('password.request') }}" class="text-xs font-semibold text-purple-800 hover:text-purple-950">Lupa Kata Sandi?</a>
                                 </div>
                                 <div class="relative mt-2">
-                                    <x-icon name="lock" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
+                                    <x-icon name="lock" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-500" />
                                     <input id="password" name="password" :type="show ? 'text' : 'password'" type="password" required autocomplete="current-password"
                                            placeholder="Masukkan kata sandi portal Anda"
                                            @class([
-                                               'w-full rounded-xl border bg-slate-50 py-3.5 pl-12 pr-12 text-[15px] text-slate-900 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-400',
+                                               'w-full rounded-xl border bg-slate-50 py-3.5 pl-12 pr-12 text-[15px] text-slate-900 placeholder:text-slate-500 transition focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-400',
                                                'border-red-300' => $errors->has('password'),
                                                'border-slate-300' => ! $errors->has('password'),
                                            ])>
-                                    <button type="button" @click="show = !show" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                                    <button type="button" @click="show = !show" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
                                             :aria-label="show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'">
                                         <x-icon name="eye" class="size-5" x-show="!show" />
                                         <x-icon name="eye-off" class="size-5" x-show="show" x-cloak />

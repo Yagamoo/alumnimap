@@ -53,19 +53,19 @@
                         <x-form.input name="nama" label="Nama Lengkap" icon="user" required placeholder="Contoh: Siti Rahmawati" autocomplete="name" />
 
                         <div>
-                            <label for="no_telp" class="mb-2 block text-sm font-semibold text-slate-800">Nomor Telepon / WhatsApp <span class="text-red-500">*</span></label>
+                            <label for="no_telp" class="mb-2 block text-sm font-semibold text-slate-800">Nomor Telepon / WhatsApp <span class="text-red-600">*</span></label>
                             <div @class(['flex overflow-hidden rounded-xl border bg-slate-100 transition focus-within:border-purple-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-purple-100', 'border-red-300' => $errors->has('no_telp'), 'border-transparent' => ! $errors->has('no_telp')])>
                                 <span class="flex items-center border-r border-slate-200 bg-slate-200/60 px-4 text-sm font-medium text-slate-600">+62</span>
                                 <input id="no_telp" name="no_telp" type="tel" inputmode="tel" required autocomplete="tel-national"
                                        value="{{ preg_replace('/^\+?62[\s-]*/', '', (string) old('no_telp')) }}" placeholder="812-3456-7890"
-                                       class="w-full border-0 bg-transparent px-4 py-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0">
+                                       class="w-full border-0 bg-transparent px-4 py-3.5 text-[15px] text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-0">
                             </div>
                             <x-form.error name="no_telp" />
                         </div>
                     </div>
 
                     <fieldset class="mt-5">
-                        <legend class="mb-2 text-sm font-semibold text-slate-800">Jenis Kelamin <span class="text-red-500">*</span></legend>
+                        <legend class="mb-2 text-sm font-semibold text-slate-800">Jenis Kelamin <span class="text-red-600">*</span></legend>
                         <div class="grid gap-3 sm:grid-cols-2">
                             @foreach (['L' => 'Laki-laki', 'P' => 'Perempuan'] as $nilai => $label)
                                 <label class="group flex cursor-pointer items-center gap-3 rounded-xl border border-transparent bg-slate-100 px-4 py-3.5 text-[15px] text-slate-700 transition has-[:checked]:border-purple-400 has-[:checked]:bg-purple-50 has-[:checked]:text-purple-900">

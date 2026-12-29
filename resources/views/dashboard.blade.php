@@ -19,7 +19,7 @@
 
         @if ($terkunci && ! $ditolak)
             <div class="mt-8 flex gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5">
-                <x-icon name="clock" class="mt-0.5 size-6 shrink-0 text-amber-600" />
+                <x-icon name="clock" class="mt-0.5 size-6 shrink-0 text-amber-700" />
                 <div>
                     <h2 class="font-bold text-amber-900">Menunggu verifikasi ijazah</h2>
                     <p class="mt-1 text-sm leading-relaxed text-amber-800">Admin DAK akan memeriksa berkas Anda. Selama menunggu, Anda sudah bisa menjelajahi direktori, tetapi fitur pendaftaran dan pengelolaan usaha masih terkunci.</p>

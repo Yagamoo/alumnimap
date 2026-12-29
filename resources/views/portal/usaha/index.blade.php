@@ -47,7 +47,7 @@
         </div>
     </article>
 @empty
-    <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400">Belum ada usaha pada tab ini.</p>
+    <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-500">Belum ada usaha pada tab ini.</p>
 @endforelse
 
 <div x-show="hapus" x-cloak class="fixed inset-0 z-[60] grid place-items-center bg-slate-900/50 p-4">

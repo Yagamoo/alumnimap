@@ -6,7 +6,7 @@
         <img src="{{ $url }}" alt="Foto {{ $produk->nama_produk }}" class="absolute inset-0 size-full object-cover" loading="lazy"
              @if ($galeri && count($foto) > 1) x-show="i === {{ $loop->index }}" @if (! $loop->first) x-cloak @endif @endif>
     @empty
-        <div class="grid size-full place-items-center text-slate-400" role="img" aria-label="Belum ada foto">
+        <div class="grid size-full place-items-center text-slate-500" role="img" aria-label="Belum ada foto">
             <x-icon name="image" class="size-8 max-w-[60%]" />
             @if ($galeri)<span class="absolute bottom-3 text-xs">Belum ada foto</span>@endif
         </div>

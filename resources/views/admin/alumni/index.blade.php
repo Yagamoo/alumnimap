@@ -44,7 +44,7 @@
                     <x-ui.status :status="$a->status_verifikasi" />
                 </div>
             @empty
-                <p class="p-8 text-center text-sm text-slate-400">Tidak ada data.</p>
+                <p class="p-8 text-center text-sm text-slate-500">Tidak ada data.</p>
             @endforelse
         </div>
 
@@ -53,7 +53,7 @@
 
         <div class="mt-3 flex flex-wrap items-center gap-2" x-show="pilih.length" x-cloak>
             <span class="text-xs text-slate-500" x-text="pilih.length + ' dipilih'"></span>
-            <button type="submit" @click="$refs.aksi.value = 'setujui'" class="rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Setujui Terpilih</button>
+            <button type="submit" @click="$refs.aksi.value = 'setujui'" class="rounded-full bg-emerald-700 px-4 py-2 text-xs font-bold text-white">Setujui Terpilih</button>
             <button type="button" @click="tolak = !tolak" class="rounded-full border border-red-200 px-4 py-2 text-xs font-bold text-red-700">Tolak Terpilih</button>
         </div>
         <div x-show="tolak && pilih.length" x-cloak class="mt-2 flex gap-2">
@@ -77,7 +77,7 @@
                 </div>
                 <dl class="mt-5 grid grid-cols-2 gap-4 text-sm">
                     @foreach ([['NIM', $p->nim], ['Jenjang', $p->jenjang], ['Program Studi', $p->prodi], ['WhatsApp', $p->no_wa], ['Tahun Masuk', $p->tahun_masuk], ['Tahun Lulus', $p->tahun_lulus]] as [$k, $v])
-                        <div><dt class="text-xs font-semibold uppercase text-slate-400">{{ $k }}</dt><dd class="font-semibold text-slate-800">{{ $v ?: '-' }}</dd></div>
+                        <div><dt class="text-xs font-semibold uppercase text-slate-500">{{ $k }}</dt><dd class="font-semibold text-slate-800">{{ $v ?: '-' }}</dd></div>
                     @endforeach
                 </dl>
 
@@ -100,7 +100,7 @@
                     <p class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800"><b>Alasan penolakan:</b> {{ $p->alasan_penolakan }}</p>
                 @endif
                 @if ($p->verified_at)
-                    <p class="mt-3 text-xs text-slate-400">Diputuskan {{ $p->verified_at->translatedFormat('d M Y H:i') }} oleh {{ $p->verifier?->display_name ?? 'admin' }}</p>
+                    <p class="mt-3 text-xs text-slate-500">Diputuskan {{ $p->verified_at->translatedFormat('d M Y H:i') }} oleh {{ $p->verifier?->display_name ?? 'admin' }}</p>
                 @endif
 
                 @if ($p->status_verifikasi === 'pending')
@@ -109,7 +109,7 @@
                             @csrf
                             <textarea name="catatan_internal" rows="2" placeholder="Catatan internal (opsional, tidak terlihat alumni)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">{{ old('catatan_internal', $p->catatan_internal) }}</textarea>
                             <div class="flex gap-2">
-                                <button class="flex-1 rounded-full bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Setujui</button>
+                                <button class="flex-1 rounded-full bg-emerald-700 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Setujui</button>
                                 <button type="button" @click="tolak = !tolak" class="flex-1 rounded-full border border-red-200 py-2.5 text-sm font-bold text-red-700 hover:bg-red-50">Tolak</button>
                             </div>
                         </form>
@@ -128,7 +128,7 @@
                 @endif
             </div>
         @else
-            <div class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400">Pilih alumni dari daftar untuk melihat detail.</div>
+            <div class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-500">Pilih alumni dari daftar untuk melihat detail.</div>
         @endif
     </div>
 </div>

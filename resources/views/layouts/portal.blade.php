@@ -65,7 +65,7 @@
                 </a>
                 @include('partials.lonceng')
             </div>
-            <p class="px-5 pb-1 pt-5 text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ $admin ? 'Admin DAK' : 'Portal Alumni' }}</p>
+            <p class="px-5 pb-1 pt-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ $admin ? 'Admin DAK' : 'Portal Alumni' }}</p>
             <nav class="flex-1 space-y-1 overflow-y-auto px-3">
                 @foreach ($menu as [$label, $url, $ikon, $pola, $badge])
                     <a href="{{ $url }}" @class([

@@ -76,7 +76,7 @@
                 </tr>
             @endif
         @empty
-            <tr><td colspan="4" class="p-8 text-center text-slate-400">Tidak ada data.</td></tr>
+            <tr><td colspan="4" class="p-8 text-center text-slate-500">Tidak ada data.</td></tr>
         @endforelse
         </tbody>
     </table>

@@ -57,7 +57,7 @@
             @foreach ($produk->fotoProducts as $f)
                 <div>
                     @if ($f->url())<img src="{{ $f->url() }}" alt="Foto {{ $loop->iteration }}" class="aspect-square w-full rounded-xl object-cover">
-                    @else<div class="grid aspect-square place-items-center rounded-xl bg-slate-100 text-center text-xs text-slate-400">Berkas tidak ada</div>@endif
+                    @else<div class="grid aspect-square place-items-center rounded-xl bg-slate-100 text-center text-xs text-slate-500">Berkas tidak ada</div>@endif
                     <form method="POST" action="{{ route('portal.produk.foto.destroy', [$produk, $f]) }}" onsubmit="return confirm('Hapus foto ini?')" class="mt-1 text-center">@csrf @method('DELETE')
                         <button class="text-xs font-bold text-red-700" aria-label="Hapus foto {{ $loop->iteration }}">Hapus</button></form>
                 </div>

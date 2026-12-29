@@ -50,7 +50,7 @@
             <h2 class="font-bold text-slate-900">Ringkasan</h2>
             <ul class="space-y-2 text-sm">
                 @foreach ($items as $i)
-                    <li class="flex justify-between gap-3"><span class="min-w-0 break-words text-slate-600">{{ $i->product->nama_produk }} <span class="text-slate-400">× {{ $i->jumlah }}</span></span><span class="shrink-0 font-semibold text-slate-800">{{ \App\Support\Rupiah::format($i->subtotal()) }}</span></li>
+                    <li class="flex justify-between gap-3"><span class="min-w-0 break-words text-slate-600">{{ $i->product->nama_produk }} <span class="text-slate-500">× {{ $i->jumlah }}</span></span><span class="shrink-0 font-semibold text-slate-800">{{ \App\Support\Rupiah::format($i->subtotal()) }}</span></li>
                 @endforeach
             </ul>
             <div class="border-t border-slate-100 pt-4"><label class="{{ $label }}" for="kode_promo">Kode Voucher</label>

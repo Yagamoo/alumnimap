@@ -12,14 +12,14 @@
                     <p class="break-words text-xs text-slate-500">{{ $p->business->nama_usaha }} · {{ $p->created_at->translatedFormat('d M Y H:i') }}</p></div>
                 <div class="flex flex-wrap gap-1.5"><x-ui.status :status="'pesanan_'.$p->status_pesanan" />@foreach ($p->masalahTerbuka->pluck('jenis')->unique() as $jenis)<x-ui.status :status="$jenis" />@endforeach</div>
             </div>
-            <p class="mt-3 break-words text-sm text-slate-600">{{ $p->items->first()?->nama_produk }}@if ($p->items->count() > 1) <span class="text-slate-400">dan {{ $p->items->count() - 1 }} barang lain</span>@endif</p>
+            <p class="mt-3 break-words text-sm text-slate-600">{{ $p->items->first()?->nama_produk }}@if ($p->items->count() > 1) <span class="text-slate-500">dan {{ $p->items->count() - 1 }} barang lain</span>@endif</p>
             <div class="mt-1 flex items-end justify-between gap-3 text-sm">
                 <p class="min-w-0 break-words text-xs text-slate-500">{{ $p->nama_pembeli }} · {{ $p->metode_penyerahan === 'kurir' ? 'Kirim lewat kurir' : 'Ambil di tempat' }}</p>
                 <b class="shrink-0 text-slate-900">{{ \App\Support\Rupiah::format($p->total_bayar) }}</b>
             </div>
         </a></li>
     @empty
-        <li class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">Belum ada pesanan di sini.</li>
+        <li class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Belum ada pesanan di sini.</li>
     @endforelse
 </ul>
 <div class="mt-4">{{ $pesanan->links() }}</div>

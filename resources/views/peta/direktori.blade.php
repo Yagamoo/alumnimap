@@ -26,11 +26,11 @@
                 <div class="p-4">
                     <h2 class="truncate font-bold text-slate-900">{{ $b->nama_usaha }}</h2>
                     <p class="text-xs text-slate-500">{{ $b->category?->nama_kategori }} · {{ $b->kota_kabupaten }}</p>
-                    <p class="mt-2 text-xs text-slate-600">@if ($b->reviews_count)<span class="font-semibold text-amber-600">★ {{ number_format($b->reviews_avg_rating, 1) }}</span> ({{ $b->reviews_count }})@else Belum ada ulasan @endif</p>
+                    <p class="mt-2 text-xs text-slate-600">@if ($b->reviews_count)<span class="font-semibold text-amber-700">★ {{ number_format($b->reviews_avg_rating, 1) }}</span> ({{ $b->reviews_count }})@else Belum ada ulasan @endif</p>
                 </div>
             </a>
         @empty
-            <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400">Tidak ada usaha yang cocok.</p>
+            <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-500">Tidak ada usaha yang cocok.</p>
         @endforelse
     </div>
     <div class="mt-8">{{ $usaha->links() }}</div>

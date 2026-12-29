@@ -46,7 +46,7 @@
         @endif
     </article>
 @empty
-    <p class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">Tidak ada laporan.</p>
+    <p class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Tidak ada laporan.</p>
 @endforelse
 </div>
 <div class="mt-4">{{ $daftar->links() }}</div>

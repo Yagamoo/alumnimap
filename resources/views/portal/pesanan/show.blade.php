@@ -21,7 +21,7 @@
             <ol class="grid grid-cols-4 gap-2 text-center text-xs">
                 @foreach ($langkah as $i => $l)
                     <li><span @class(['mb-1.5 block h-1.5 rounded-full', 'bg-purple-800' => $i <= $sampai, 'bg-slate-200' => $i > $sampai])></span>
-                        <span @class(['block font-semibold', 'text-slate-900' => $i <= $sampai, 'text-slate-400' => $i > $sampai])>{{ $namaLangkah[$l] }}</span>
+                        <span @class(['block font-semibold', 'text-slate-900' => $i <= $sampai, 'text-slate-500' => $i > $sampai])>{{ $namaLangkah[$l] }}</span>
                         @if ($l !== 'baru' && ($waktu = $pesanan->{"{$l}_at"}))<span class="block text-slate-500">{{ $waktu->translatedFormat('d M H:i') }}</span>@endif</li>
                 @endforeach
             </ol>

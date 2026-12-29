@@ -23,10 +23,10 @@
                 <td class="px-4 py-3">{{ $l->user?->display_name ?? 'Sistem' }}</td>
                 <td class="px-4 py-3 font-semibold text-slate-800">{{ $l->meta()[0] }}</td>
                 <td class="px-4 py-3 text-slate-600">{{ $l->keterangan }}</td>
-                <td class="px-4 py-3 font-mono text-xs text-slate-400">{{ $l->ip_address }}</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ $l->ip_address }}</td>
             </tr>
         @empty
-            <tr><td colspan="5" class="p-8 text-center text-slate-400">Belum ada catatan.</td></tr>
+            <tr><td colspan="5" class="p-8 text-center text-slate-500">Belum ada catatan.</td></tr>
         @endforelse
         </tbody>
     </table>

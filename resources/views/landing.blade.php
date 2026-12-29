@@ -35,21 +35,21 @@
                       class="mx-auto mt-9 flex max-w-3xl flex-col gap-2 rounded-3xl border border-slate-200 bg-white p-2 shadow-xl shadow-purple-900/5 md:flex-row md:items-center md:rounded-full">
                     <label class="relative flex flex-1 items-center">
                         <span class="sr-only">Cari nama usaha</span>
-                        <x-icon name="search" class="pointer-events-none absolute left-4 size-4 text-slate-400" />
+                        <x-icon name="search" class="pointer-events-none absolute left-4 size-4 text-slate-500" />
                         <input type="search" name="q" placeholder="Cari nama usaha, produk, atau layanan…"
-                               class="w-full rounded-full border-0 bg-transparent py-3 pl-11 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0">
+                               class="w-full rounded-full border-0 bg-transparent py-3 pl-11 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-0">
                     </label>
                     <span class="hidden h-6 w-px bg-slate-200 md:block"></span>
                     <label class="relative flex items-center md:w-44">
                         <span class="sr-only">Klaster</span>
-                        <x-icon name="layers" class="pointer-events-none absolute left-4 size-4 text-slate-400" />
+                        <x-icon name="layers" class="pointer-events-none absolute left-4 size-4 text-slate-500" />
                         <select name="klaster" class="w-full appearance-none rounded-full border-0 bg-transparent py-3 pl-10 pr-8 text-sm font-medium text-slate-700 focus:outline-none focus:ring-0">
                             <option value="">Semua Klaster</option>
                             @foreach ($kategori as $k)
                                 <option value="{{ $k->slug }}">{{ $k->nama_kategori }}</option>
                             @endforeach
                         </select>
-                        <x-icon name="chevron-down" class="pointer-events-none absolute right-3 size-4 text-slate-400" />
+                        <x-icon name="chevron-down" class="pointer-events-none absolute right-3 size-4 text-slate-500" />
                     </label>
                     <span class="hidden h-6 w-px bg-slate-200 md:block"></span>
                     <label class="relative flex items-center md:w-44">
@@ -61,7 +61,7 @@
                                 <option value="{{ $p }}" @selected($p === 'DI Yogyakarta')>{{ $p }}</option>
                             @endforeach
                         </select>
-                        <x-icon name="chevron-down" class="pointer-events-none absolute right-3 size-4 text-slate-400" />
+                        <x-icon name="chevron-down" class="pointer-events-none absolute right-3 size-4 text-slate-500" />
                     </label>
                     <button class="inline-flex items-center justify-center gap-2 rounded-full bg-purple-900 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-purple-900/25 transition hover:bg-purple-800">
                         <x-icon name="map-pin" class="size-4" /> Cari di Peta
@@ -69,7 +69,7 @@
                 </form>
 
                 <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
-                    <span class="text-slate-400">Coba cari:</span>
+                    <span class="text-slate-500">Coba cari:</span>
                     @foreach ($tagUsaha as [$tag, $warna])
                         <a href="{{ route('peta', ['q' => $tag]) }}"
                            class="inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 font-medium transition hover:shadow-sm"
@@ -141,8 +141,8 @@
                                 </p>
                                 <p class="mt-0.5 flex items-center gap-1 text-[11px]">
                                     <x-icon name="star" class="size-3 fill-amber-400 text-amber-400" />
-                                    <span class="font-semibold text-amber-600">{{ number_format($sorot->reviews_avg_rating ?? 0, 1) }} ({{ $sorot->reviews_count }} ulasan)</span>
-                                    <span class="text-slate-400">• {{ number_format($sorot->jarakDariKampus(), 1, ',', '.') }} km dari kampus</span>
+                                    <span class="font-semibold text-amber-700">{{ number_format($sorot->reviews_avg_rating ?? 0, 1) }} ({{ $sorot->reviews_count }} ulasan)</span>
+                                    <span class="text-slate-500">• {{ number_format($sorot->jarakDariKampus(), 1, ',', '.') }} km dari kampus</span>
                                 </p>
                             </div>
                             <a href="{{ $sorot->getDirectionsLink() }}" target="_blank" rel="noopener"
@@ -161,8 +161,8 @@
         $statKartu = [
             ['shield-check', '#7C3AED', $stat['usaha'], 'Usaha Terverifikasi', 'Sudah diperiksa dan disetujui admin DAK.'],
             ['map-pin', '#2563EB', $stat['provinsi'], 'Provinsi di Indonesia', 'Lokasi usaha alumni yang tampil di peta.'],
-            ['layers', '#059669', $stat['klaster'], 'Klaster Usaha', 'Bidang yang sudah diisi usaha alumni.'],
-            ['shopping-bag', '#D97706', $stat['produk'], 'Produk Aktif', 'Produk yang ditawarkan usaha terverifikasi.'],
+            ['layers', '#047857', $stat['klaster'], 'Klaster Usaha', 'Bidang yang sudah diisi usaha alumni.'],
+            ['shopping-bag', '#B45309', $stat['produk'], 'Produk Aktif', 'Produk yang ditawarkan usaha terverifikasi.'],
         ];
     @endphp
     <section class="border-y border-slate-100 bg-white py-14">
@@ -229,9 +229,9 @@
     @php
         $fitur = [
             ['crosshair', '#7C3AED', 'Peta Usaha Alumni', 'Lihat lokasi usaha alumni di peta dan buka petunjuk arahnya di Google Maps.'],
-            ['circle-check', '#059669', 'Alumni Diverifikasi', 'Ijazah atau SKL diperiksa manual oleh admin DAK.'],
+            ['circle-check', '#047857', 'Alumni Diverifikasi', 'Ijazah atau SKL diperiksa manual oleh admin DAK.'],
             ['network', '#DB2777', 'Forum B2B', 'Ruang diskusi alumni. Membaca perlu login, menulis khusus alumni terverifikasi.', route('forum.index'), 'Buka forum'],
-            ['cart', '#D97706', 'Katalog & Transaksi', 'Beli produk alumni lewat keranjang. Pembayaran diproses lewat Midtrans.'],
+            ['cart', '#B45309', 'Katalog & Transaksi', 'Beli produk alumni lewat keranjang. Pembayaran diproses lewat Midtrans.'],
         ];
     @endphp
     <section class="py-20">

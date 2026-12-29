@@ -96,7 +96,7 @@
             <div><label class="{{ $label }}" for="slogan">Slogan</label><input id="slogan" name="slogan" value="{{ $v('slogan') }}" maxlength="150" class="{{ $input }}"></div>
             <div><label class="{{ $label }}" for="deskripsi">Deskripsi Usaha</label>
                 <textarea id="deskripsi" name="deskripsi" rows="5" maxlength="2000" x-model="deskripsi" class="{{ $input }}"></textarea>
-                <p class="mt-1 text-right text-xs text-slate-400"><span x-text="deskripsi.length"></span>/2000 · minimal 30 karakter untuk diajukan</p></div>
+                <p class="mt-1 text-right text-xs text-slate-500"><span x-text="deskripsi.length"></span>/2000 · minimal 30 karakter untuk diajukan</p></div>
 
             <div>
                 <label class="{{ $label }}">Tag Layanan (maks. 8)</label>
@@ -177,7 +177,7 @@
                                     <input type="time" :name="`jadwal[${h}][buka]`" x-model="j.buka" class="rounded-lg border-slate-200 px-2 py-1 text-sm"> –
                                     <input type="time" :name="`jadwal[${h}][tutup]`" x-model="j.tutup" class="rounded-lg border-slate-200 px-2 py-1 text-sm"> WIB</div>
                             </template>
-                            <span x-show="!j.aktif" class="text-xs text-slate-400">Tutup</span>
+                            <span x-show="!j.aktif" class="text-xs text-slate-500">Tutup</span>
                         </div>
                     </template>
                 </div>

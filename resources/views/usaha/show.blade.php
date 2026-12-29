@@ -37,7 +37,7 @@
                     <p class="mt-1 text-sm text-slate-600">
                         <span class="font-semibold" style="color: {{ $warna }}">{{ $usaha->category?->nama_kategori }}</span> ·
                         {{ $usaha->kota_kabupaten }}{{ $usaha->provinsi ? ', '.$usaha->provinsi : '' }}
-                        @if ($rata) · <span class="font-semibold text-amber-600">★ {{ number_format($rata, 1) }}</span> ({{ $jumlah }} ulasan)@endif
+                        @if ($rata) · <span class="font-semibold text-amber-700">★ {{ number_format($rata, 1) }}</span> ({{ $jumlah }} ulasan)@endif
                     </p>
                     <span @class(['mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold', 'bg-emerald-50 text-emerald-700' => $buka['buka'], 'bg-slate-100 text-slate-600' => ! $buka['buka']])>
                         <x-icon name="clock" class="size-3.5" /> {{ $buka['teks'] }}</span>
@@ -59,7 +59,7 @@
                     @if ($usaha->tags)<div class="mt-4 flex flex-wrap gap-2">@foreach ($usaha->tags as $t)<a href="{{ route('peta', ['q' => $t]) }}" class="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-900">#{{ $t }}</a>@endforeach</div>@endif
                     <dl class="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
                         @foreach ([['Bentuk Usaha', $usaha->bentuk_usaha], ['Berdiri', $usaha->tahun_berdiri], ['Karyawan', $usaha->jumlah_karyawan ? config('amikom.jumlah_karyawan.'.$usaha->jumlah_karyawan) : null]] as [$k, $v])
-                            @if ($v)<div><dt class="text-xs font-semibold uppercase text-slate-400">{{ $k }}</dt><dd class="font-semibold text-slate-800">{{ $v }}</dd></div>@endif
+                            @if ($v)<div><dt class="text-xs font-semibold uppercase text-slate-500">{{ $k }}</dt><dd class="font-semibold text-slate-800">{{ $v }}</dd></div>@endif
                         @endforeach
                     </dl>
                 </section>
@@ -76,7 +76,7 @@
 
                 @if ($produk->isNotEmpty())
                     <section id="produk" class="rounded-2xl border border-slate-200 bg-white p-6">
-                        <h2 class="mb-3 font-bold text-slate-900">Produk & Layanan <span class="font-medium text-slate-400">({{ $produk->count() }})</span></h2>
+                        <h2 class="mb-3 font-bold text-slate-900">Produk & Layanan <span class="font-medium text-slate-500">({{ $produk->count() }})</span></h2>
                         <x-form.error name="jumlah" />
                         <div class="grid gap-4 sm:grid-cols-2">
                             @foreach ($produk as $p)
@@ -109,12 +109,12 @@
                     <h2 class="mb-4 font-bold text-slate-900">Ulasan Pelanggan</h2>
                     @if ($jumlah)
                         <div class="mb-5 flex flex-wrap items-center gap-6">
-                            <div class="text-center"><p class="text-4xl font-extrabold text-slate-900">{{ number_format($rata, 1) }}</p><p class="text-amber-500">{{ str_repeat('★', (int) round($rata)) }}</p><p class="text-xs text-slate-500">{{ $jumlah }} ulasan</p></div>
+                            <div class="text-center"><p class="text-4xl font-extrabold text-slate-900">{{ number_format($rata, 1) }}</p><p class="text-amber-700">{{ str_repeat('★', (int) round($rata)) }}</p><p class="text-xs text-slate-500">{{ $jumlah }} ulasan</p></div>
                             <div class="min-w-48 flex-1 space-y-1">
                                 @foreach ([5, 4, 3, 2, 1] as $r)
                                     <div class="flex items-center gap-2 text-xs"><span class="w-3 text-slate-500">{{ $r }}</span>
                                         <div class="h-2 flex-1 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-amber-400" style="width: {{ ($distribusi[$r] ?? 0) / $jumlah * 100 }}%"></div></div>
-                                        <span class="w-6 text-right text-slate-400">{{ $distribusi[$r] ?? 0 }}</span></div>
+                                        <span class="w-6 text-right text-slate-500">{{ $distribusi[$r] ?? 0 }}</span></div>
                                 @endforeach
                             </div>
                         </div>
@@ -132,7 +132,7 @@
                                     <p class="text-sm font-bold text-slate-800">{{ $ulasanSaya ? 'Ubah ulasan Anda' : 'Tulis ulasan' }}</p>
                                     <div class="flex gap-1" role="radiogroup" aria-label="Rating">
                                         @foreach (range(1, 5) as $i)
-                                            <button type="button" @click="r = {{ $i }}" @mouseenter="h = {{ $i }}" @mouseleave="h = 0" aria-label="{{ $i }} bintang" class="text-3xl leading-none" :class="(h || r) >= {{ $i }} ? 'text-amber-400' : 'text-slate-300'">★</button>
+                                            <button type="button" @click="r = {{ $i }}" @mouseenter="h = {{ $i }}" @mouseleave="h = 0" aria-label="{{ $i }} bintang" class="text-3xl leading-none" :class="(h || r) >= {{ $i }} ? 'text-amber-700' : 'text-slate-500'" x-text="(h || r) >= {{ $i }} ? '★' : '☆'">★</button>
                                         @endforeach
                                     </div>
                                     <input type="hidden" name="rating" :value="r">
@@ -149,12 +149,12 @@
 
                     @forelse ($ulasan as $u)
                         <div class="border-t border-slate-100 py-4 first:border-0">
-                            <div class="flex items-center justify-between"><p class="text-sm font-bold text-slate-900">{{ $u->nama_pengulas }}</p><p class="text-xs text-slate-400">{{ $u->created_at?->diffForHumans() }}</p></div>
-                            <p class="text-sm text-amber-500">{{ str_repeat('★', (int) $u->rating) }}<span class="text-slate-200">{{ str_repeat('★', 5 - (int) $u->rating) }}</span></p>
+                            <div class="flex items-center justify-between"><p class="text-sm font-bold text-slate-900">{{ $u->nama_pengulas }}</p><p class="text-xs text-slate-500">{{ $u->created_at?->diffForHumans() }}</p></div>
+                            <p class="text-sm text-amber-700" role="img" aria-label="{{ (int) $u->rating }} dari 5 bintang">{{ str_repeat('★', (int) $u->rating) }}{{ str_repeat('☆', 5 - (int) $u->rating) }}</p>
                             @if ($u->komentar)<p class="mt-1 text-sm text-slate-600">{{ $u->komentar }}</p>@endif
                         </div>
                     @empty
-                        <p class="py-6 text-center text-sm text-slate-400">Belum ada ulasan.</p>
+                        <p class="py-6 text-center text-sm text-slate-500">Belum ada ulasan.</p>
                     @endforelse
                     {{ $ulasan->links() }}
                 </section>
@@ -166,13 +166,13 @@
                     <h2 class="mb-3 font-bold text-slate-900">Lokasi</h2>
                     @if ($usaha->latitude)<div class="h-48 overflow-hidden rounded-xl border border-slate-200" x-data="petaTampil({ lat: {{ (float) $usaha->latitude }}, lng: {{ (float) $usaha->longitude }}, warna: '{{ $warna }}', ikon: @js($usaha->category?->ikonSvg() ?? '') })"><div x-ref="peta" class="size-full"></div></div>@endif
                     <p class="mt-3 text-sm text-slate-600">{{ $usaha->alamat_lengkap }}</p>
-                    @if ($usaha->latitude)<p class="mt-1 text-xs text-slate-400">{{ number_format($usaha->jarakDariKampus(), 1, ',', '.') }} km dari kampus AMIKOM</p>@endif
+                    @if ($usaha->latitude)<p class="mt-1 text-xs text-slate-500">{{ number_format($usaha->jarakDariKampus(), 1, ',', '.') }} km dari kampus AMIKOM</p>@endif
                 </section>
 
                 <section class="rounded-2xl border border-slate-200 bg-white p-5">
                     <h2 class="mb-3 font-bold text-slate-900">Jam Operasional</h2>
                     @forelse ($jadwal as $g)
-                        <div class="flex justify-between gap-3 py-1 text-sm"><span class="text-slate-600">{{ $g['label'] }}</span><span class="font-semibold {{ $g['jam'] ? 'text-slate-800' : 'text-slate-400' }}">{{ $g['jam'] ?? 'Tutup' }}</span></div>
+                        <div class="flex justify-between gap-3 py-1 text-sm"><span class="text-slate-600">{{ $g['label'] }}</span><span class="font-semibold {{ $g['jam'] ? 'text-slate-800' : 'text-slate-500' }}">{{ $g['jam'] ?? 'Tutup' }}</span></div>
                     @empty
                         <p class="text-sm text-slate-500">{{ $usaha->jam_operasional ?: 'Belum diisi.' }}</p>
                     @endforelse

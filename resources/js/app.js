@@ -28,7 +28,7 @@ Alpine.data('passwordStrength', () => ({
         return ['', 'Lemah', 'Cukup', 'Kuat', 'Sangat Kuat (Aman)'][this.score];
     },
     get labelClass() {
-        return this.score <= 1 ? 'text-red-600' : this.score === 2 ? 'text-amber-600' : 'text-emerald-700';
+        return this.score <= 1 ? 'text-red-600' : this.score === 2 ? 'text-amber-700' : 'text-emerald-700';
     },
     barClass(i) {
         if (this.score < i) return 'bg-slate-200';

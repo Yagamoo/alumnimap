@@ -12,7 +12,7 @@
                     <div class="flex flex-wrap gap-1.5"><x-ui.status :status="'bayar_'.$p->status_pembayaran" />@if ($p->status_pembayaran === 'settlement')<x-ui.status :status="'pesanan_'.$p->status_pesanan" />@endif @foreach ($p->masalahTerbuka->pluck('jenis')->unique() as $jenis)<x-ui.status :status="$jenis" />@endforeach</div>
                 </div>
                 <div class="mt-3 flex items-end justify-between gap-3 text-sm">
-                    <p class="min-w-0 break-words text-slate-600">{{ $p->items->first()?->nama_produk }}@if ($p->items->count() > 1) <span class="text-slate-400">dan {{ $p->items->count() - 1 }} barang lain</span>@endif</p>
+                    <p class="min-w-0 break-words text-slate-600">{{ $p->items->first()?->nama_produk }}@if ($p->items->count() > 1) <span class="text-slate-500">dan {{ $p->items->count() - 1 }} barang lain</span>@endif</p>
                     <b class="shrink-0 text-slate-900">{{ \App\Support\Rupiah::format($p->total_bayar) }}</b>
                 </div>
                 @if ($p->status_pembayaran === 'pending' && $p->batas_bayar_at)<p class="mt-2 text-xs font-medium text-amber-700">Bayar sebelum {{ $p->batas_bayar_at->translatedFormat('d M Y H:i') }} WIB</p>@endif

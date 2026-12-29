@@ -27,8 +27,8 @@ return [
 
     // Warna klaster (berdasarkan slug)
     'warna_klaster' => [
-        'teknologi-it' => '#2563EB', 'kuliner-kafe' => '#D97706', 'industri-kreatif-media' => '#DB2777',
-        'konsultan-bisnis' => '#4F46E5', 'ritel-percetakan' => '#059669', 'pendidikan-pelatihan' => '#7C3AED',
+        'teknologi-it' => '#2563EB', 'kuliner-kafe' => '#B45309', 'industri-kreatif-media' => '#DB2777',
+        'konsultan-bisnis' => '#4F46E5', 'ritel-percetakan' => '#047857', 'pendidikan-pelatihan' => '#7C3AED',
     ],
 
     // ===== Sprint 2 =====

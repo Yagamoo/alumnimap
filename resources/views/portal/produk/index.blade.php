@@ -36,7 +36,7 @@
                 </div>
             </article>
         @empty
-            <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400">Belum ada produk untuk usaha ini.</p>
+            <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-500">Belum ada produk untuk usaha ini.</p>
         @endforelse
     </div>
     <div class="mt-4">{{ $produk->links() }}</div>
