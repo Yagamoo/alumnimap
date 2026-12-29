@@ -40,11 +40,13 @@
             @if ($pemilik)
                 <p class="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Ini produk Anda sendiri, jadi tidak bisa dibeli dari akun ini. <a href="{{ route('portal.produk.edit', $produk) }}" class="font-bold text-purple-800">Ubah produk</a></p>
             @elseif ($bolehBeli && $produk->stock > 0)
-                <form method="POST" action="{{ route('keranjang.tambah', $produk) }}" class="mt-5 flex flex-wrap items-start gap-3">
+                <form method="POST" action="{{ route('keranjang.tambah', $produk) }}" class="mt-5">
                     @csrf
-                    <div><label for="jumlah" class="mb-1.5 block text-sm font-semibold text-slate-800">Jumlah</label>
-                        <x-form.jumlah id="jumlah" :max="$produk->stock" :label="'jumlah '.$produk->nama_produk" berlabel /></div>
-                    <button class="flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-purple-900 px-6 py-2.5 text-sm sm:mt-[26px] font-bold text-white hover:bg-purple-800"><x-icon name="cart" class="size-4 shrink-0" /> Tambah ke Keranjang</button>
+                    <label for="jumlah" class="mb-1.5 block text-sm font-semibold text-slate-800">Jumlah</label>
+                    <div class="flex flex-wrap items-start gap-3">
+                        <x-form.jumlah id="jumlah" :max="$produk->stock" :label="'jumlah '.$produk->nama_produk" berlabel />
+                        <button class="flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-purple-900 px-6 py-2.5 text-sm font-bold text-white hover:bg-purple-800"><x-icon name="cart" class="size-4 shrink-0" /> Tambah ke Keranjang</button>
+                    </div>
                 </form>
                 <x-form.error name="jumlah" />
             @endif
