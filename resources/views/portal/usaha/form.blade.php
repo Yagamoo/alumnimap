@@ -160,7 +160,7 @@
         {{-- Langkah 3: Kontak --}}
         <section x-show="langkah === 3" x-cloak class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
             <div class="grid gap-4 sm:grid-cols-2">
-                <div><label class="{{ $label }}" for="kontak_bisnis">WhatsApp Bisnis</label><input id="kontak_bisnis" name="kontak_bisnis" value="{{ $v('kontak_bisnis') }}" placeholder="0812xxxxxxx" inputmode="tel" class="{{ $input }}"></div>
+                <div><label class="{{ $label }}" for="kontak_bisnis">WhatsApp Bisnis</label><input id="kontak_bisnis" name="kontak_bisnis" value="{{ is_array(old('kontak_bisnis')) ? '' : old('kontak_bisnis', \App\Support\Phone::tampil($usaha->kontak_bisnis)) }}" placeholder="0812 3456 7890" inputmode="tel" maxlength="25" class="{{ $input }}"></div>
                 <div><label class="{{ $label }}" for="email_bisnis">Email Bisnis</label><input id="email_bisnis" type="email" name="email_bisnis" value="{{ $v('email_bisnis') }}" class="{{ $input }}"></div>
                 <div><label class="{{ $label }}" for="link_website_sosmed">Website</label><input id="link_website_sosmed" name="link_website_sosmed" value="{{ $v('link_website_sosmed') }}" placeholder="https://" class="{{ $input }}"></div>
                 <div><label class="{{ $label }}" for="instagram">Instagram</label><input id="instagram" name="instagram" value="{{ $v('instagram') }}" placeholder="@username" class="{{ $input }}"></div>
