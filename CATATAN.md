@@ -194,7 +194,15 @@ Halamannya di `/forum`. Semua akun yang masuk bisa membaca, alumni terverifikasi
 - Penghapusan hanya menandai `deleted_at`. Jangan rollback migrasi `100016` di database yang dipakai: penandanya hilang dan postingan yang sudah dihapus tampil lagi.
 
 ## Hapus ulasan
-Hanya admin, dari halaman usaha, dengan alasan wajib (`Admin\UlasanController`). Ulasannya hilang permanen, jadi isinya disimpan di Audit Log. Satu baris Audit Log hanya muat 500 karakter, sehingga ulasan panjang dilanjutkan di baris berikutnya. Setelah dihapus, penulisnya masih bisa menulis ulasan baru untuk usaha itu.
+Hanya admin, dari halaman usaha, dengan alasan wajib (`Admin\UlasanController`). Ulasannya hilang permanen, jadi isinya disimpan di Audit Log. Satu baris Audit Log hanya muat 500 karakter, sehingga ulasan panjang dilanjutkan di baris berikutnya. Setelah dihapus, penulisnya boleh menulis ulasan baru untuk usaha itu (keputusan 29 Desember 2026).
+
+## Detail produk, keranjang, dan peta
+- **Detail produk** ada di `/produk/{id}/{nama}`. Aturan siapa yang bisa membukanya hanya di `Product::bisaDibuka()`: produk aktif dan belum dihapus, serta usahanya disetujui. Selain itu 404 untuk semua orang, termasuk pemilik dan admin. Halaman usaha, keranjang, dan pesanan hanya menautkan produk yang lolos aturan itu. Membukanya tidak dihitung sebagai kunjungan profil usaha.
+- **Isian uang** (`resources/js/uang.js`, atribut `x-uang`) hanya menampilkan titik pemisah. Yang dikirim selalu angka bulat, dan server tetap menolak titik. Jangan memasang `autocomplete="off"` di isian harga dan voucher: isinya hilang setelah tombol Kembali. Jangan memasang `maxlength`, karena memotong tempelan seperti "Rp 25.000".
+- **Unggah foto** (`resources/js/foto.js`, komponen `x-form.foto`): isi input berkas selalu disamakan dengan pratinjaunya. Pemeriksaan di browser hanya untuk pesan yang cepat, server tetap memeriksa semuanya. Setelah validasi gagal, foto harus dipilih lagi.
+- **Galeri usaha** maksimal 4 foto, termasuk yang sudah tersimpan. Kelebihannya ditolak dengan pesan. Sebelum 29 Desember 2026 kelebihannya hilang tanpa pesan.
+- **Keranjang** menyimpan jumlah otomatis 0,4 detik setelah diubah (`resources/js/jumlah.js`). Semua angka datang dari jawaban server. Checkout menunggu simpanan selesai. Jika isi keranjang berbeda dari yang dilihat pembeli, pesanan tidak dibuat dan pembeli diminta memeriksa lagi.
+- **Nama usaha di peta** tampil mulai zoom 13 (`ZOOM_NAMA` di `resources/js/peta-nama.js`), tidak untuk kelompok pin, dan disembunyikan jika akan menumpuk. Nama usaha hanya boleh ditulis lewat `textContent`. Jangan memakai tooltip Leaflet untuk nama, karena isinya dibaca sebagai HTML.
 
 ## Statistik usaha
 Halamannya di `/portal/statistik`. Rumusnya ada di `app/Support/StatistikUsaha.php`, dan dashboard alumni memakai rumus yang sama.

@@ -44,7 +44,8 @@
 
     <h2 id="membeli">{{ $bagian['membeli'] }}</h2>
     <ol>
-        <li>Masuk, buka halaman usaha, lalu pilih <b>Tambah ke Keranjang</b>. Satu keranjang hanya untuk satu usaha.</li>
+        <li>Masuk, buka halaman usaha atau produknya, atur jumlah, lalu pilih <b>Tambah ke Keranjang</b>. Satu keranjang hanya untuk satu usaha.</li>
+        <li>Di keranjang, perubahan jumlah tersimpan otomatis.</li>
         <li>Di checkout, pilih ambil di tempat atau kirim lewat kurir. Masukkan kode voucher jika punya.</li>
         <li>Pilih <b>Buat Pesanan</b>, lalu <b>Bayar Sekarang</b>. Pembayaran diproses lewat Midtrans.</li>
         <li>Bayar dalam {{ \App\Support\Checkout::JAM_BAYAR }} jam. Setelah itu pesanan dibatalkan otomatis.</li>

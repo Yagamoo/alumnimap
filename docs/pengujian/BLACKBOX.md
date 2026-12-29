@@ -1,6 +1,6 @@
 # Blackbox Testing AlumniMap Amikom
 
-Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7 dan 8 ditambahkan pada 29 Desember 2026 di branch `tahap-l`.
+Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7, 8, dan 9 ditambahkan pada 29 Desember 2026 di branch `tahap-l`.
 
 ## Cara menguji
 
@@ -21,8 +21,9 @@ Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7 dan 8 ditambahkan pad
 | Kinerja | 13 | 0 | 0 |
 | Tambahan L1: tepat di batas, 768 px, dan tombol | 37 | 0 | 0 |
 | Tambahan L2: forum, pesanan kurir, dan ulasan | 16 | 0 | 0 |
+| Tambahan L3: detail produk, formulir, dan peta | 25 | 0 | 0 |
 | Yang belum diuji | 0 | 0 | 8 |
-| **Jumlah** | **199** | **0** | **8** |
+| **Jumlah** | **224** | **0** | **8** |
 
 Jumlah "belum diuji" turun dari 9 menjadi 8 karena lupa kata sandi lewat Gmail sudah diuji manual oleh pengembang (bagian 5). Pengujian itu bukan bagian dari uji otomatis, jadi tidak menambah jumlah lolos (146 pada 23 Desember 2026).
 
@@ -413,3 +414,45 @@ Diuji dengan tes otomatis di `tests/Feature/TahapL` dan Chromium dengan database
 | 184 | Ulasan 500 karakter dihapus | Isi di Audit Log | Tersimpan utuh | Utuh, terbagi beberapa baris | Lolos |
 | 185 | Tombol konfirmasi yang baru | Tutup, buka kembali, dan hapus ulasan, ditekan tiga kali | Satu kiriman, "Memproses…" | Sesuai | Lolos |
 | 186 | Lebar dan kontras | Forum, detail, pesanan kurir, notifikasi, halaman usaha, Audit Log, dan dialognya di 1280, 768, dan 390 px | Tidak bergeser, kontras minimal 4,5 : 1 | 0 masalah | Lolos |
+
+## 9. Tambahan 29 Desember 2026 (detail produk, formulir, dan peta, L3)
+
+Diuji dengan tes otomatis di `tests/Feature/TahapL` dan Chromium dengan database uji.
+
+| No | Yang diperiksa | Yang diuji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|
+| 187 | Halaman detail produk | Tamu, pembeli, pemilik, dan admin | Info lengkap. Hanya tamu dan pembeli yang melihat tombol beli, dan tamu diarahkan masuk | Sesuai | Lolos |
+| 188 | Produk yang tidak tampil publik | Nonaktif, dihapus, usaha draft, menunggu, ditolak, disuspend, dihapus, dan akun pemilik disuspend | 404 untuk semua akun | 404 | Lolos |
+| 189 | Tautan ke detail produk | Dari halaman usaha, keranjang, pesanan pembeli, dan pesanan masuk | Ada selama produk bisa dibuka. Pesanan lama tetap terbuka setelah produk dan usahanya dihapus | Sesuai | Lolos |
+| 190 | Teks pilihan filter forum | Semua pilihan di 360 dan 390 px | Terbaca penuh | Terpanjang 104 px, ruangnya 116 px di 360 px | Lolos |
+| 191 | Isian uang: ketik dan hapus | Hapus di tengah angka dan tepat di titik | Kursor tetap di tempatnya, digit yang benar terhapus | Sesuai | Lolos |
+| 192 | Isian uang: tempel | "Rp 25.000", "Rp25.000,00", "25000.00", "IDR 5,000", dan 4 teks bukan uang | 25.000 dan 5.000, selain itu ditolak dengan pesan | Sesuai | Lolos |
+| 193 | Angka terbesar | Harga, nominal, dan minimal pembelian 999.999.999 | Tersimpan tanpa digit yang hilang, juga saat tombol ditekan dua kali | 999999999, satu baris | Lolos |
+| 194 | Jumlah pencairan | 99.999.999.999 di isian, "Rp 60.000" ditempel, lalu kata sandi salah | Angka utuh, ringkasan benar, dan isian kembali setelah gagal | Sesuai. Tersimpan 60000 | Lolos |
+| 195 | Isian uang setelah gagal atau Kembali | Validasi gagal, tombol Kembali dengan dan tanpa halaman tersimpan di browser | Angka tetap ada dan terkirim benar | Sesuai | Lolos |
+| 196 | Isian uang tanpa JavaScript | Produk dan pencairan | Bisa dikirim. Angka bertitik ditahan browser | Sesuai | Lolos |
+| 197 | Urutan foto | Pilih dua kali, lalu batalkan foto di tengah | Yang dikirim sama dengan pratinjau | 5 foto tersimpan dengan urutan yang sama | Lolos |
+| 198 | Batas foto | 7 foto sekaligus, dan 3 foto saat 3 sudah tersimpan | Maksimal 5, termasuk yang tersimpan | Kelebihannya ditolak dengan pesan | Lolos |
+| 199 | Berkas salah | Teks bernama .jpg, JPG rusak, PDF, webp bernama .jpg, dan lebih dari 2 MB | Ditolak di browser. Server juga menolak berkas palsu | Ditolak. Tepat 2 MB diterima | Lolos |
+| 200 | Tarik-lepas | Foto dilepas di kotak dan di luar kotak | Masuk ke daftar. Di luar kotak, halaman tidak berpindah | Sesuai | Lolos |
+| 201 | Galeri usaha | 3 tersimpan, tambah 5, lalu centang dan batal centang Hapus | Maksimal 4 termasuk yang tersimpan | Sesuai. Kelebihan menahan pengiriman | Lolos |
+| 202 | Unggah tanpa JavaScript | 2 foto, lalu berkas palsu | Input biasa tampil dan berfungsi. Berkas palsu ditolak server | Sesuai | Lolos |
+| 203 | Tombol jumlah ditekan cepat | + 12 kali, lalu - 5 kali. Diulang dengan jaringan yang dilambatkan | Hanya nilai terakhir yang tersimpan | 2 menjadi 9 dengan satu permintaan | Lolos |
+| 204 | Stok berubah saat keranjang terbuka | Stok turun menjadi 3, 2, lalu 1 | Ditolak dengan sisa stok. Checkout tertutup jika jumlah melebihi stok | Sesuai | Lolos |
+| 205 | Checkout sebelum tersimpan | Tekan + tiga kali, lalu langsung Checkout | Menunggu simpanan, total dari server | 4 barang, Rp 87.000 | Lolos |
+| 206 | Koneksi putus di keranjang | Ubah jumlah saat luring | Pesan jelas, tombol Ubah muncul, tidak pindah ke checkout | Sesuai. Tersimpan setelah tersambung | Lolos |
+| 207 | Total kiriman browser | Total palsu dan halaman checkout yang sudah usang | Diabaikan. Pembeli diminta memeriksa lagi | Pesanan memakai hitungan server | Lolos |
+| 208 | Nama usaha di peta | 100 usaha, zoom 12 sampai 15. Nama berisi tag HTML dan nama 70 huruf | Tidak menumpuk, tidak untuk kelompok, tag tampil sebagai teks di label, pop-up, dan daftar | 0 yang menumpuk, 0 skrip berjalan, lebar maksimal 150 px | Lolos |
+| 209 | Lokasi Anda dan radius | Radius 1, 25, dan 100 km. Browser dengan kurangi animasi | Seluruh lingkaran terlihat, penanda di atas pin, animasi mati jika diminta | Sesuai | Lolos |
+| 210 | Papan ketik dan label | Galeri, tombol jumlah, unggah foto, dan penggeser radius | Bisa dipakai tanpa tetikus dan punya nama | Sesuai. Pembaca layar sungguhan belum dicoba | Lolos |
+| 211 | Lebar dan kontras | Halaman yang berubah di 1280, 768, dan 390 px | Tidak bergeser, kontras minimal 4,5 : 1 | 0 masalah | Lolos |
+
+**Waktu muat peta dengan 100 usaha**, di Apache laptop tanpa OPcache dan tanpa kompresi. Versi sebelum dan sesudah L3 diukur berselang-seling pada hari yang sama, 7 kali di laptop dan 5 kali di 1 Mbps. Nilainya adalah nilai tengah.
+
+| Versi | Laptop | 1 Mbps |
+|---|---|---|
+| Hasil di L1 (bagian 7) | 1,17 detik | 4,79 detik |
+| Sebelum L3, diukur ulang | 2,72 detik | 5,54 detik |
+| Sesudah L3 | 2,77 detik | 5,52 detik |
+
+Nama usaha tidak memperlambat peta. Angkanya lebih tinggi daripada di L1 untuk kode yang sama, karena saat diukur laptop memakai baterai, program lain sedang berjalan, dan server ubin peta lebih lambat. Mengatur ulang semua nama butuh sekitar 2 milidetik. **Tanpa kompresi, peta di 1 Mbps masih melewati 3 detik.**

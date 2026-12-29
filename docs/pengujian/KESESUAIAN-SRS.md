@@ -1,6 +1,6 @@
 # Kesesuaian Aplikasi dengan SRS
 
-Perbandingan setiap butir bab 2 sampai 6 di `26.22.2590_Dokumen Software Requirement Specification.pdf` dengan aplikasi pada 29 Desember 2026. Diperiksa pertama kali pada commit `8b4b7aa` (L0), lalu butir yang berubah diperbarui setelah perbaikan L1 dan L2. Buktinya diambil dari kode, skema database, dan percobaan langsung. `REVISI-SRS.md` dan `BLACKBOX.md` tidak dipakai sebagai bukti kesesuaian, kecuali BLACKBOX nomor 35 untuk waktu webhook.
+Perbandingan setiap butir bab 2 sampai 6 di `26.22.2590_Dokumen Software Requirement Specification.pdf` dengan aplikasi pada 29 Desember 2026. Diperiksa pertama kali pada commit `8b4b7aa` (L0), lalu butir yang berubah diperbarui setelah perbaikan L1, L2, dan L3. Buktinya diambil dari kode, skema database, dan percobaan langsung. `REVISI-SRS.md` dan `BLACKBOX.md` tidak dipakai sebagai bukti kesesuaian, kecuali BLACKBOX nomor 35 untuk waktu webhook.
 
 ## Ringkasan
 
@@ -23,7 +23,7 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 - **Peramban:** Chromium di 1280, 768, dan 390 px dengan `db_alumnimap_uji`.
 - **Kinerja:** 100 usaha, 1.000 produk, dan 1.000 pesanan lewat Apache di laptop.
 - **Skema:** `information_schema` milik `db_alumnimap`, hanya dibaca.
-- Skrip, hasil mentah, dan tangkapan layarnya ada di `backup-alumnimap/uji-L0` (sebelum) dan `uji-L1` dan `uji-L2` (sesudah), di luar repositori.
+- Skrip, hasil mentah, dan tangkapan layarnya ada di `backup-alumnimap/uji-L0` (sebelum) dan `uji-L1`, `uji-L2`, dan `uji-L3` (sesudah), di luar repositori.
 
 ## Bab 2. Deskripsi umum
 
@@ -85,7 +85,7 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 | 4.1.b | Enam kebutuhan Alumni (AM-08 sampai AM-13) | Semua ada | 1 | Baris 2.3 |
 | 4.1.c | Empat kebutuhan Admin (AM-14 sampai AM-17) | Semua ada. Judul "Hapus data barang" salah ketik (REVISI baris 51) | 1 | Baris 2.3 |
 | 4.2 | "16 use case" | Gambar 4.1 memuat 20 use case (REVISI baris 49) | 3 | Gambar 4.1 |
-| 4.2 Katalog Produk | Masyarakat melihat katalog produk | Katalog tampil di halaman usaha. Belum ada halaman detail per produk; SRS juga tidak menyebutnya secara tegas | 1 | tes `halaman_usaha_menampilkan_semua_produk_aktif_saja` |
+| 4.2 Katalog Produk | Masyarakat melihat katalog produk | Katalog tampil di halaman usaha, dan tiap produk punya halaman detail (`/produk/{id}`). SRS tidak menyebut halaman detail secara tegas; ini keputusan tim di REVISI bagian G. Ditambahkan di L3 | 1 | tes `halaman_usaha_menampilkan_semua_produk_aktif_saja`, `TahapL/DetailProdukTest` |
 | 4.2 Forum dan List Forum | Masyarakat memakai forum | Hanya membaca, wajib login (REVISI baris 48) | 2 | `ForumTest` |
 | 4.2 Menghapus atau Suspend Data | Teks menulis Menghapus, gambar menulis Suspend | Keduanya ada dan terpisah (REVISI baris 44) | 3 | `ManajemenDataController` |
 | 4.2 Melihat Data | Admin melihat data alumni dan usaha | `/admin/data` | 1 | `KelolaDataTest` |
