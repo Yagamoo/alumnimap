@@ -50,7 +50,7 @@ class PencairanPenjualTest extends TestCase
     public function test_pengajuan_tersimpan_dan_formulir_diganti_status(): void
     {
         $this->pesanan(100000);
-        $this->get($this->halaman())->assertSee('Tarik Semua')->assertSee('100000');
+        $this->get($this->halaman())->assertSee('Tarik Semua')->assertSee('100.000');
         $this->kirim()->assertRedirect($this->halaman())->assertSessionHas('success');
 
         $p = PencairanDana::sole();

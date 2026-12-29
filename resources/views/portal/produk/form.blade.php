@@ -23,8 +23,8 @@
         <x-form.error name="deskripsi_produk" /></div>
     <div class="grid gap-4 sm:grid-cols-2">
         <div><label class="{{ $label }}" for="harga">Harga (Rp) *</label>
-            <input id="harga" type="number" name="harga" value="{{ old('harga', $produk->exists ? (int) $produk->harga : '') }}" required min="100" max="{{ \App\Support\Rupiah::MAKS }}" step="1" class="{{ $input }}">
-            <p class="mt-1 text-xs text-slate-500">Bilangan bulat tanpa titik, minimal 100.</p>
+            <input id="harga" name="harga" value="{{ old('harga', $produk->exists ? (int) $produk->harga : '') }}" required inputmode="numeric" pattern="[0-9]*" title="Angka saja, tanpa titik" x-data x-uang="{ min: 100, max: {{ \App\Support\Rupiah::MAKS }} }" class="{{ $input }}">
+            <p class="mt-1 text-xs text-slate-500">Minimal Rp 100, tanpa sen. Titik ribuan ditulis otomatis.</p>
             <x-form.error name="harga" /></div>
         <div><label class="{{ $label }}" for="stock">Stok *</label>
             <input id="stock" type="number" name="stock" value="{{ old('stock', $produk->stock) }}" required min="0" max="{{ \App\Http\Requests\Portal\ProdukRequest::MAKS_STOK }}" step="1" class="{{ $input }}">

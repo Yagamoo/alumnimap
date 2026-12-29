@@ -26,14 +26,14 @@
             <select id="tipe_diskon" name="tipe_diskon" x-model="tipe" required class="{{ $input }}"><option value="persentase">Persentase (%)</option><option value="nominal">Nominal (Rp)</option></select>
             <x-form.error name="tipe_diskon" /></div>
         <div><label class="{{ $label }}" for="nilai_diskon">Nilai Diskon <span x-text="tipe === 'persentase' ? '(%)' : '(Rp)'"></span> *</label>
-            <input id="nilai_diskon" type="number" name="nilai_diskon" value="{{ $angka('nilai_diskon') }}" required step="1" :min="tipe === 'persentase' ? 1 : 1000" :max="tipe === 'persentase' ? 100 : {{ $maks }}" class="{{ $input }}">
-            <p class="mt-1 text-xs text-slate-500" x-text="tipe === 'persentase' ? 'Antara 1 dan 100.' : 'Minimal Rp 1.000, tanpa titik.'"></p>
+            <input id="nilai_diskon" name="nilai_diskon" value="{{ $angka('nilai_diskon') }}" required inputmode="numeric" pattern="[0-9]*" title="Angka saja, tanpa titik" x-uang="tipe === 'persentase' ? { min: 1, max: 100, rupiah: false } : { min: 1000, max: {{ $maks }} }" class="{{ $input }}">
+            <p class="mt-1 text-xs text-slate-500" x-text="tipe === 'persentase' ? 'Antara 1 dan 100.' : 'Minimal Rp 1.000. Titik ribuan ditulis otomatis.'"></p>
             <x-form.error name="nilai_diskon" /></div>
         <div x-show="tipe === 'persentase'"><label class="{{ $label }}" for="maks_potongan">Maksimal Potongan (Rp)</label>
-            <input id="maks_potongan" type="number" name="maks_potongan" value="{{ $angka('maks_potongan') }}" :disabled="tipe !== 'persentase'" min="1" max="{{ $maks }}" step="1" class="{{ $input }}">
+            <input id="maks_potongan" name="maks_potongan" value="{{ $angka('maks_potongan') }}" :disabled="tipe !== 'persentase'" inputmode="numeric" pattern="[0-9]*" title="Angka saja, tanpa titik" x-uang="{ min: 1, max: {{ $maks }} }" class="{{ $input }}">
             <p class="mt-1 text-xs text-slate-500">Kosongkan jika tanpa batas.</p></div>
         <div><label class="{{ $label }}" for="min_pembelian">Minimal Pembelian (Rp)</label>
-            <input id="min_pembelian" type="number" name="min_pembelian" value="{{ $angka('min_pembelian') }}" min="0" max="{{ $maks }}" step="1" class="{{ $input }}">
+            <input id="min_pembelian" name="min_pembelian" value="{{ $angka('min_pembelian') }}" inputmode="numeric" pattern="[0-9]*" title="Angka saja, tanpa titik" x-uang="{ min: 0, max: {{ $maks }} }" class="{{ $input }}">
             <x-form.error name="min_pembelian" /></div>
         <div><label class="{{ $label }}" for="kuota_penggunaan">Kuota *</label>
             <input id="kuota_penggunaan" type="number" name="kuota_penggunaan" value="{{ $angka('kuota_penggunaan') }}" required min="{{ max(1, (int) $voucher->jumlah_terpakai) }}" max="1000000" step="1" class="{{ $input }}">

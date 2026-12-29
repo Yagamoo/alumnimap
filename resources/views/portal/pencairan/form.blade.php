@@ -8,7 +8,7 @@
     ];
 @endphp
 <form method="POST" action="{{ route('portal.pencairan.store', $usaha) }}" class="mt-4 rounded-2xl border border-slate-200 bg-white p-5"
-      x-data="{ ...@js($awal), rp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID') } }"
+      x-data="formPencairan(@js($awal))"
       @submit="if (langkah === 1) { $event.preventDefault(); langkah = 2; $nextTick(() => $refs.sandi.focus()) }">
     @csrf
     <h2 class="text-lg font-bold text-slate-900">Ajukan pencairan</h2>
@@ -21,8 +21,8 @@
         <div>
             <label for="jumlah" class="{{ $label }}">Jumlah (Rp)</label>
             <div class="flex gap-2">
-                <input id="jumlah" name="jumlah" x-model="jumlah" inputmode="numeric" pattern="[0-9]+" title="Angka saja, tanpa titik" required autocomplete="off" class="{{ $kelas }} min-w-0">
-                <button type="button" @click="jumlah = '{{ $saldo->tersedia }}'" class="mt-1 shrink-0 rounded-xl border border-purple-300 px-4 text-sm font-semibold text-purple-900">Tarik Semua</button>
+                <input id="jumlah" name="jumlah" value="{{ $awal['jumlah'] }}" x-model="jumlah" x-uang="{ min: 1, max: 99999999999 }" required inputmode="numeric" pattern="[0-9]*" title="Angka saja, tanpa titik" autocomplete="off" class="{{ $kelas }} min-w-0">
+                <button type="button" @click="jumlah = '{{ number_format($saldo->tersedia, 0, ',', '.') }}'" class="mt-1 shrink-0 rounded-xl border border-purple-300 px-4 text-sm font-semibold text-purple-900">Tarik Semua</button>
             </div>
             <p class="mt-1 text-xs text-slate-500"><span x-text="rp(jumlah)" class="font-semibold text-slate-700"></span> dari saldo {{ $R($saldo->tersedia) }}. Minimal {{ $R(config('pencairan.minimal')) }}, kecuali menarik semua.</p>
         </div>

@@ -2,6 +2,7 @@
 import Alpine from 'alpinejs';
 import { petaTampil, usahaForm, petaPublik, interaksi } from './peta';
 import { pasangKirim } from './kirim';
+import { pasangUang, titik } from './uang';
 
 /** Toggle lihat sandi + indikator kekuatan + cek konfirmasi. */
 // Email dan token dari tautan email ada setelah "#". Isian dari server dipakai saat formulir ditampilkan lagi.
@@ -141,6 +142,10 @@ Alpine.data('usahaForm', usahaForm);
 Alpine.data('petaPublik', petaPublik);
 Alpine.data('interaksi', interaksi);
 
+/** Formulir pencairan: isian, lalu ringkasan. Jumlah disimpan seperti yang tampil di layar. */
+Alpine.data('formPencairan', (awal) => ({ ...awal, rp: (n) => `Rp ${titik(n) || '0'}` }));
+
+pasangUang(Alpine);
 pasangKirim();
 
 window.Alpine = Alpine;
