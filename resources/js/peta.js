@@ -1,6 +1,8 @@
-import { muatLeaflet, pin, OSM, csrf } from './leaflet-loader';
+import { muatLeaflet, pin, lingkaran, OSM, csrf } from './leaflet-loader';
+import { aturNama } from './peta-nama';
 
 const INDONESIA = { lat: [-11, 6], lng: [95, 141] };
+const kurangiGerak = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dalamIndonesia = (lat, lng) => lat >= INDONESIA.lat[0] && lat <= INDONESIA.lat[1] && lng >= INDONESIA.lng[0] && lng <= INDONESIA.lng[1];
 
 /** Peta mini tampil-saja (halaman admin & detail usaha). */
@@ -101,7 +103,7 @@ export function usahaForm(cfg) {
             if (!L || !this._peta || this.lat === '') return;
             const pusat = [Number(this.lat), Number(this.lng)];
             if (!this._lingkaran) {
-                this._lingkaran = L.circle(pusat, { radius: this.radius * 1000, color: '#581C87', weight: 1, fillOpacity: 0.06 }).addTo(this._peta);
+                this._lingkaran = lingkaran(L, pusat, this.radius, '#581C87').addTo(this._peta);
             } else {
                 this._lingkaran.setLatLng(pusat).setRadius(this.radius * 1000);
             }
@@ -221,17 +223,29 @@ export function petaPublik(cfg) {
         _tunda: null,
         _siap: null,
         _ke: 0,
+        _bingkaiNama: 0,
 
         async init() {
             // Data usaha dan Leaflet diunduh bersamaan.
             const data = this.ambil();
             this._siap = muatLeaflet().then((L) => {
                 this._L = L;
-                this._peta = L.map(this.$refs.peta, { zoomControl: false, maxZoom: OSM.opsi.maxZoom });
+                this._peta = L.map(this.$refs.peta, {
+                    zoomControl: false,
+                    maxZoom: OSM.opsi.maxZoom,
+                    ...(kurangiGerak() && { zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: false }),
+                });
+                // Di atas pin dan namanya, di bawah pop-up. Tidak menghalangi klik ke pin di bawahnya.
+                Object.assign(this._peta.createPane('lokasi').style, { zIndex: 640, pointerEvents: 'none' });
+                this._peta.on('moveend zoomend', () => this.nama());
                 L.control.zoom({ position: 'bottomright' }).addTo(this._peta);
             });
             for (const k of ['q', 'klaster', 'provinsi', 'unggulan', 'urut']) this.$watch(k, () => this.cariTunda());
-            this.$watch('radius', () => this.lokasi && this.cariTunda());
+            this.$watch('radius', (km) => {
+                if (!this.lokasi) return;
+                this._radiusLingkar?.setRadius(km * 1000); // langsung mengikuti penggeser
+                this.cariTunda();
+            });
             await this.cari(true, data);
         },
 
@@ -241,7 +255,8 @@ export function petaPublik(cfg) {
             const L = this._L;
             titik.length ? this._peta.fitBounds(titik, { padding: [60, 60], maxZoom: 12, animate: false }) : this._peta.setView([-2.5, 118], 5);
             L.tileLayer(OSM.url, OSM.opsi).addTo(this._peta);
-            this._cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50 });
+            this._cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50, animate: !kurangiGerak() });
+            this._cluster.on('animationend spiderfied unspiderfied', () => this.nama());
             this._peta.addLayer(this._cluster);
         },
 
@@ -293,6 +308,7 @@ export function petaPublik(cfg) {
                 if (ke !== this._ke) return;
                 this.galat = 'Gagal memuat data usaha. Coba lagi.';
                 if (this._peta) this.tampilkanPeta([]);
+                if (this._peta && this.lokasi) this.gambarLokasi();
             } finally {
                 if (ke === this._ke) this.loading = false;
             }
@@ -312,17 +328,37 @@ export function petaPublik(cfg) {
                 this._marker[b.id] = m;
             }
             this._cluster.addLayers(Object.values(this._marker));
-            if (this.lokasi) {
-                this._lokasiMarker?.remove();
-                this._lokasiMarker = L.circleMarker([this.lokasi.lat, this.lokasi.lng], { radius: 8, color: '#2563EB', fillOpacity: 0.9 }).addTo(this._peta);
-                this._radiusLingkar?.remove();
-                this._radiusLingkar = L.circle([this.lokasi.lat, this.lokasi.lng], { radius: this.radius * 1000, color: '#2563EB', weight: 1, fillOpacity: 0.05 }).addTo(this._peta);
-            }
-            if (titik.length && !baru) this._peta.fitBounds(titik, { padding: [60, 60], maxZoom: pertama ? 12 : 15 });
+            if (this.lokasi) this.gambarLokasi();
+            else if (titik.length && !baru) this._peta.fitBounds(titik, { padding: [60, 60], maxZoom: pertama ? 12 : 15 });
+            this.nama();
+        },
+
+        /** Posisi pengguna, lingkaran radius, dan tampilan peta yang memuat seluruh lingkaran. */
+        gambarLokasi() {
+            const L = this._L;
+            const pusat = [this.lokasi.lat, this.lokasi.lng];
+            this._radiusLingkar?.remove();
+            this._radiusLingkar = lingkaran(L, pusat, this.radius, '#2563EB').addTo(this._peta);
+            this._lokasiMarker?.remove();
+            this._lokasiMarker = L.marker(pusat, {
+                pane: 'lokasi', interactive: false, keyboard: false,
+                icon: L.divIcon({ className: 'lokasi-saya', html: '<span class="lokasi-titik"></span><span class="lokasi-nama">Lokasi Anda</span>', iconSize: [28, 28] }),
+            }).addTo(this._peta);
+            this._peta.fitBounds(this._radiusLingkar.getBounds(), { padding: [20, 20] });
+        },
+
+        /** Atur ulang nama di samping pin, paling banyak sekali tiap gambar layar. */
+        nama() {
+            cancelAnimationFrame(this._bingkaiNama);
+            this._bingkaiNama = requestAnimationFrame(() => {
+                const penting = (b) => (this.terpilih?.id === b.id ? 2 : b.unggulan ? 1 : 0);
+                const urut = [...this.hasil].sort((a, b) => penting(b) - penting(a)).map((b) => ({ marker: this._marker[b.id], nama: b.nama }));
+                aturNama(this._L, this._peta, urut.filter((p) => p.marker), this.lokasi && this._lokasiMarker);
+            });
         },
 
         ikonPin(b, aktif) {
-            return pin(this._L, b.warna, aktif, cfg.ikon[b.ikon] ?? '');
+            return pin(this._L, b.warna, aktif, cfg.ikon[b.ikon] ?? '', b.nama);
         },
 
         /** Pilih usaha dari pin (pop-up dibuka Leaflet) atau dari daftar (peta digeser, lalu pop-up dibuka). */
@@ -332,6 +368,7 @@ export function petaPublik(cfg) {
             if (lama && lama.id !== b.id) this._marker[lama.id]?.setIcon(this.ikonPin(lama, false));
             const m = this._marker[b.id];
             m?.setIcon(this.ikonPin(b, true));
+            this.nama();
             if (dariDaftar && m) {
                 if (this.panel) {
                     this.panel = '';
@@ -340,7 +377,7 @@ export function petaPublik(cfg) {
                 this._peta.once('moveend', () => this._cluster.zoomToShowLayer(m, () => m.openPopup()));
                 this._peta.setView([b.lat, b.lng], Math.max(this._peta.getZoom(), 16));
             }
-            this.$nextTick(() => document.getElementById(`usaha-${b.id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+            this.$nextTick(() => document.getElementById(`usaha-${b.id}`)?.scrollIntoView({ block: 'nearest', behavior: kurangiGerak() ? 'auto' : 'smooth' }));
         },
 
         gps() {

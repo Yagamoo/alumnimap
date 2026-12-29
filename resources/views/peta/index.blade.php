@@ -57,8 +57,8 @@
                     <button type="button" x-show="lokasi" x-cloak @click="hapusLokasi()" class="text-xs font-bold text-red-600">Matikan</button>
                 </div>
                 <div x-show="lokasi" x-cloak class="mt-2">
-                    <label class="text-xs text-slate-500">Radius <b x-text="radius"></b> km</label>
-                    <input type="range" min="1" max="100" x-model.number="radius" class="w-full accent-purple-900">
+                    <label for="radius" class="text-xs text-slate-500">Radius <b x-text="radius"></b> km</label>
+                    <input id="radius" type="range" :aria-valuetext="`${radius} km`" min="1" max="100" x-model.number="radius" class="w-full accent-purple-900">
                 </div>
                 <p x-show="gpsPesan" x-text="gpsPesan" class="mt-1 text-xs font-semibold text-red-600"></p>
             </div>
