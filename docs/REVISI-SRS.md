@@ -8,7 +8,7 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 
 | No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
 |---|---|---|---|---|
-| 1 | 2.5 butir b | "framework Laravel versi 12" | Laravel 13 (terpasang 13.45) dengan PHP 8.3 | Versi yang dipakai proyek. Dokumen Perencanaan Sprint juga sudah menulis Laravel 13. |
+| 1 | 2.5 butir b | "framework Laravel versi 12" | Laravel 13 (terpasang 13.49) dengan PHP 8.3 | Versi yang dipakai proyek. Dokumen Perencanaan Sprint juga sudah menulis Laravel 13. |
 | 2 | 3.3 butir a | Peramban harus kompatibel dengan "Google Maps" | **Disetujui dosen, 23 Desember 2026.** Peramban harus kompatibel dengan Leaflet dan peta OpenStreetMap | Peta memakai Leaflet dengan ubin OpenStreetMap, tanpa kunci API dan tanpa biaya. |
 | 3 | 4.4.1 (teks dan Gambar 4.2), Gambar 4.4, 4.6.1 (teks dan Gambar 4.7) | Aplikasi mengambil data dari "API Maps"; Controller memanggil `getApiMaps()` | **Disetujui dosen, 23 Desember 2026.** Server mengirim data usaha dalam bentuk JSON (`/peta/data`), sedangkan ubin peta dimuat peramban langsung dari OpenStreetMap | Controller tidak memanggil API peta. |
 | 4 | 5.1.2.3 butir b | Pertukaran data dengan "Google Maps API" memakai HTTPS | **Disetujui dosen, 23 Desember 2026.** Ganti dengan "server ubin OpenStreetMap" | Sama dengan baris 2. |
@@ -194,6 +194,55 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 | 60 | 6.2.e butir 1 | "sever-side calculation" | "server-side calculation" | Salah ketik. |
 | 61 | 2.5 butir c | "Baris data yang digunakan adalah MySQL" | "Basis data" | Salah ketik. |
 
+## G. Selisih dari audit 29 Desember 2026
+
+Ditemukan saat setiap butir SRS dibandingkan dengan aplikasi (`docs/pengujian/KESESUAIAN-SRS.md`). Semua baris di bagian ini masih usulan dan belum disetujui dosen.
+
+**Berbeda dengan SRS**
+
+| No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
+|---|---|---|---|---|
+| 63 | 4.5.1 Gambar 4.5, B2B_Forums | Tidak memuat kategori | Tambahkan `kategori_post` | Sudah ada di class diagram dan 6.1.g butir 2. |
+| 64 | Gambar 4.5 dan 4.6, Business_Categories | Hanya `nama_kategori` dan `icon_marker` | Tambahkan `slug` dan `deskripsi` | `slug` dipakai di alamat dan filter peta. |
+| 65 | 4.5.2 Gambar 4.6, semua tabel | `id` dan kunci tamu bertipe INT | BIGINT UNSIGNED | Tipe bawaan Laravel. |
+| 66 | 4.5.2 Gambar 4.6, `users` dan `businesses` | Tidak memuat `status_verifikasi` dan `logo_bisnis` | Tambahkan keduanya | Sudah ada di ERD dan basis data. |
+| 67 | 4.5.2 Gambar 4.6, `reviews` | `komentar` bertipe TEXT | VARCHAR(500) | Sesuai batas 500 karakter di 6.1.f butir 2. |
+| 68 | 4.5.2 Gambar 4.6, `business_reports` | Alasan: tutup, pindah_lokasi, penipuan, lainnya | Tambahkan `klaim_palsu`, `alamat_fiktif`, dan `konten_melanggar` | Admin bisa memilah laporan lebih tepat. |
+| 69 | 6.1.f butir 2 | Komentar ulasan maksimal 500 karakter, tanpa batas minimal | Tambahkan: minimal 10 karakter dan tanpa tautan | Mengurangi ulasan kosong dan spam. |
+| 70 | 6.2.c butir 2 | Kategori harus "sudah aktif" | Kategori harus ada di basis data | Kategori tidak punya status aktif. |
+| 71 | 6.1.a butir 7, 6.1.e butir 3 | Nomor diawali 08 atau 62 | Tambahkan: spasi, tanda hubung, dan `+62` boleh diketik lalu dirapikan. Nomor yang diawali 8 dihitung sebagai 62. Jumlah digit dihitung sebelum diubah ke `62` | Formulir sudah menampilkan +62. Aturan 08/62 dan 10 sampai 15 digit tidak berubah. |
+
+**Ada di aplikasi, tidak ada di SRS**
+
+| No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
+|---|---|---|---|---|
+| 72 | 4.1.a (belum ada) | Tidak disebut | Halaman Direktori, daftar usaha tanpa peta | Pilihan bagi pengguna yang petanya tidak bisa dimuat. |
+| 73 | 6.2.c (belum ada) | Tidak disebut | Usaha terverifikasi kembali menunggu jika nama, titik peta, atau NIB diubah | Data yang sudah diperiksa admin tidak bisa diganti diam-diam. |
+| 74 | 4.1.c butir 1 dan 2 (belum ada) | Tidak disebut | Pesan WhatsApp saat alumni atau usaha disetujui atau ditolak | Pendaftar tidak perlu terus memeriksa aplikasi. |
+| 75 | 4.1.c butir 1 dan 2 (belum ada) | Tidak disebut | Admin bisa menyetujui beberapa alumni atau usaha sekaligus | Mempercepat pemeriksaan. |
+| 76 | 6.2.a butir 4 (belum ada) | Tidak disebut | Alumni yang ditolak bisa mengunggah ulang ijazah | Tidak perlu membuat akun baru. |
+| 77 | 4.1.c (belum ada) | Tidak disebut | Halaman Audit Log untuk admin | Melengkapi tabel `audit_logs` di baris 16. |
+| 78 | 6.1.c, 6.1.d (belum ada) | Tidak disebut | Deskripsi usaha 30 sampai 2.000 karakter; logo dan galeri maksimal 2 MB; foto produk maksimal 5 berkas, masing-masing 2 MB; stok maksimal 1.000.000; isi laporan 10 sampai 1.000 karakter | Setiap isian butuh batas. |
+| 79 | 4.1.a (belum ada) | Tidak disebut | Halaman Syarat & Ketentuan dan Kebijakan Privasi | Disetujui pengguna saat mendaftar. |
+
+**Pertanyaan untuk dosen**
+
+Ketiganya ada di class diagram (Gambar 4.6), tetapi tidak punya kode fitur atau use case. Belum dibuat sampai ada jawaban.
+
+| Metode | Keadaan sekarang | Pertanyaan |
+|---|---|---|
+| `updateProfile()` di `users` | Pengguna tidak bisa mengubah profilnya sendiri. Admin bisa mengubah data alumni | Apakah halaman ubah profil perlu dibuat? |
+| `addCategory()`, `updateCategory()`, `deleteCategory()` di `business_categories` | Enam kategori diisi saat pemasangan | Apakah admin perlu halaman kelola kategori? |
+| `getGlobalHeatmapData()` di `business_analytics` | Dashboard admin hanya menampilkan sebaran usaha per klaster | Apakah peta panas diperlukan? |
+
+**Keputusan tim, 29 Desember 2026, belum disetujui dosen**
+
+| Hal | Dasar | Keadaan |
+|---|---|---|
+| Halaman detail produk | Use case Katalog Produk (4.2, 4.3.3) | Dikerjakan di L3 |
+| Tombol WhatsApp di forum, memakai kontak bisnis usaha | AM-12 dan AM-03 | Dikerjakan di L2 |
+| Admin bisa menghapus ulasan (`deleteReview()`) dengan alasan wajib | Class diagram (Gambar 4.6) | Dikerjakan di L2 |
+
 ## Keterbatasan sistem
 
 - **Pencairan dana ditransfer manual.** Admin mentransfer lewat bank di luar aplikasi, lalu mencatatnya. Aplikasi tidak mencocokkannya dengan mutasi bank, jadi catatan yang salah tidak terdeteksi otomatis.
@@ -207,7 +256,7 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 - **Webhook asli baru diuji di mode sandbox.** Diuji pengembang lewat tunnel, 23 Desember 2026, berhasil. Refund dan *chargeback* asli dari Midtrans belum diuji.
 - **Belum pernah memakai pembayaran sungguhan.** Mode produksi Midtrans belum dicoba.
 - **Batas bayar bergantung pada scheduler.** Jika scheduler mati, pesanan kedaluwarsa baru dibatalkan saat halaman terkait dibuka.
-- **Kinerja baru diukur di laptop, bukan di hosting.** Dengan 100 usaha, 1.000 produk, dan 1.000 pesanan, semua halaman yang diukur di bawah 3 detik dan pencarian di bawah 1,5 detik. Pada simulasi internet 1 Mbps, kunjungan pertama ke beranda, peta, dan detail usaha melewati 3 detik. Dengan kompresi gzip hanya peta yang masih melewatinya (3,4 detik). Angkanya ada di `docs/pengujian/BLACKBOX.md`. Webhook 5 detik dan ketersediaan 99% (5.1.2.1) belum diukur.
+- **Kinerja baru diukur di laptop, bukan di hosting.** Dengan 100 usaha, 1.000 produk, dan 1.000 pesanan, semua halaman yang diukur di bawah 3 detik dan pencarian di bawah 1,5 detik. Pada simulasi internet 1 Mbps, kunjungan pertama ke beranda, peta, dan detail usaha melewati 3 detik. Dengan kompresi gzip hanya peta yang masih melewatinya (3,4 detik). Angkanya ada di `docs/pengujian/BLACKBOX.md`. Setelah perbaikan 29 Desember 2026, peta dengan gzip turun menjadi 2,3 detik, dan tanpa kompresi masih 4,8 detik. Webhook 5 detik dan ketersediaan 99% (5.1.2.1) belum diukur.
 - **Belum dipasang di hosting.** HTTPS (3.4 butir a dan 5.1.2.3 butir b) baru bisa dipenuhi setelah itu.
 - **Verifikasi alumni masih manual.** Admin DAK memeriksa ijazah atau SKL satu per satu. Aplikasi tidak terhubung dengan data kampus.
 - **Cadangan lama bisa memuat berkas yang belum terenkripsi.** Semua ijazah di penyimpanan aplikasi sudah terenkripsi sejak 23 Desember 2026, dan unggahan baru langsung dienkripsi. Salinan yang dibuat sebelum itu harus dijaga atau dihapus secara terpisah.

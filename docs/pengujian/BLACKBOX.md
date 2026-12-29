@@ -1,6 +1,6 @@
 # Blackbox Testing AlumniMap Amikom
 
-Diuji pada 23 Desember 2026 di branch `sprint-4`.
+Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7 ditambahkan pada 29 Desember 2026 di branch `tahap-l`.
 
 ## Cara menguji
 
@@ -19,10 +19,11 @@ Diuji pada 23 Desember 2026 di branch `sprint-4`.
 | Validasi formulir (SRS 6.1 dan 6.2) | 35 | 0 | 0 |
 | Keamanan | 14 | 0 | 0 |
 | Kinerja | 13 | 0 | 0 |
+| Tambahan L1: tepat di batas, 768 px, dan tombol | 37 | 0 | 0 |
 | Yang belum diuji | 0 | 0 | 8 |
-| **Jumlah** | **146** | **0** | **8** |
+| **Jumlah** | **183** | **0** | **8** |
 
-Jumlah "belum diuji" turun dari 9 menjadi 8 karena lupa kata sandi lewat Gmail sudah diuji manual oleh pengembang (bagian 5). Pengujian itu bukan bagian dari uji otomatis, jadi jumlah lolos tetap 146.
+Jumlah "belum diuji" turun dari 9 menjadi 8 karena lupa kata sandi lewat Gmail sudah diuji manual oleh pengembang (bagian 5). Pengujian itu bukan bagian dari uji otomatis, jadi tidak menambah jumlah lolos (146 pada 23 Desember 2026).
 
 ## 1. Skenario tiap fitur
 
@@ -327,3 +328,64 @@ Tanpa kompresi, beranda, peta, dan detail usaha melewati 3 detik. Dengan gzip ha
 | 6 | Banyak pengguna bersamaan | Hanya diukur satu pengunjung | Belum diuji |
 | 7 | Firefox, Safari, dan HP sungguhan | Hanya Chromium, dengan lebar layar 390 px untuk HP | Belum diuji |
 | 8 | UAT bersama pengguna | Formulirnya ada di UAT.md, belum diisi | Belum diuji |
+
+## 7. Tambahan 29 Desember 2026 (perbaikan L1)
+
+Bagian 2 memakai nilai yang jauh di luar batas, dan pengujian lama hanya memakai 1280 dan 390 px. Bagian ini menutup kekurangan itu. Hasil lama di atas tidak diubah.
+
+**Tepat di batas dan satu langkah di luarnya.** Nilai dikirim langsung ke server dengan database sementara (SQLite di memori). Untuk koordinat dan komentar minimal 10 karakter, yang diharapkan adalah aturan aplikasi yang diusulkan di `REVISI-SRS.md` baris 11 dan 69.
+
+| No | Bagian SRS | Isian | Nilai yang diuji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|---|
+| 134 | 6.1.a.1 | Email | nama@domain.com; nama@domain (tanpa akhiran) | diterima, ditolak | diterima, ditolak | Lolos |
+| 135 | 6.1.a.2 | Kata sandi | kata sandi 7 karakter; kata sandi 8 karakter; kata sandi 64 karakter; kata sandi 65 karakter | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 136 | 6.1.a.4 | Nama lengkap | nama 150 huruf; nama 151 huruf | diterima, ditolak | diterima, ditolak | Lolos |
+| 137 | 6.1.a.5 | Tahun lulus | tahun lulus 2026; tahun lulus 2027 | diterima, ditolak | diterima, ditolak | Lolos |
+| 138 | 6.1.a.6 | Ijazah | berkas a.pdf 2048 KB; berkas a.pdf 2049 KB | diterima, ditolak | diterima, ditolak | Lolos |
+| 139 | 6.1.a.7 | WhatsApp berawalan 08 | nomor 081234567 (9 karakter); nomor 0812345678 (10 karakter); nomor 081234567890123 (15 karakter); nomor 0812345678901234 (16 karakter) | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 140 | 6.1.a.7 | WhatsApp berawalan 62 | nomor 628123456 (9 karakter); nomor 6281234567 (10 karakter); nomor 628123456789012 (15 karakter); nomor 6281234567890123 (16 karakter) | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 141 | 6.1.a.7 | WhatsApp memuat huruf | nomor 08123abc4567 (12 karakter) | ditolak | ditolak | Lolos |
+| 142 | 6.2.b.3 dan 5.1.2.1.c | Kunci masuk | 4 kali salah, lalu benar; 5 kali salah, lalu benar; benar setelah 14 menit 59 detik; benar setelah 15 menit 1 detik | diterima, ditolak, ditolak, diterima | diterima, ditolak, ditolak, diterima | Lolos |
+| 143 | 6.1.c.1 | Nama usaha | nama usaha 2 huruf; nama usaha 3 huruf; nama usaha 150 huruf; nama usaha 151 huruf | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 144 | 6.1.c.1 | Karakter nama usaha | nama usaha Kopi & Roti "Pagi", No. 1; nama usaha Kopi 😀😀; nama usaha &lt;script&gt;alert(1)&lt;/script&gt; | diterima, ditolak, ditolak | diterima, ditolak, ditolak | Lolos |
+| 145 | 6.1.c.3 | Alamat | alamat 9 karakter; alamat 10 karakter; alamat 500 karakter; alamat 501 karakter | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 146 | 6.1.c.4 | Latitude (batas Indonesia) | latitude -11; latitude -11,1; latitude 6; latitude 6,1 | diterima, ditolak, diterima, ditolak | diterima, ditolak, diterima, ditolak | Lolos |
+| 147 | 6.1.c.4 | Longitude (batas Indonesia) | longitude 95; longitude 94,9; longitude 141; longitude 141,1 | diterima, ditolak, diterima, ditolak | diterima, ditolak, diterima, ditolak | Lolos |
+| 148 | 6.1.c.5 | Foto sampul | foto sampul a.jpg 3072 KB; foto sampul a.jpg 3073 KB | diterima, ditolak | diterima, ditolak | Lolos |
+| 149 | 6.1.d.1 | Nama produk | nama produk 150 karakter; nama produk 151 karakter | diterima, ditolak | diterima, ditolak | Lolos |
+| 150 | 6.1.d.2 dan 6.2.d.1 | Harga | harga 99; harga 100 | ditolak, diterima | ditolak, diterima | Lolos |
+| 151 | 6.1.d.3 | Kode voucher | kode ABC (3); kode ABC1 (4); kode AAAAAAAAAAAAAAAAAAAA (20); kode AAAAAAAAAAAAAAAAAAAAA (21) | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 152 | 6.1.d.4 | Diskon persen | diskon 0 persen; diskon 1 persen; diskon 100 persen; diskon 101 persen | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 153 | 6.1.d.4 | Diskon nominal | diskon nominal 999; diskon nominal 1000 | ditolak, diterima | ditolak, diterima | Lolos |
+| 154 | 6.1.d.5 | Tanggal berakhir voucher | berakhir sama dengan mulai; berakhir satu menit setelah mulai | ditolak, diterima | ditolak, diterima | Lolos |
+| 155 | 6.2.d.2 | Waktu voucher | satu detik sebelum mulai; tepat saat mulai; tepat saat berakhir; satu detik setelah berakhir | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 156 | 6.2.d.2 | Kuota voucher | terpakai 4 dari 5; terpakai 5 dari 5 | diterima, ditolak | diterima, ditolak | Lolos |
+| 157 | 6.1.e.2 | Jumlah pesanan | jumlah 0; jumlah 1 | ditolak, diterima | ditolak, diterima | Lolos |
+| 158 | 6.1.e.3 | WhatsApp pembeli | nomor 081234567 (9 digit); nomor 0812345678 (10 digit); nomor 081234567890123 (15 digit); nomor 0812345678901234 (16 digit) | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 159 | 6.1.f.1 dan 6.2.f.1 | Rating | rating 0; rating 1; rating 5; rating 6 | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 160 | 6.1.f.2 | Komentar ulasan | komentar 9 karakter; komentar 10 karakter; komentar 500 karakter; komentar 501 karakter | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 161 | 6.1.g.1 | Judul forum | judul 4 karakter; judul 5 karakter; judul 200 karakter; judul 201 karakter | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 162 | 6.1.g.3 | Isi forum | isi 19 karakter; isi 20 karakter; isi 5000 karakter; isi 5001 karakter | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+
+**Lebar layar dan tombol**, di Chromium dengan database uji:
+
+| No | Yang diperiksa | Lebar | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|
+| 163 | Halaman tidak bergeser ke samping | 1280, 768, 390 px | Lebar isi tidak melebihi layar di halaman tamu, masyarakat, alumni, dan admin | 42 halaman per ukuran, 0 yang bergeser | Lolos |
+| 164 | Menu atas | 360 sampai 1280 px, tiap 20 px | Tidak keluar layar dan tidak menumpuk untuk 4 peran | 0 masalah | Lolos |
+| 165 | Peta terlihat saat dibuka | 768 dan 390 px | Peta tampil tanpa menggeser halaman | Peta mengisi 68% layar | Lolos |
+| 166 | Panel Filter dan Daftar usaha | 768 dan 390 px | Tertutup di awal, hanya satu yang terbuka, dan halaman tetap bisa digeser | Sesuai. Memilih usaha dari daftar menutup panel dan membuka pop-up | Lolos |
+| 167 | Kontras teks | 1280, 768, 390 px | Minimal 4,5 : 1, teks besar 3 : 1 | 0 pelanggaran. Sebelum perbaikan ada 16 jenis di 390 px | Lolos |
+| 168 | Tombol di Manajemen Data, tab Usaha | 1280 px | Semua tombol aksi satu baris | 10 dari 10 baris data, halaman tidak bergeser | Lolos |
+| 169 | Tombol pengirim formulir | 1280 px | Menampilkan "Memproses…", tidak bisa ditekan dua kali, aktif lagi setelah Kembali | Tiga kiriman beruntun hanya mengirim satu. Nilai `aksi=draft` dan `aksi=ajukan` tetap terkirim. Setelah Kembali, tombol forum aktif lagi. Di formulir pendaftaran tulisannya kembali normal, tetapi tombolnya baru aktif setelah kata sandi diisi ulang, karena browser mengosongkannya | Lolos |
+| 170 | Semua tombol dan tautan aksi | 1280 px, 4 peran | Tidak ada galat dan semuanya punya tujuan | 338 jenis tombol ditekan, 0 galat. 8 tidak bereaksi karena sudah terpilih atau sudah di ujung | Lolos |
+
+**Waktu muat halaman pertama** dengan 100 usaha, di Apache laptop tanpa OPcache. Cache dikosongkan setiap kali. Nilainya adalah nilai tengah dari 7 kali (laptop) dan 3 kali (1 Mbps). Peta dihitung sampai penanda usaha tampil.
+
+| Halaman | Laptop | 1 Mbps tanpa kompresi | 1 Mbps dengan gzip |
+|---|---|---|---|
+| Peta (`/`) sebelum perbaikan | 2,94 detik | 8,06 detik | tidak diukur |
+| Peta (`/`) sesudah perbaikan | 1,17 detik | 4,79 detik | 2,32 detik |
+| Beranda (`/beranda`) sesudah perbaikan | 0,70 detik | 3,45 detik | 1,61 detik |
+
+Isi halaman peta turun dari 760 kB menjadi 489 kB. Di laptop, angka "sebelum" tidak bisa dibandingkan langsung, karena pengukuran lain mendapat 1,0 detik untuk versi yang sama. Selisih di 1 Mbps lebih bisa dipercaya. **Tanpa kompresi, peta di 1 Mbps masih melewati 3 detik.**

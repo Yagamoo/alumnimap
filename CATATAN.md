@@ -60,6 +60,9 @@ Panduan PDF dicetak dari `docs/panduan/panduan.html` dengan `bash docs/panduan/c
 Syarat & Ketentuan (`/syarat-ketentuan`), Kebijakan Privasi (`/kebijakan-privasi`), dan Pusat Bantuan (`/bantuan`) ada di `resources/views/statis/`. Dua yang pertama masih draf dan menunggu persetujuan pengelola. Cari `[ISI]` di folder itu untuk bagian yang harus dilengkapi pengelola: nama pengelola, tanggal berlaku, lama penyimpanan data, dan kontak. Setelah disetujui, hapus `['draf' => true]` di baris pertama berkasnya.
 
 ## Perilaku
+
+- Halaman pertama (`/`) adalah peta. Beranda ada di `/beranda`, dan alamat lama `/peta` dialihkan ke `/` beserta parameternya.
+- Keadaan "memproses" pada tombol formulir diatur di `resources/js/kirim.js` untuk semua halaman. Gaya tombol bersama ada di `resources/css/app.css`.
 - Login satu input: email → `users.email`, selain itu → `alumni_profiles.nim`. Gagal 5 kali berurutan mengunci akun 15 menit (hitungan email dan NIM digabung). Akun `suspended` ditolak; akun `pending` boleh masuk.
 - Registrasi alumni: user (`pending`) + profil dibuat dalam satu transaksi; ijazah disimpan terenkripsi di disk privat `storage/app/private/ijazah/`. Berkas dari versi lama ada di `storage/app/private/private/ijazah/` dan masih dipakai, jadi jangan dihapus. No. WA dinormalisasi ke `62…`.
 - Registrasi masyarakat: akun langsung `active` + `approved`. Nomor telepon dan jenis kelamin wajib diisi.
