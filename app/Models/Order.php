@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Rupiah;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 #[Table('orders')]
 #[Fillable([
@@ -99,6 +101,33 @@ class Order extends Model
     public function sudahLewatBatas(): bool
     {
         return $this->status_pembayaran === 'pending' && $this->batas_bayar_at?->lte(now()) === true;
+    }
+
+    /** Kabar untuk penjual saat lunas. Alamat dan data pembeli tidak ikut, karena pesan ini juga dikirim lewat Fonnte. */
+    public function pesanLunasUntukPenjual(): string
+    {
+        $awal = "Pesanan {$this->order_number} sudah dibayar dan menunggu diproses.";
+        if ($this->metode_penyerahan !== 'kurir') {
+            return $awal;
+        }
+        $maks = 5;
+        $barang = $this->items->take($maks)->map(fn ($i) => "{$i->jumlah} x ".Str::limit($i->nama_produk, 30))->implode(', ');
+        $sisa = $this->items->count() - $maks;
+
+        return "{$awal}\nBarang: {$barang}".($sisa > 0 ? ", dan {$sisa} barang lain" : '')."\nTotal: ".Rupiah::format($this->total_bayar)
+            ."\nDikirim lewat kurir. Hubungi pembeli untuk menyepakati ongkir. Alamatnya ada di halaman pesanan.";
+    }
+
+    /** Tautan WhatsApp pembeli ke penjual soal ongkir, atau null jika belum lunas, bukan kurir, atau sudah dikirim. */
+    public function tautanOngkir(): ?string
+    {
+        if ($this->status_pembayaran !== 'settlement' || $this->metode_penyerahan !== 'kurir' || ! in_array($this->status_pesanan, ['baru', 'diproses'], true)) {
+            return null;
+        }
+        $barang = $this->items->map(fn ($i) => "- {$i->jumlah} x {$i->nama_produk}")->implode("\n");
+
+        return $this->business?->whatsappLink("Halo {$this->business->nama_usaha}, saya sudah membayar pesanan {$this->order_number} di AlumniMap.\n\nBarang:\n{$barang}\nTotal: "
+            .Rupiah::format($this->total_bayar)."\n\nAlamat pengiriman:\n{$this->alamat_pengiriman}\n\nBerapa ongkir ke alamat ini?");
     }
 
     public function user(): BelongsTo

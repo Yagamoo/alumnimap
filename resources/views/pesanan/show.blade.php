@@ -8,7 +8,8 @@
     $masalah = $pesanan->masalah->where('status', 'terbuka');
     $tutup = $pending && $pesanan->penjualDisuspend();
     $bisaBayar = $pending && ! $lewat && ! $tutup && $masalah->isEmpty();
-    $wa = $pesanan->business?->whatsappLink();
+    $ongkir = $masalah->isEmpty() ? $pesanan->tautanOngkir() : null;
+    $wa = $ongkir ? null : $pesanan->business?->whatsappLink();
 @endphp
 <div class="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6">
     <div>
@@ -32,6 +33,13 @@
         @foreach ($pesanan->masalah->where('keputusan', 'refund') as $m)
             <p class="mt-4 break-words rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900"><b>Dana sudah dikembalikan pada {{ $m->tanggal_refund->translatedFormat('d M Y') }}.</b> {{ $m->catatan }}</p>
         @endforeach
+        @if ($ongkir)
+            <div class="mt-4 rounded-xl bg-purple-50 p-4 text-sm text-purple-950">
+                <p><b>Pembayaran sudah diterima.</b> Ongkir belum termasuk total. Sepakati dengan penjual supaya pesanan bisa dikirim.</p>
+                <a href="{{ $ongkir }}" target="_blank" rel="noopener" data-ongkir class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-purple-900 px-6 py-3 text-sm font-bold text-white hover:bg-purple-800 sm:w-auto"><x-icon name="phone" class="size-4" /> Chat Penjual untuk Ongkir</a>
+                <p class="mt-2 text-xs text-slate-600">Membuka WhatsApp dengan nomor pesanan, barang, total, dan alamat Anda yang sudah terisi.</p>
+            </div>
+        @endif
         @if ($pending && $lewat)
             <p class="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Batas bayar sudah lewat. Pembayaran Anda sedang diperiksa karena layanan pembayaran belum bisa dihubungi.</p>
         @elseif ($tutup)
