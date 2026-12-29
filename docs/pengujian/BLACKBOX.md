@@ -1,6 +1,6 @@
 # Blackbox Testing AlumniMap Amikom
 
-Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7 ditambahkan pada 29 Desember 2026 di branch `tahap-l`.
+Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7 dan 8 ditambahkan pada 29 Desember 2026 di branch `tahap-l`.
 
 ## Cara menguji
 
@@ -20,8 +20,9 @@ Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7 ditambahkan pada 29 D
 | Keamanan | 14 | 0 | 0 |
 | Kinerja | 13 | 0 | 0 |
 | Tambahan L1: tepat di batas, 768 px, dan tombol | 37 | 0 | 0 |
+| Tambahan L2: forum, pesanan kurir, dan ulasan | 16 | 0 | 0 |
 | Yang belum diuji | 0 | 0 | 8 |
-| **Jumlah** | **183** | **0** | **8** |
+| **Jumlah** | **199** | **0** | **8** |
 
 Jumlah "belum diuji" turun dari 9 menjadi 8 karena lupa kata sandi lewat Gmail sudah diuji manual oleh pengembang (bagian 5). Pengujian itu bukan bagian dari uji otomatis, jadi tidak menambah jumlah lolos (146 pada 23 Desember 2026).
 
@@ -389,3 +390,26 @@ Bagian 2 memakai nilai yang jauh di luar batas, dan pengujian lama hanya memakai
 | Beranda (`/beranda`) sesudah perbaikan | 0,70 detik | 3,45 detik | 1,61 detik |
 
 Isi halaman peta turun dari 760 kB menjadi 489 kB. Di laptop, angka "sebelum" tidak bisa dibandingkan langsung, karena pengukuran lain mendapat 1,0 detik untuk versi yang sama. Selisih di 1 Mbps lebih bisa dipercaya. **Tanpa kompresi, peta di 1 Mbps masih melewati 3 detik.**
+
+## 8. Tambahan 29 Desember 2026 (forum, pesanan kurir, dan ulasan, L2)
+
+Diuji dengan tes otomatis di `tests/Feature/TahapL` dan Chromium dengan database uji. **Fonnte dan Midtrans memakai jawaban tiruan. Pengiriman WhatsApp sungguhan belum diuji.**
+
+| No | Yang diperiksa | Yang diuji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|
+| 171 | Kontak bisnis usaha | 13 bentuk nomor saat tambah, ubah, draft, pengajuan, dan ubah oleh admin | Sama dengan aturan 6.1.a butir 7 | 9 dan 16 digit, huruf, dan awalan lain ditolak. 10 dan 15 digit diterima | Lolos |
+| 172 | Nomor pribadi penulis | HTML daftar, detail, dan formulir forum untuk 5 jenis akun | Tidak ada, termasuk di atribut | Tidak ditemukan dalam bentuk 08, 62, atau berspasi | Lolos |
+| 173 | Pesan WhatsApp forum | Judul dengan &, #, kutip, %, +, emoji, dan baris baru | Teks utuh saat dibaca dari alamatnya | Utuh | Lolos |
+| 174 | Penulis punya beberapa usaha | Tombol di daftar dan di detail | Daftar mengarah ke detail, tiap usaha punya tombol sendiri | Sesuai. Usaha tanpa kontak tidak punya tombol | Lolos |
+| 175 | Klik WhatsApp dari forum | Jumlah catatan statistik sebelum dan sesudah klik | Tidak bertambah | 483 dan 483 | Lolos |
+| 176 | Hak mengubah status postingan | Tamu, alumni lain, alumni pending dan ditolak, masyarakat, admin, penulis disuspend, penulis yang verifikasinya dicabut | Semua ditolak | Semua ditolak | Lolos |
+| 177 | Menutup dan membuka postingan | Isi, waktu ubah, dan urutan | Tidak berubah, tanpa tanda "diubah" | Hanya `status_post` yang berubah | Lolos |
+| 178 | Status tidak sah | Kosong, nilai lain, huruf besar, larik, dan postingan terhapus | Ditolak | Ditolak, postingan terhapus 404 | Lolos |
+| 179 | Kabar ke penjual, pesanan kurir | Fonnte tiruan | Nomor pesanan, barang, total, permintaan ongkir, tanpa alamat | Sesuai | Lolos |
+| 180 | Webhook dan Cek Status bersamaan | 40 pesanan, dua server, MySQL, Midtrans dan Fonnte tiruan | Satu pesan tiap pesanan | 40 dari 40 bertumpang tindih, masing-masing satu pesan | Lolos |
+| 181 | Pesanan belum lunas | Webhook pending dan nominal yang salah | Penjual tidak dikabari | Tidak ada pesan | Lolos |
+| 182 | Chat Penjual untuk Ongkir | Nama barang dan alamat dengan tanda khusus | Tampil hanya setelah lunas dan sebelum dikirim, teks utuh | Sesuai | Lolos |
+| 183 | Hapus ulasan | Admin, lalu tamu, penulis ulasan, pemilik usaha, dan akun lain | Hanya admin. Rating, Audit Log, dan notifikasi ikut diperbarui | Sesuai. Rating 4,5 menjadi 4,0 | Lolos |
+| 184 | Ulasan 500 karakter dihapus | Isi di Audit Log | Tersimpan utuh | Utuh, terbagi beberapa baris | Lolos |
+| 185 | Tombol konfirmasi yang baru | Tutup, buka kembali, dan hapus ulasan, ditekan tiga kali | Satu kiriman, "Memproses…" | Sesuai | Lolos |
+| 186 | Lebar dan kontras | Forum, detail, pesanan kurir, notifikasi, halaman usaha, Audit Log, dan dialognya di 1280, 768, dan 390 px | Tidak bergeser, kontras minimal 4,5 : 1 | 0 masalah | Lolos |

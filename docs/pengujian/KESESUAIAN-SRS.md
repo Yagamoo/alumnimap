@@ -1,19 +1,19 @@
 # Kesesuaian Aplikasi dengan SRS
 
-Perbandingan setiap butir bab 2 sampai 6 di `26.22.2590_Dokumen Software Requirement Specification.pdf` dengan aplikasi pada 29 Desember 2026. Diperiksa pertama kali pada commit `8b4b7aa` (L0), lalu butir yang berubah diperbarui setelah perbaikan L1. Buktinya diambil dari kode, skema database, dan percobaan langsung. `REVISI-SRS.md` dan `BLACKBOX.md` tidak dipakai sebagai bukti kesesuaian, kecuali BLACKBOX nomor 35 untuk waktu webhook.
+Perbandingan setiap butir bab 2 sampai 6 di `26.22.2590_Dokumen Software Requirement Specification.pdf` dengan aplikasi pada 29 Desember 2026. Diperiksa pertama kali pada commit `8b4b7aa` (L0), lalu butir yang berubah diperbarui setelah perbaikan L1 dan L2. Buktinya diambil dari kode, skema database, dan percobaan langsung. `REVISI-SRS.md` dan `BLACKBOX.md` tidak dipakai sebagai bukti kesesuaian, kecuali BLACKBOX nomor 35 untuk waktu webhook.
 
 ## Ringkasan
 
 | Status | Arti | Jumlah butir |
 |---|---|---|
-| 1 | Sesuai | 123 |
+| 1 | Sesuai | 124 |
 | 2 | Berbeda, disetujui dosen | 8 |
-| 3 | Berbeda, sudah diusulkan tetapi belum disetujui | 50 |
+| 3 | Berbeda, sudah diusulkan tetapi belum disetujui | 53 |
 | 4 | Berbeda, belum tercatat | 0 |
-| 5 | Belum ada | 4 |
+| 5 | Belum ada | 3 |
 | 6 | Belum bisa dibuktikan | 10 |
-| 7 | Ada di aplikasi, tetapi tidak ada di SRS | 8 |
-| | **Jumlah** | **203** |
+| 7 | Ada di aplikasi, tetapi tidak ada di SRS | 9 |
+| | **Jumlah** | **207** |
 
 Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu butir SRS bisa punya beberapa baris jika isinya berbeda status.
 
@@ -23,7 +23,7 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 - **Peramban:** Chromium di 1280, 768, dan 390 px dengan `db_alumnimap_uji`.
 - **Kinerja:** 100 usaha, 1.000 produk, dan 1.000 pesanan lewat Apache di laptop.
 - **Skema:** `information_schema` milik `db_alumnimap`, hanya dibaca.
-- Skrip, hasil mentah, dan tangkapan layarnya ada di `backup-alumnimap/uji-L0` (sebelum) dan `uji-L1` (sesudah), di luar repositori.
+- Skrip, hasil mentah, dan tangkapan layarnya ada di `backup-alumnimap/uji-L0` (sebelum) dan `uji-L1` dan `uji-L2` (sesudah), di luar repositori.
 
 ## Bab 2. Deskripsi umum
 
@@ -42,6 +42,8 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 | 2.3 AM-11 | Status verifikasi usaha | Status dan alasan penolakan tampil di Usaha Saya | 1 | `StatusVerifikasiTest` |
 | 2.3 AM-12 | Forum B2B untuk Alumni | Alumni terverifikasi membaca dan menulis; masyarakat yang login hanya membaca (REVISI baris 48) | 2 | `ForumTest` |
 | 2.3 AM-12 | Forum B2B: alumni belum terverifikasi dan admin | Alumni belum terverifikasi hanya membaca; admin membaca dan menghapus. Tercatat sebagai keputusan tim | 3 | REVISI bagian AM-12 |
+| 2.3 AM-12 dan AM-03 | Tidak menyebut cara menghubungi penulis | Tombol WhatsApp ke kontak bisnis usaha penulis, tanpa nomor pribadi. Keputusan tim, 29 Desember 2026, belum disetujui dosen | 3 | tes `ForumTampilanTest` |
+| 2.3 AM-12 (tidak ada) | Penanda status postingan tidak disebut | Penulis bisa menutup dan membuka postingan. Keputusan tim, 29 Desember 2026, belum disetujui dosen | 3 | tes `StatusPostinganTest` |
 | 2.3 AM-13 | Dashboard statistik usaha | Ada. SRS hanya menyebut namanya; definisi angkanya masih usulan | 3 | REVISI bagian AM-13, `StatistikUsahaTest` |
 | 2.3 AM-14 | Verifikasi data alumni | Setujui atau tolak dengan alasan | 1 | `VerifikasiAlumniController` |
 | 2.3 AM-15 | Verifikasi data usaha | Setujui atau tolak dengan alasan | 1 | `VerifikasiUsahaController` |
@@ -104,7 +106,7 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 | 4.3.3 Pre-condition | Cukup membuka website | Keranjang dan checkout wajib login (REVISI baris 43) | 3 | `routes/web.php` |
 | 4.3.3 langkah 1 sampai 6 | Cari usaha, lihat katalog, masukkan keranjang | Sesuai, dengan batas satu usaha per keranjang (REVISI baris 34) | 3 | `KeranjangTest` |
 | 4.3.3 langkah 7 | Checkout dengan isian kode promo | Sesuai | 1 | `CheckoutTest` |
-| 4.3.3 langkah 8 | Pembayaran diproses dan penjual diberi notifikasi | Notifikasi aplikasi dan WhatsApp dibuat setelah lunas. Isinya baru nomor pesanan, belum barang dan total. WhatsApp sungguhan belum pernah dikirim | 1 | `Pembayaran.php:295`, tes `webhook_lunas_ganda_hanya_memberi_tahu_penjual_sekali` |
+| 4.3.3 langkah 8 | Pembayaran diproses dan penjual diberi notifikasi | Notifikasi aplikasi dan WhatsApp dibuat setelah lunas. Untuk kurir, isinya nomor pesanan, barang, total, dan permintaan membahas ongkir, tanpa alamat. Diuji dengan Fonnte tiruan, WhatsApp sungguhan belum pernah dikirim | 1 | tes `PesananKurirTest`, `NotifikasiTest` |
 | 4.3.3 penjual langkah 2 | Status "sedang disiapkan" | Baru, Diproses, Siap Diambil atau Dikirim, Selesai, Dibatalkan (REVISI baris 38) | 3 | `AlurPesanan` |
 | 4.3.3 penjual langkah 3 | Konfirmasi pesanan ke pembeli | Pembeli mendapat notifikasi di setiap perubahan status | 1 | tes `setiap_perubahan_status_memberi_tahu_pembeli_dan_whatsapp` |
 | 4.3.3 pembeli langkah 2 | Pickup atau jasa antar dipilih setelah penjual mengonfirmasi | Dipilih saat checkout (REVISI baris 32) | 3 | `CheckoutRequest` |
@@ -122,6 +124,7 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 | ERD Alumni_Profiles | nim, nama_lengkap, prodi, tahun_lulus, file_ijazah, no_wa; 1:1 dengan Users | Semua ada, ditambah 7 kolom (REVISI baris 29) | 3 | information_schema |
 | ERD Alumni_Profiles ke Businesses | 1:M | Sesuai | 1 | FK `businesses.alumni_id` |
 | ERD B2B_Forums | judul_post, isi_post; Alumni_Profiles 1:M | Ada, ditambah `deleted_at` yang tercatat. Kolom `kategori_post` ada di class diagram dan 6.1.g, tetapi tidak di ERD (REVISI baris 63) | 3 | information_schema |
+| ERD dan class b2b_forums | Tidak memuat status postingan | Ditambah `status_post`: terbuka, bermitra, selesai. Keputusan tim, 29 Desember 2026, belum disetujui dosen (REVISI bagian G) | 3 | information_schema, tes `StatusPostinganTest` |
 | ERD Business_Categories | nama_kategori, icon_marker | Ditambah `slug` dan `deskripsi` (REVISI baris 64) | 3 | information_schema |
 | ERD Business_Categories ke Businesses | Gambar 1:1, teks 1:M | 1:M (REVISI baris 23) | 3 | FK `businesses.category_id` |
 | ERD Businesses | Data usaha, logo, is_featured | Semua ada, ditambah kolom di daftar REVISI baris 29 | 3 | information_schema |
@@ -158,7 +161,7 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 | Class products | add, update, delete, checkStock, getProductsByBusiness | Ada | 1 | `ProdukTest`, `CheckoutTest` |
 | Class reviews | komentar TEXT | `varchar(500)`. Batas isinya tetap 500 seperti di 6.1.f (REVISI baris 67) | 3 | information_schema |
 | Class reviews | addReview, getReviewsByBusiness, calculateAverageRating | Ada | 1 | `UsahaPublikController` |
-| Class reviews | `deleteReview()` | Belum ada. Dikerjakan di L2, untuk admin saja | 5 | `route:list` |
+| Class reviews | `deleteReview()` | Ada, untuk admin saja, dengan alasan, Audit Log, dan notifikasi. Keputusan tim, 29 Desember 2026, belum disetujui dosen | 1 | tes `HapusUlasanTest` |
 | Class business_reports | alasan: tutup, pindah_lokasi, penipuan, lainnya | Ditambah `klaim_palsu`, `alamat_fiktif`, `konten_melanggar` (REVISI baris 68) | 3 | information_schema |
 | Class business_reports | submitReport, getAllReports, resolveReport | Ada | 1 | `Admin\LaporanController` |
 | Class midtrans_payments | Kolom dan generateSnapToken, handleWebhookCallback, checkPaymentStatus | Ada | 1 | `Pembayaran.php`, `MidtransController` |
@@ -282,6 +285,7 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 | - | - | Halaman Audit Log admin (REVISI baris 77) | 7 | Rute `admin.audit.index` |
 | - | - | Batas isian tambahan: deskripsi usaha 30 sampai 2.000 karakter, logo dan galeri 2 MB (termasuk webp), foto produk 2 MB maksimal 5, stok maksimal 1.000.000, isi laporan 10 sampai 1.000 karakter (REVISI baris 78) | 7 | `UsahaRequest`, `ProdukRequest` |
 | - | - | Halaman Syarat & Ketentuan dan Kebijakan Privasi (REVISI baris 79) | 7 | Rute `syarat`, `privasi` |
+| - | - | Kontak bisnis usaha memakai aturan yang sama dengan 6.1.a.7 (REVISI baris 80) | 7 | tes `KontakBisnisTest` |
 
 ## Nilai yang hasilnya berbeda dari SRS
 

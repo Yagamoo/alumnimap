@@ -224,6 +224,7 @@ Ditemukan saat setiap butir SRS dibandingkan dengan aplikasi (`docs/pengujian/KE
 | 77 | 4.1.c (belum ada) | Tidak disebut | Halaman Audit Log untuk admin | Melengkapi tabel `audit_logs` di baris 16. |
 | 78 | 6.1.c, 6.1.d (belum ada) | Tidak disebut | Deskripsi usaha 30 sampai 2.000 karakter; logo dan galeri maksimal 2 MB; foto produk maksimal 5 berkas, masing-masing 2 MB; stok maksimal 1.000.000; isi laporan 10 sampai 1.000 karakter | Setiap isian butuh batas. |
 | 79 | 4.1.a (belum ada) | Tidak disebut | Halaman Syarat & Ketentuan dan Kebijakan Privasi | Disetujui pengguna saat mendaftar. |
+| 80 | 6.1.c (belum ada) | Aturan kontak bisnis usaha tidak disebut | Sama dengan nomor WhatsApp di 6.1.a butir 7 dan baris 71: angka, diawali 08 atau 62, 10 sampai 15 digit. Boleh kosong selama masih draft | Kontak ini dipakai tombol WhatsApp, jadi nomornya harus bisa dihubungi. |
 
 **Pertanyaan untuk dosen**
 
@@ -240,8 +241,9 @@ Ketiganya ada di class diagram (Gambar 4.6), tetapi tidak punya kode fitur atau 
 | Hal | Dasar | Keadaan |
 |---|---|---|
 | Halaman detail produk | Use case Katalog Produk (4.2, 4.3.3) | Dikerjakan di L3 |
-| Tombol WhatsApp di forum, memakai kontak bisnis usaha | AM-12 dan AM-03 | Dikerjakan di L2 |
-| Admin bisa menghapus ulasan (`deleteReview()`) dengan alasan wajib | Class diagram (Gambar 4.6) | Dikerjakan di L2 |
+| Tombol WhatsApp di forum, memakai kontak bisnis usaha. Semua pembaca bisa memakainya, kecuali penulisnya sendiri | AM-12 dan AM-03 | Selesai di L2 |
+| Penanda status postingan forum: Terbuka, Sudah Bermitra, atau Selesai. Hanya penulis yang bisa mengubahnya. Menambah kolom `status_post` di `b2b_forums` (ERD dan class diagram) | Tidak ada di SRS | Selesai di L2. Dibuat sebagai commit terpisah supaya mudah dilepas |
+| Admin bisa menghapus ulasan (`deleteReview()`) dengan alasan wajib. Isi ulasan disimpan di Audit Log | Class diagram (Gambar 4.6) | Selesai di L2 |
 
 ## Keterbatasan sistem
 
@@ -292,5 +294,5 @@ Diisi oleh pengelola, di folder `resources/views/statis/`.
 ## Pengembangan lanjutan
 
 - Validasi NIM ke data kampus. Butuh izin DAK, jadi belum dijadwalkan.
-- Kolom balasan di Forum B2B. SRS tidak mengaturnya, jadi pembaca menghubungi penulis lewat halaman usahanya.
+- Kolom balasan di Forum B2B. SRS tidak mengaturnya, jadi pembaca menghubungi penulis lewat WhatsApp bisnis atau halaman usahanya.
 - Potongan biaya dari penjual saat pencairan. Untuk versi ini semua biaya ditanggung pengelola.

@@ -172,6 +172,7 @@ Pengiriman lewat Gmail sudah diuji manual oleh pengembang pada 23 Desember 2026:
 - Suspend membatalkan pesanan yang belum dibayar. Jika Midtrans tidak bisa dihubungi, scheduler mencobanya lagi tiap 5 menit, jadi scheduler harus menyala.
 - Tautan di pesan WhatsApp memakai `APP_URL`. Isi dengan alamat aplikasi yang bisa dibuka penerima.
 - Akun admin tidak punya nomor WhatsApp, jadi admin hanya menerima notifikasi di aplikasi.
+- Saat pesanan kurir lunas, penjual mendapat ringkasan barang, total, dan permintaan membahas ongkir. Alamat pembeli tidak ikut dikirim lewat Fonnte. Teksnya di `Order::pesanLunasUntukPenjual()`, dan tombol ongkir pembeli di `Order::tautanOngkir()`.
 
 ## Pencairan dana
 Penjual mengajukan di **Pencairan Dana** (portal), admin mentransfer lewat bank, lalu mencatatnya di **Pencairan Dana** (admin). Aplikasi tidak pernah mengirim uang.
@@ -181,13 +182,19 @@ Penjual mengajukan di **Pencairan Dana** (portal), admin mentransfer lewat bank,
 - Jangan menolak pencairan yang uangnya sudah dikirim. Penolakan mengembalikan saldo, jadi uang yang sama bisa ditarik dua kali.
 - Nomor rekening dan bukti transfer (`storage/app/private/bukti-transfer/`) dienkripsi dengan `APP_KEY`. Perintah `berkas:enkripsi` juga memeriksa folder bukti itu.
 - Usaha dan akun tidak bisa dihapus selama masih punya saldo, dana tertahan yang masih bisa cair, atau pencairan aktif.
+- **Pesanan `INV-20261207-0001` (Rp 117.000) adalah data contoh.** Statusnya selesai tanpa tanggal selesai, jadi tidak dihitung ke saldo dan muncul sebagai peringatan di halaman Pencairan Dana admin. Sengaja dibiarkan: jangan diisi tanggalnya dan jangan dihapus (keputusan 29 Desember 2026).
 
 ## Forum B2B
 Halamannya di `/forum`. Semua akun yang masuk bisa membaca, alumni terverifikasi menulis, dan admin hanya menghapus dengan alasan. Aturannya di `app/Policies/B2bForumPolicy.php`.
 
 - Batas 5 postingan per jam dan larangan salinan 24 jam ada di `app/Http/Controllers/ForumController.php`. Postingan yang sudah dihapus tetap dihitung.
 - Kata terlarang memakai daftar yang sama dengan ulasan: `kata_terlarang` di `config/amikom.php`.
+- Tombol WhatsApp memakai kontak bisnis usaha yang disetujui, tidak pernah nomor pribadi. Aturan tampilnya di `B2bForum::bisaDihubungi()`. Kliknya sengaja tidak masuk statistik usaha.
+- **Penanda status** (`status_post`: terbuka, bermitra, selesai) adalah keputusan tim, 29 Desember 2026, belum disetujui dosen. Diubah tanpa menyentuh `updated_at`, supaya tanda "diubah" dan urutannya tetap. Jika dosen menolak: jalankan `php artisan migrate:rollback --step=1` selama migrasi `2026_12_29_100001` masih yang terakhir, lalu `git revert` commit penanda status. Hapus juga butir "Menutup" dan kata "dan status" di Pusat Bantuan.
 - Penghapusan hanya menandai `deleted_at`. Jangan rollback migrasi `100016` di database yang dipakai: penandanya hilang dan postingan yang sudah dihapus tampil lagi.
+
+## Hapus ulasan
+Hanya admin, dari halaman usaha, dengan alasan wajib (`Admin\UlasanController`). Ulasannya hilang permanen, jadi isinya disimpan di Audit Log. Satu baris Audit Log hanya muat 500 karakter, sehingga ulasan panjang dilanjutkan di baris berikutnya. Setelah dihapus, penulisnya masih bisa menulis ulasan baru untuk usaha itu.
 
 ## Statistik usaha
 Halamannya di `/portal/statistik`. Rumusnya ada di `app/Support/StatistikUsaha.php`, dan dashboard alumni memakai rumus yang sama.

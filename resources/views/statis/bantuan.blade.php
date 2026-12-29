@@ -49,7 +49,7 @@
         <li>Pilih <b>Buat Pesanan</b>, lalu <b>Bayar Sekarang</b>. Pembayaran diproses lewat Midtrans.</li>
         <li>Bayar dalam {{ \App\Support\Checkout::JAM_BAYAR }} jam. Setelah itu pesanan dibatalkan otomatis.</li>
     </ol>
-    <p>Ongkir belum termasuk total. Sepakati dengan penjual lewat WhatsApp.</p>
+    <p>Ongkir belum termasuk total. Setelah pesanan kurir lunas, buka detail pesanan dan tekan <b>Chat Penjual untuk Ongkir</b>. Pesan WhatsApp-nya sudah terisi.</p>
 
     <h2 id="cek-bayar">{{ $bagian['cek-bayar'] }}</h2>
     <p>Buka <b>Pesanan Saya</b>, pilih pesanannya, lalu tekan <b>Cek Status Pembayaran</b>. Pakai tombol ini jika Anda sudah membayar tetapi statusnya belum berubah.</p>
@@ -90,11 +90,12 @@
 
     <h2 id="forum">{{ $bagian['forum'] }}</h2>
     <ul>
-        <li><b>Membaca:</b> masuk dengan akun apa pun, lalu buka <a href="{{ route('forum.index') }}">Forum B2B</a>. Postingan bisa dicari dan disaring menurut kategori.</li>
+        <li><b>Membaca:</b> masuk dengan akun apa pun, lalu buka <a href="{{ route('forum.index') }}">Forum B2B</a>. Postingan bisa dicari dan disaring menurut kategori dan status.</li>
         <li><b>Menulis:</b> hanya untuk alumni terverifikasi. Tekan <b>Tulis Postingan</b>, pilih kategori, lalu isi judul (5 sampai 200 karakter) dan isi (20 sampai 5.000 karakter).</li>
         <li><b>Mengubah atau menghapus:</b> buka postingan Anda sendiri, lalu pilih <b>Ubah</b> atau <b>Hapus</b>.</li>
+        <li><b>Menutup:</b> di postingan Anda, tekan <b>Sudah menemukan mitra</b> atau <b>Sudah selesai</b>. Postingan masih bisa dibaca, tetapi tombol WhatsApp-nya hilang. Tekan <b>Buka Kembali</b> untuk membatalkannya.</li>
         <li><b>Batas:</b> 5 postingan per jam. Postingan yang sama persis ditolak selama 24 jam.</li>
-        <li>Forum belum punya kolom balasan. Hubungi penulis lewat halaman usahanya jika ada.</li>
+        <li>Forum belum punya kolom balasan. Jika penulis punya usaha dengan kontak bisnis, tekan <b>Hubungi lewat WhatsApp</b>.</li>
     </ul>
 
     <h2 id="laporkan">{{ $bagian['laporkan'] }}</h2>

@@ -15,7 +15,7 @@ Kebutuhan: PHP 8.3, Composer, Node.js, dan MySQL 8.
 
 ```bash
 composer install
-npm install
+npm ci
 cp .env.example .env           # hanya jika .env belum ada
 php artisan key:generate       # hanya untuk .env baru, jangan dijalankan pada .env yang sudah dipakai
 ```
@@ -33,6 +33,19 @@ php artisan serve              # buka http://localhost:8000
 Jalankan `php artisan schedule:work` di terminal lain supaya pesanan yang lewat batas bayar dibatalkan otomatis.
 
 Pembayaran, WhatsApp, dan email membutuhkan akun Midtrans, Fonnte, dan email sendiri. Cara mengisinya ada di [CATATAN.md](CATATAN.md).
+
+## Setelah menarik kode terbaru
+
+Jalankan keempatnya berurutan, setiap kali setelah `git pull`:
+
+```bash
+composer install
+npm ci
+npm run build
+php artisan migrate
+```
+
+Tanpa `php artisan migrate`, halaman yang memakai kolom baru akan galat, misalnya Forum B2B. Cadangkan database lebih dulu jika isinya penting.
 
 ## Akun contoh
 
