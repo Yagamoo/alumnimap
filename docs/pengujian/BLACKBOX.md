@@ -1,6 +1,6 @@
 # Blackbox Testing AlumniMap Amikom
 
-Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7, 8, dan 9 ditambahkan pada 29 Desember 2026 di branch `tahap-l`.
+Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7 sampai 10 ditambahkan pada 29 Desember 2026 di branch `tahap-l`.
 
 ## Cara menguji
 
@@ -15,15 +15,16 @@ Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7, 8, dan 9 ditambahkan
 
 | Bagian | Lolos | Gagal | Belum diuji |
 |---|:---:|:---:|:---:|
-| Fitur AM-01 sampai AM-18 dan lupa kata sandi | 84 | 0 | 0 |
+| Fitur AM-01 sampai AM-17 dan lupa kata sandi | 84 | 0 | 0 |
 | Validasi formulir (SRS 6.1 dan 6.2) | 35 | 0 | 0 |
 | Keamanan | 14 | 0 | 0 |
 | Kinerja | 13 | 0 | 0 |
 | Tambahan L1: tepat di batas, 768 px, dan tombol | 37 | 0 | 0 |
 | Tambahan L2: forum, pesanan kurir, dan ulasan | 16 | 0 | 0 |
 | Tambahan L3: detail produk, formulir, dan peta | 25 | 0 | 0 |
+| Tambahan L4: skenario baru, alur utuh, dan tampilan | 30 | 0 | 0 |
 | Yang belum diuji | 0 | 0 | 8 |
-| **Jumlah** | **224** | **0** | **8** |
+| **Jumlah** | **254** | **0** | **8** |
 
 Jumlah "belum diuji" turun dari 9 menjadi 8 karena lupa kata sandi lewat Gmail sudah diuji manual oleh pengembang (bagian 5). Pengujian itu bukan bagian dari uji otomatis, jadi tidak menambah jumlah lolos (146 pada 23 Desember 2026).
 
@@ -187,16 +188,18 @@ Jumlah "belum diuji" turun dari 9 menjadi 8 karena lupa kata sandi lewat Gmail s
 | 72 | AM-17 | **Isian salah.** Jenis aksi yang tidak dikenal di audit log | Buka Audit log dari dashboard, ubah jenis aksi di alamat | aksi=ngawur | Halaman tetap terbuka tanpa galat | HTTP 200, 1 baris tampil | Lolos | `D14-desktop.png`, `D14-hp.png` |
 | 73 | AM-17 | **Hak akses.** Dashboard admin hanya untuk admin | Buka /admin sebagai alumni, masyarakat, dan tamu | /admin | 403, 403, dan diarahkan masuk | Alumni 403, masyarakat 403, tamu 302 ke masuk | Lolos | `D15-desktop.png`, `D15-hp.png` |
 
-### AM-18: Pencairan Dana
+### AM-07 (Pencairan Dana)
+
+Kode AM-18 digabung ke AM-07 pada 29 Desember 2026. Hanya kodenya yang diganti, hasil ujinya tetap.
 
 | No | Kode | Skenario | Langkah | Data uji | Hasil yang diharapkan | Hasil sebenarnya | Status | Bukti |
 |---|---|---|---|---|---|---|---|---|
-| 74 | AM-18 | **Isian salah.** Jumlah melebihi saldo | Isi jumlah di atas saldo, isi rekening, kirim | Rp 99.000.000 | Ditolak dengan pesan | Jumlah melebihi saldo tersedia, yaitu Rp 378.000. | Lolos | `E01-desktop.png`, `E01-hp.png` |
-| 75 | AM-18 | **Isian salah.** Kata sandi salah | Isi data benar, masukkan kata sandi yang salah | Rp 100.000, kata sandi "Salah@123" | Ditolak dan pengajuan tidak dibuat | Kata sandi tidak sesuai. Demi keamanan, nomor rekening baru dan kata sandi harus diisi lagi. | Lolos | `E02-desktop.png`, `E02-hp.png` |
-| 76 | AM-18 | **Berhasil.** Mengajukan pencairan | Isi jumlah dan rekening, periksa ringkasan, masukkan kata sandi, kirim | Rp 100.000 | Pengajuan tersimpan, saldo berkurang, nomor rekening disamarkan | Pengajuan pencairan Rp 100.000 dikirim ke admin. Saldo Rp 378.000 menjadi Rp 278.000. Nomor lengkap di halaman: tidak ada | Lolos | `E03-desktop.png`, `E03-hp.png` |
-| 77 | AM-18 | **Hak akses.** Pencairan usaha orang lain | Kirim pengajuan ke usaha alumni lain, dan buka halaman admin sebagai alumni | Kopi Senja | HTTP 403 | Alumni lain mengajukan: 403, membuka halaman admin: 403. Masyarakat: 403 | Lolos | `E04-desktop.png`, `E04-hp.png` |
-| 78 | AM-18 | **Berhasil.** Admin memproses dan mencatat transfer | Tandai Diproses, isi referensi dan bukti, Catat Sudah Ditransfer | Referensi REF-CONTOH-01, bukti contoh PNG | Status menjadi ditransfer dan penjual bisa membuka buktinya | Penolakan tanpa centang "belum ditransfer" tertahan (diproses). Transfer Rp 100.000 dicatat. Status: ditransfer. Bukti dibuka penjual: HTTP 200 | Lolos | `E05-desktop.png`, `E05-hp.png` |
-| 79 | AM-18 | **Berhasil.** Admin menolak pengajuan yang belum ditransfer | Ajukan lagi, lalu admin menolak dengan alasan | Rp 50.000 | Saldo kembali dan penjual melihat alasannya | Status: ditolak. Saldo Rp 278.000, setelah ditolak Rp 278.000. Alasan tampil | Lolos | `E06-desktop.png`, `E06-hp.png` |
+| 74 | AM-07 (Pencairan Dana) | **Isian salah.** Jumlah melebihi saldo | Isi jumlah di atas saldo, isi rekening, kirim | Rp 99.000.000 | Ditolak dengan pesan | Jumlah melebihi saldo tersedia, yaitu Rp 378.000. | Lolos | `E01-desktop.png`, `E01-hp.png` |
+| 75 | AM-07 (Pencairan Dana) | **Isian salah.** Kata sandi salah | Isi data benar, masukkan kata sandi yang salah | Rp 100.000, kata sandi "Salah@123" | Ditolak dan pengajuan tidak dibuat | Kata sandi tidak sesuai. Demi keamanan, nomor rekening baru dan kata sandi harus diisi lagi. | Lolos | `E02-desktop.png`, `E02-hp.png` |
+| 76 | AM-07 (Pencairan Dana) | **Berhasil.** Mengajukan pencairan | Isi jumlah dan rekening, periksa ringkasan, masukkan kata sandi, kirim | Rp 100.000 | Pengajuan tersimpan, saldo berkurang, nomor rekening disamarkan | Pengajuan pencairan Rp 100.000 dikirim ke admin. Saldo Rp 378.000 menjadi Rp 278.000. Nomor lengkap di halaman: tidak ada | Lolos | `E03-desktop.png`, `E03-hp.png` |
+| 77 | AM-07 (Pencairan Dana) | **Hak akses.** Pencairan usaha orang lain | Kirim pengajuan ke usaha alumni lain, dan buka halaman admin sebagai alumni | Kopi Senja | HTTP 403 | Alumni lain mengajukan: 403, membuka halaman admin: 403. Masyarakat: 403 | Lolos | `E04-desktop.png`, `E04-hp.png` |
+| 78 | AM-07 (Pencairan Dana) | **Berhasil.** Admin memproses dan mencatat transfer | Tandai Diproses, isi referensi dan bukti, Catat Sudah Ditransfer | Referensi REF-CONTOH-01, bukti contoh PNG | Status menjadi ditransfer dan penjual bisa membuka buktinya | Penolakan tanpa centang "belum ditransfer" tertahan (diproses). Transfer Rp 100.000 dicatat. Status: ditransfer. Bukti dibuka penjual: HTTP 200 | Lolos | `E05-desktop.png`, `E05-hp.png` |
+| 79 | AM-07 (Pencairan Dana) | **Berhasil.** Admin menolak pengajuan yang belum ditransfer | Ajukan lagi, lalu admin menolak dengan alasan | Rp 50.000 | Saldo kembali dan penjual melihat alasannya | Status: ditolak. Saldo Rp 278.000, setelah ditolak Rp 278.000. Alasan tampil | Lolos | `E06-desktop.png`, `E06-hp.png` |
 
 ### Lupa Kata Sandi
 
@@ -456,3 +459,85 @@ Diuji dengan tes otomatis di `tests/Feature/TahapL` dan Chromium dengan database
 | Sesudah L3 | 2,77 detik | 5,52 detik |
 
 Nama usaha tidak memperlambat peta. Angkanya lebih tinggi daripada di L1 untuk kode yang sama, karena saat diukur laptop memakai baterai, program lain sedang berjalan, dan server ubin peta lebih lambat. Mengatur ulang semua nama butuh sekitar 2 milidetik. **Tanpa kompresi, peta di 1 Mbps masih melewati 3 detik.**
+
+## 10. Tambahan 29 Desember 2026 (pemeriksaan menyeluruh, L4)
+
+Semua skenario otomatis di bagian 1, 2, dan 3 dijalankan lagi di 1280 dan 390 px dengan database uji yang diisi ulang. **Lolos** berarti lolos di kedua ukuran. Hasil lama di bagian itu tidak diubah. Bukti ada di `backup-alumnimap/uji-L4`, di luar repositori.
+
+| Fitur | Diulang, lolos | Skenario baru, lolos | Gagal |
+|---|:---:|:---:|:---:|
+| AM-01 | 3 | 0 | 0 |
+| AM-02 | 5 | 0 | 0 |
+| AM-03 | 3 | 2 | 0 |
+| AM-04 | 3 | 0 | 0 |
+| AM-05 | 4 | 3 | 0 |
+| AM-06 | 3 | 0 | 0 |
+| AM-07 | 15 | 1 | 0 |
+| AM-07 (Pencairan Dana) | 6 | 0 | 0 |
+| AM-08 | 4 | 0 | 0 |
+| AM-09 | 3 | 0 | 0 |
+| AM-10 | 3 | 0 | 0 |
+| AM-11 | 3 | 0 | 0 |
+| AM-12 | 4 | 2 | 0 |
+| AM-13 | 3 | 0 | 0 |
+| AM-14 | 4 | 0 | 0 |
+| AM-15 | 4 | 0 | 0 |
+| AM-16 | 5 | 0 | 0 |
+| AM-17 | 3 | 0 | 0 |
+| Alur utuh | 0 | 10 | 0 |
+| Keamanan | 14 | 0 | 0 |
+| Lupa kata sandi | 5 | 2 | 0 |
+| Pendaftaran | 0 | 3 | 0 |
+| Validasi 6.1 dan 6.2 | 35 | 0 | 0 |
+| **Jumlah** | **132** | **23** | **0** |
+
+Skenario yang diulang tidak dihitung lagi di ringkasan. Webhook asli Midtrans (bagian 1) tidak diulang, karena membutuhkan tunnel. Kinerja (bagian 4) juga tidak diulang.
+
+**Pembayaran sandbox.** Berkas jendela pembayaran Midtrans lambat diunduh di jaringan saat uji, dan Midtrans beberapa kali menjawab "system error". Percobaan yang gagal diulang sampai jendelanya terbuka. Status lunas diambil lewat **Cek Status Pembayaran**.
+
+### Skenario baru
+
+| No | Kode | Skenario | Langkah | Data uji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|---|---|
+| 212 | Pendaftaran | **Isian salah.** Masyarakat mendaftar dengan data salah | Isi nama berangka, nomor pendek, dan sandi lemah | "Budi 99", "12", "lemah" | Ditolak dengan pesan untuk setiap isian | Nama hanya boleh berisi huruf, spasi, titik, koma, apostrof, dan tanda hubung. / Nomor WhatsApp harus diawali 08 atau 62. Contoh: 0812 3456 7890. / Kata sandi minimal 8 karakter. / Lengkapi semua isian wajib untuk mengaktifkan tombol. | Lolos |
+| 213 | Pendaftaran | **Berhasil.** Masyarakat mendaftar | Isi formulir masyarakat, kirim, lalu masuk | melati@contoh.test | Akun langsung aktif | Peran dan status: masyarakat, active. Setelah masuk: / | Lolos |
+| 214 | Pendaftaran | **Hak akses.** Peran tidak bisa dipilih sendiri | Tambahkan role=admin ke formulir pendaftaran | role = admin | Akun tetap masyarakat | Peran tersimpan: masyarakat | Lolos |
+| 215 | Lupa kata sandi | **Berhasil.** Mengatur ulang kata sandi sebagai alumni | Minta tautan, buka tautan dari surat, isi kata sandi baru, masuk | fajar@contoh.test (surat ditulis ke log uji) | Sandi lama ditolak dan sandi baru membuka dashboard peran itu | Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru. Sandi lama ditolak. Sandi baru membuka /portal | Lolos |
+| 216 | Lupa kata sandi | **Berhasil.** Mengatur ulang kata sandi sebagai admin | Minta tautan, buka tautan dari surat, isi kata sandi baru, masuk | admin@contoh.test (surat ditulis ke log uji) | Sandi lama ditolak dan sandi baru membuka dashboard peran itu | Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru. Sandi lama ditolak. Sandi baru membuka /admin | Lolos |
+| 217 | AM-05 | **Isian salah.** Admin menghapus ulasan tanpa alasan | Admin membuka usaha, tekan Hapus ulasan, kosongkan alasan | 12 | Ditolak dan ulasan tetap ada | Alasan penghapusan wajib diisi. Jumlah ulasan 2 menjadi 2 | Lolos |
+| 218 | AM-05 | **Hak akses.** Ulasan hanya bisa dihapus admin | Kirim permintaan hapus sebagai pemilik usaha dan masyarakat | Ulasan Joko | HTTP 403 | Pemilik 403, masyarakat 403 | Lolos |
+| 219 | AM-05 | **Berhasil.** Admin menghapus ulasan dengan alasan | Tekan Hapus ulasan, tulis alasan, konfirmasi | "Memuat data pribadi" | Ulasan hilang dan penulis diberi tahu | Ulasan dihapus. Penulis mendapat notifikasi. Ulasan 2 menjadi 1. Notifikasi penulis: ada | Lolos |
+| 220 | AM-12 | **Berhasil.** Menandai postingan Sudah Bermitra lalu membukanya lagi | Penulis menekan Sudah menemukan mitra, konfirmasi, lalu Buka Kembali | Postingan milik Dina | Status berganti dan tombol WhatsApp mengikuti | Status: bermitra, lalu terbuka. Tautan WhatsApp: 1, 0, 1 | Lolos |
+| 221 | AM-12 | **Hak akses.** Status postingan orang lain tidak bisa diubah | Kirim status sebagai alumni lain dan masyarakat | status_post = selesai | HTTP 403 | Alumni lain 403, masyarakat 403 | Lolos |
+| 222 | AM-03 | **Berhasil.** Membeli dari halaman detail produk | Buka usaha, pilih produk, tekan tombol tambah dua kali, masukkan keranjang, lalu ubah jumlah di keranjang | 3 Roti Bakar Cokelat, lalu 4 | Isi keranjang mengikuti dan tersimpan tanpa tombol simpan | Halaman /produk/4/roti-bakar-cokelat. Keranjang 3, lalu 4. Total di halaman: Rp 60.000 | Lolos |
+| 223 | AM-07 | **Isian salah.** Pesan batas jumlah muncul lalu hilang | Ketik jumlah di atas stok, lalu ketik angka yang sesuai | 999, lalu 5; 0, lalu 2 | Pesan muncul dan hilang begitu angkanya sesuai, tanpa keluar dari isian | Maksimal 50, sesuai stok., hilang, Minimal 1., hilang | Lolos |
+| 224 | AM-03 | **Isian salah.** Produk yang tidak aktif atau tidak ada | Buka alamat produk nonaktif dan nomor asal | Produk nonaktif, 999999 | HTTP 404 | Nonaktif 404, tidak ada 404 | Lolos |
+
+### Alur utuh, dari daftar sampai pencairan
+
+Waktu "3 hari setelah selesai" disimulasikan dengan memundurkan tanggal selesai di database uji.
+
+| No | Kode | Skenario | Langkah | Data uji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|---|---|
+| 225 | Alur utuh | **Berhasil.** Alumni dan pembeli mendaftar | Isi kedua formulir pendaftaran | gilang@contoh.test, rani@contoh.test | Alumni menunggu verifikasi, pembeli langsung aktif | Alumni: pending, pembeli: active | Lolos |
+| 226 | Alur utuh | **Berhasil.** Admin menyetujui alumni | Buka pengajuan, periksa ijazah, Setujui | 18.17.7001 | Alumni aktif | active, approved | Lolos |
+| 227 | Alur utuh | **Berhasil.** Alumni menambah usaha | Isi empat langkah, Ajukan Verifikasi | Kedai Uji | Usaha menunggu verifikasi | Status: pending | Lolos |
+| 228 | Alur utuh | **Berhasil.** Admin menyetujui usaha | Buka pengajuan, Setujui | Kedai Uji | Usaha tampil di peta | Status: approved, di peta: ya | Lolos |
+| 229 | Alur utuh | **Berhasil.** Alumni menambah produk | Isi nama, harga, stok, dan foto | Paket Nasi Contoh, Rp 75.000, stok 10 | Produk tampil di halaman usaha | Isian harga tampil "75.000". Di database: Rp 75000 | Lolos |
+| 230 | Alur utuh | **Berhasil.** Pembeli membeli dan membuat pesanan | Buka detail produk, jumlah 2, keranjang, checkout, Buat Pesanan | 2 Paket Nasi Contoh | Total Rp 150.000 dan stok menjadi 8 | INV-20261229-0001: Rp 150000, stok 8 | Lolos |
+| 231 | Alur utuh | **Berhasil.** Pembeli membayar lewat Midtrans sandbox | Bayar Sekarang, kartu uji, OTP | Kartu uji sandbox Midtrans | Pesanan lunas | Status di database: settlement (disamakan lewat Cek Status), percobaan ke-2, sebelumnya: system error dari Midtrans | Lolos |
+| 232 | Alur utuh | **Berhasil.** Penjual memproses sampai selesai | Proses, Siap Diambil, Selesaikan | Pesanan di atas | Status selesai dan terlihat pembeli | diproses, siap_diambil, selesai | Lolos |
+| 233 | Alur utuh | **Berhasil.** Saldo menunggu 3 hari, lalu penjual mengajukan pencairan | Buka Pencairan Dana, majukan waktu selesai 4 hari di database uji, ajukan | Rp 150.000 ke BCA | Sebelum 3 hari belum bisa, sesudahnya pengajuan tersimpan | Sebelum 3 hari: formulir tidak ada. Setelahnya: diajukan, Rp 150000 | Lolos |
+| 234 | Alur utuh | **Berhasil.** Admin mencatat transfer | Tandai Diproses, isi referensi dan bukti, Catat Sudah Ditransfer | REF-UTUH-01, bukti contoh | Pencairan ditransfer dan saldo penjual Rp 0 | Status: ditransfer. Saldo penjual Rp 0 | Lolos |
+
+### Tampilan setiap halaman
+
+| No | Yang diperiksa | Yang diuji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|
+| 235 | Halaman bergeser dan elemen keluar layar | 210 kunjungan halaman: tamu 45, masyarakat 36, alumni 57, alumni ditolak 9, admin 63. Lebar 1280, 768, dan 390 px | Tidak ada | 0 halaman | Lolos |
+| 236 | Kontras teks | Halaman yang sama | Minimal 4,5:1, atau 3:1 untuk teks besar | 0 teks di bawah batas. Teks di atas gradasi, foto, dan peta tidak dihitung alat, hanya dilihat. Beberapa label kecil di beranda berukuran 10 px | Lolos |
+| 237 | Teks terpotong | Halaman yang sama | Hanya ringkasan yang sengaja dipotong dengan titik tiga | Hanya nama usaha di kartu beranda serta judul dan isi ringkas forum, di 390 px | Lolos |
+| 238 | Elemen menumpuk | Halaman yang sama | Tidak ada tombol yang saling menutupi | Hanya tombol mata di dalam isian kata sandi, dan itu disengaja | Lolos |
+| 239 | Nama isian dan tombol | Halaman yang sama | Semua punya nama untuk pembaca layar | Semua bernama, kecuali isian jebakan bot yang memang disembunyikan | Lolos |
+| 240 | Fokus keyboard | Tombol Tab, paling banyak 45 elemen pertama tiap halaman, lebar 1280 dan 390 px | Penanda fokus terlihat | 0 elemen tanpa penanda | Lolos |
+| 241 | Error konsol | Halaman yang sama | Tidak ada error dari aplikasi | Hanya 404 dari halaman yang sengaja salah: /tidak-ada dan ubah akun masyarakat oleh admin | Lolos |

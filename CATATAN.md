@@ -1,6 +1,6 @@
 # Catatan AlumniMap
 
-Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan akhir Sprint 4.
+Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan akhir Tahap L, 29 Desember 2026.
 
 ## Cara pasang
 
@@ -175,7 +175,7 @@ Pengiriman lewat Gmail sudah diuji manual oleh pengembang pada 23 Desember 2026:
 - Saat pesanan kurir lunas, penjual mendapat ringkasan barang, total, dan permintaan membahas ongkir. Alamat pembeli tidak ikut dikirim lewat Fonnte. Teksnya di `Order::pesanLunasUntukPenjual()`, dan tombol ongkir pembeli di `Order::tautanOngkir()`.
 
 ## Pencairan dana
-Penjual mengajukan di **Pencairan Dana** (portal), admin mentransfer lewat bank, lalu mencatatnya di **Pencairan Dana** (admin). Aplikasi tidak pernah mengirim uang.
+Penjual mengajukan di **Pencairan Dana** (portal), admin mentransfer lewat bank, lalu mencatatnya di **Pencairan Dana** (admin). Aplikasi tidak pernah mengirim uang. Kode fiturnya AM-07 (Pencairan Dana), sebelumnya AM-18.
 
 - Masa tunggu, jumlah minimal, dan daftar bank ada di `config/pencairan.php`. Rumus saldo hanya ada di `app/Support/SaldoUsaha.php`, dan perubahan status hanya lewat `app/Support/AlurPencairan.php`.
 - **Transfer hanya setelah statusnya Diproses.** Selama Diajukan, penjual masih bisa membatalkannya.

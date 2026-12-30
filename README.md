@@ -73,5 +73,9 @@ Tunggu satu proses tes selesai sebelum menjalankan yang lain. Alasannya ada di C
 | [Panduan pengguna](docs/PANDUAN-PENGGUNA.pdf) | Panduan Masyarakat, Alumni, dan Admin |
 | [Blackbox testing](docs/pengujian/BLACKBOX.md) | Skenario, hasil, keamanan, dan kinerja |
 | [Formulir UAT](docs/pengujian/UAT.md) | Lembar uji bersama pengguna, belum diisi |
+| [Kesesuaian dengan SRS](docs/pengujian/KESESUAIAN-SRS.md) | Setiap butir SRS dibandingkan dengan aplikasi |
+| [Persiapan UAT](docs/pengujian/PERSIAPAN-UAT.md) | Cara menyiapkan lingkungan uji pengguna |
 | [Usulan revisi SRS](docs/REVISI-SRS.md) | Perbedaan SRS dengan aplikasi, dan keterbatasannya |
+| [Riwayat revisi SRS](docs/RIWAYAT-REVISI-SRS.md) | Isi halaman Riwayat Revisi, siap disalin ke SRS |
+| [Pertanyaan untuk dosen](docs/PERTANYAAN-DOSEN.md) | Hal yang menunggu persetujuan |
 | [Catatan teknis](CATATAN.md) | Setelan, cara kerja, dan daftar periksa sebelum hosting |

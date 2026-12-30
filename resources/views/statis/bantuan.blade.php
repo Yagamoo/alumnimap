@@ -6,7 +6,7 @@
         $bagian = [
             'daftar' => 'Mendaftar akun', 'lupa-sandi' => 'Lupa kata sandi', 'tambah-usaha' => 'Menambah usaha', 'membeli' => 'Membeli produk',
             'cek-bayar' => 'Mengecek status pembayaran', 'proses-pesanan' => 'Memproses pesanan (penjual)',
-            'pencairan' => 'Mencairkan dana (penjual)', 'statistik' => 'Membaca statistik usaha (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'forum' => 'Memakai Forum B2B', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
+            'pencairan' => 'Mencairkan dana (penjual)', 'statistik' => 'Membaca statistik usaha (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'forum' => 'Memakai Forum B2B', 'ulasan' => 'Memberi ulasan', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
         ];
     @endphp
     <nav aria-label="Daftar isi" class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
@@ -36,7 +36,7 @@
     <h2 id="tambah-usaha">{{ $bagian['tambah-usaha'] }}</h2>
     <ol>
         <li>Pastikan akun alumni Anda sudah disetujui, lalu pilih <b>Tambah Usaha</b> di dashboard.</li>
-        <li>Isi profil usaha, lokasi di peta, dan kontak. Foto sampul (JPG atau PNG, maksimal 3 MB) boleh ditambahkan.</li>
+        <li>Isi profil usaha, lokasi di peta, dan kontak. Foto sampul (JPG atau PNG, maksimal 3 MB) dan 4 foto galeri (masing-masing maksimal 2 MB) boleh ditambahkan.</li>
         <li>NIB tidak wajib. Jika diisi, nomor 13 digit dan berkasnya (PDF, JPG, atau PNG, maksimal 4 MB) harus lengkap.</li>
         <li>Pilih <b>Simpan Draft</b> untuk melanjutkan nanti, atau <b>Ajukan Verifikasi</b> jika sudah lengkap.</li>
         <li>Setelah disetujui admin, usaha dan produknya tampil untuk publik. Kelola isinya lewat menu <b>Katalog Produk</b> dan <b>Voucher Promo</b> di dashboard.</li>
@@ -98,6 +98,10 @@
         <li><b>Batas:</b> 5 postingan per jam. Postingan yang sama persis ditolak selama 24 jam.</li>
         <li>Forum belum punya kolom balasan. Jika penulis punya usaha dengan kontak bisnis, tekan <b>Hubungi lewat WhatsApp</b>.</li>
     </ul>
+
+    <h2 id="ulasan">{{ $bagian['ulasan'] }}</h2>
+    <p>Masuk, buka halaman usaha, pilih bintang, lalu kirim. Komentar boleh kosong. Jika diisi, panjangnya 10 sampai 500 karakter dan tanpa tautan. Satu akun punya satu ulasan per usaha, dan ulasannya bisa diubah.</p>
+    <p>Admin bisa menghapus ulasan yang melanggar. Penulisnya mendapat notifikasi beserta alasannya, dan boleh menulis ulasan baru.</p>
 
     <h2 id="laporkan">{{ $bagian['laporkan'] }}</h2>
     <p>Masuk, buka halaman usaha, lalu pilih <b>Laporkan usaha ini</b>. Pilih alasannya dan jelaskan singkat. Admin meninjau setiap laporan.</p>

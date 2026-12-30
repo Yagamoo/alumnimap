@@ -1,6 +1,6 @@
 # Kesesuaian Aplikasi dengan SRS
 
-Perbandingan setiap butir bab 2 sampai 6 di `26.22.2590_Dokumen Software Requirement Specification.pdf` dengan aplikasi pada 29 Desember 2026. Diperiksa pertama kali pada commit `8b4b7aa` (L0), lalu butir yang berubah diperbarui setelah perbaikan L1, L2, dan L3. Buktinya diambil dari kode, skema database, dan percobaan langsung. `REVISI-SRS.md` dan `BLACKBOX.md` tidak dipakai sebagai bukti kesesuaian, kecuali BLACKBOX nomor 35 untuk waktu webhook.
+Perbandingan setiap butir bab 2 sampai 6 di `26.22.2590_Dokumen Software Requirement Specification.pdf` dengan aplikasi pada 29 Desember 2026. Diperiksa pertama kali pada commit `8b4b7aa` (L0), lalu butir yang berubah diperbarui setelah perbaikan L1, L2, dan L3. Di L4 semua fitur diuji lagi, dan tidak ada butir yang berubah status. Buktinya diambil dari kode, skema database, dan percobaan langsung. `REVISI-SRS.md` dan `BLACKBOX.md` tidak dipakai sebagai bukti kesesuaian, kecuali BLACKBOX nomor 35 untuk waktu webhook.
 
 ## Ringkasan
 
@@ -23,7 +23,7 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 - **Peramban:** Chromium di 1280, 768, dan 390 px dengan `db_alumnimap_uji`.
 - **Kinerja:** 100 usaha, 1.000 produk, dan 1.000 pesanan lewat Apache di laptop.
 - **Skema:** `information_schema` milik `db_alumnimap`, hanya dibaca.
-- Skrip, hasil mentah, dan tangkapan layarnya ada di `backup-alumnimap/uji-L0` (sebelum) dan `uji-L1`, `uji-L2`, dan `uji-L3` (sesudah), di luar repositori.
+- Skrip, hasil mentah, dan tangkapan layarnya ada di `backup-alumnimap/uji-L0` (sebelum) dan `uji-L1`, `uji-L2`, `uji-L3`, dan `uji-L4` (sesudah), di luar repositori.
 
 ## Bab 2. Deskripsi umum
 
@@ -49,7 +49,7 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 | 2.3 AM-15 | Verifikasi data usaha | Setujui atau tolak dengan alasan | 1 | `VerifikasiUsahaController` |
 | 2.3 AM-16 | Manajemen data terpusat | Lihat, ubah, suspend, aktifkan, dan hapus | 1 | `KelolaDataTest` |
 | 2.3 AM-17 | Dashboard ringkasan admin | `/admin` | 1 | `Admin\DashboardController` |
-| 2.3 (tidak ada) | Pencairan dana ke penjual tidak disebut | AM-18 Pencairan Dana (REVISI baris 62) | 2 | `PencairanDanaTest` |
+| 2.3 (tidak ada) | Pencairan dana ke penjual tidak disebut | AM-07 (Pencairan Dana). Fiturnya disetujui dosen 23 Desember 2026 dengan kode AM-18, lalu digabung ke AM-07 oleh tim 29 Desember 2026 (REVISI baris 62) | 2 | `PencairanDanaTest` |
 | 2.4 Tabel 2.2 | Hak akses Masyarakat, Alumni, dan Admin | Sesuai, dibatasi per peran | 1 | tes `semua_rute_admin_tertutup_untuk_selain_admin` |
 | 2.5.a | Fokus pada AM-01 dan AM-07 | Keduanya ada | 1 | Baris AM-01 dan AM-07 |
 | 2.5.b | Laravel 12 | Laravel 13.49 (REVISI baris 1) | 3 | `php artisan --version` |
@@ -139,7 +139,7 @@ Status 2 hanya untuk yang bertanda "Disetujui dosen" di `REVISI-SRS.md`. Satu bu
 | ERD Order_Items | Orders 1:M; Products 1:1 | Products 1:M, ditambah `nama_produk` (REVISI baris 21 dan 24) | 3 | FK `order_items.product_id` |
 | ERD Midtrans_Payments | Orders 1:1 | 1:1, ditambah `midtrans_order_id` (REVISI baris 20) | 3 | FK `midtrans_payments.order_id` |
 | ERD (tidak ada) | - | Tabel `cart_items`, `audit_logs`, `masalah_pesanan`, `notifikasi`, `nomor_invoice`, `password_reset_tokens` (REVISI baris 16 dan bagian lupa kata sandi) | 3 | information_schema |
-| ERD (tidak ada) | - | Tabel `pencairan_dana` (AM-18) | 2 | information_schema |
+| ERD (tidak ada) | - | Tabel `pencairan_dana`, bagian dari AM-07 (Pencairan Dana) | 2 | information_schema |
 
 ## 4.5.2. Class diagram (Gambar 4.6) terhadap skema dan kode
 

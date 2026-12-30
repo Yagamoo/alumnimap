@@ -1,6 +1,6 @@
 # Usulan Revisi SRS AlumniMap
 
-Dokumen ini membandingkan SRS (`26.22.2590_Dokumen Software Requirement Specification.pdf`) dengan aplikasi pada akhir Sprint 4, 23 Desember 2026. PDF asli tidak diubah. Setiap baris sudah dicocokkan dengan teks atau gambar di PDF dan dengan kode.
+Dokumen ini membandingkan SRS (`26.22.2590_Dokumen Software Requirement Specification.pdf`) dengan aplikasi pada akhir Tahap L, 29 Desember 2026. PDF asli tidak diubah. Setiap baris sudah dicocokkan dengan teks atau gambar di PDF dan dengan kode.
 
 Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain masih usulan, dan tim yang memutuskan mana yang diterima. Setelah itu, catat di halaman **Riwayat Revisi** SRS yang saat ini masih kosong. Nomor gambar, tabel, dan bagian mengikuti penomoran SRS.
 
@@ -58,7 +58,7 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 | `audit_logs` | `user_id`, `aksi`, `target_tipe`, `target_id`, `keterangan`, `ip_address` | users 1:M |
 | `masalah_pesanan` | `order_id`, `jenis` (`perlu_refund`, `perlu_admin`, `permintaan_batal`), `status` (`terbuka`, `selesai`), `kunci`, `alasan`, `diajukan_oleh`, `keputusan`, `catatan`, `tanggal_refund`, `diselesaikan_oleh`, `diselesaikan_at` | orders 1:M, users 1:M (pengaju dan admin) |
 | `notifikasi` | `user_id`, `kunci`, `judul`, `pesan`, `tautan`, `dibaca_at` | users 1:M |
-| `pencairan_dana` (AM-18, disetujui dosen, 23 Desember 2026) | `business_id`, `diajukan_oleh`, `jumlah`, `nama_bank`, `nomor_rekening` (terenkripsi), `nama_pemilik`, `status` (`diajukan`, `diproses`, `ditransfer`, `ditolak`, `dibatalkan`), `alasan_penolakan`, `tanggal_transfer`, `nomor_referensi`, `bukti_transfer`, `catatan_admin`, `diproses_oleh`, `diselesaikan_oleh`, dan waktu tiap status | businesses 1:M, users 1:M (pengaju dan admin) |
+| `pencairan_dana` (AM-07 (Pencairan Dana), disetujui dosen, 23 Desember 2026) | `business_id`, `diajukan_oleh`, `jumlah`, `nama_bank`, `nomor_rekening` (terenkripsi), `nama_pemilik`, `status` (`diajukan`, `diproses`, `ditransfer`, `ditolak`, `dibatalkan`), `alasan_penolakan`, `tanggal_transfer`, `nomor_referensi`, `bukti_transfer`, `catatan_admin`, `diproses_oleh`, `diselesaikan_oleh`, dan waktu tiap status | businesses 1:M, users 1:M (pengaju dan admin) |
 | `nomor_invoice` | `tanggal`, `terakhir` | tidak ada (penghitung nomor per hari) |
 | `masyarakat` (hanya kurang di class diagram) | `user_id`, `nama`, `no_telp`, `gender` | users 1:1 |
 | `foto_products` (hanya kurang di class diagram) | `product_id`, `foto_produk` | products 1:M |
@@ -98,8 +98,8 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 | 47 | 2.3 Tabel 2.1 dan 4.1, dibandingkan dengan dokumen Konsep | Kode AM berbeda antardokumen (lihat tabel di bawah) | Pakai kode SRS sebagai acuan, lalu perbarui dokumen Konsep | SRS dan Perencanaan Sprint sudah sama. Hanya Konsep yang berbeda. |
 | 48 | 4.2 (teks), Gambar 4.1, Tabel 2.1, Tabel 2.2, 4.1.a, dan 4.1.b | Use case memberi akses Forum B2B kepada Masyarakat, bagian lain hanya kepada Alumni | **Disetujui dosen, 23 Desember 2026.** Alumni terverifikasi bisa membaca dan menulis. Masyarakat yang sudah login hanya bisa membaca. Tamu tidak bisa membuka forum. Garis Masyarakat ke Forum pada Gambar 4.1 **tetap ada**, tetapi hanya untuk membaca (rincian di bawah) | Forum tetap menjadi ruang diskusi antar-alumni, dan akses Masyarakat di use case tetap berlaku. |
 | 49 | 4.2 (teks) | "memiliki 16 use case" | 20 use case sesuai Gambar 4.1 saat ini (termasuk Login), lalu sesuaikan setelah baris 44 | Jumlah di teks tidak sama dengan gambar. |
-| 50 | 4.1.a, 4.1.b, Tabel 2.1 (belum ada) | Pengelolaan produk, voucher, dan pesanan masuk tidak punya kode AM | Masukkan Katalog Produk dan Voucher ke AM-09, serta Pesanan Masuk ke AM-07, atau beri kode baru | Perencanaan Sprint 3 mengerjakannya, tetapi tabel fitur tidak menyebut produk dan voucher. |
-| 62 | Tabel 2.1, Tabel 2.2, 4.1.b, 4.1.c (belum ada) | Penerusan dana ke penjual tidak disebut | **Disetujui dosen, 23 Desember 2026.** Tambahkan **AM-18 Pencairan Dana** untuk Alumni dan Admin (rincian di bawah) | Semua pembayaran masuk ke satu akun Midtrans pengelola, jadi harus ada cara penjual menerima uangnya. |
+| 50 | 4.1.a, 4.1.b, Tabel 2.1 (belum ada) | Pengelolaan produk, voucher, dan pesanan masuk tidak punya kode AM | Masukkan Katalog Produk dan Voucher ke AM-09, serta Pesanan Masuk ke AM-07 (penjual menyiapkan pesanan yang sudah dibayar), atau beri kode baru | Perencanaan Sprint 3 mengerjakannya, tetapi tabel fitur tidak menyebut produk dan voucher. |
+| 62 | Tabel 2.1, Tabel 2.2, 4.1.b, 4.1.c (belum ada) | Penerusan dana ke penjual tidak disebut | **Disetujui dosen, 23 Desember 2026**, dengan kode AM-18. Digabung ke **AM-07 (Pencairan Dana)** oleh tim, 29 Desember 2026 (riwayat dan rincian di bawah) | Semua pembayaran masuk ke satu akun Midtrans pengelola, jadi harus ada cara penjual menerima uangnya. |
 
 **AM-12 Forum B2B (sudah dibuat di Sprint 4, akses utamanya disetujui dosen, 23 Desember 2026)**
 
@@ -143,14 +143,37 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 | Rentang | 7 hari, 30 hari (bawaan), 6 bulan, dan 12 bulan, termasuk hari ini atau bulan ini. Waktu mengikuti Asia/Jakarta |
 | Interaksi | Kunjungan profil, klik rute, dan klik kontak. Masing-masing dihitung sekali per sesi per usaha. Kunjungan dan klik pemilik dan admin tidak dihitung |
 | Pembanding | Periode tepat sebelumnya dengan jumlah hari yang sama. Jika nilainya nol, tampil "Belum ada pembanding" |
-| Pesanan yang dihitung | Lunas, tidak dibatalkan, dan dananya tidak ditarik bank (sama dengan aturan AM-18). Tanggalnya memakai waktu pesanan dibuat |
+| Pesanan yang dihitung | Lunas, tidak dibatalkan, dan dananya tidak ditarik bank (sama dengan aturan AM-07 (Pencairan Dana)). Tanggalnya memakai waktu pesanan dibuat |
 | Nilai penjualan | Jumlah `total_bayar`, yaitu setelah diskon voucher. Berbeda dari saldo, karena memuat pesanan yang belum selesai atau masih dalam masa tunggu |
 | Ringkasan lain | Jumlah pesanan, rata-rata per pesanan, pesanan selesai, pesanan yang masih diproses, dan total diskon voucher |
 | Produk terlaris | Lima produk dengan jumlah barang terbanyak, dengan nama saat dipesan. Produk yang sudah dihapus tetap terhitung |
 | Ulasan | Rata-rata, jumlah, dan sebaran bintang 1 sampai 5 dari semua ulasan, tanpa batas rentang |
 | Privasi | Nama dan kontak pembeli tidak ditampilkan |
 
-**AM-18 Pencairan Dana (sudah dibuat, disetujui dosen, 23 Desember 2026)**
+**AM-07 (Pencairan Dana) (sudah dibuat, disetujui dosen, 23 Desember 2026)**
+
+Riwayat kode:
+
+| Tanggal | Kejadian |
+|---|---|
+| 23 Desember 2026 | Dosen menyetujui fitur Pencairan Dana dengan kode **AM-18** |
+| 29 Desember 2026 | Tim menggabungkan AM-18 ke **AM-07**, karena pencairan adalah lanjutan pembayaran: pembeli membayar lewat Midtrans, lalu dananya diteruskan ke penjual. Penggabungan kode ini belum disetujui dosen. Cara kerja aplikasi, tabel `pencairan_dana`, dan alamat halaman tidak berubah |
+
+Usulan penyesuaian tabel dan use case (belum disetujui dosen):
+
+| Bagian SRS | Isi sekarang | Usulan |
+|---|---|---|
+| Tabel 2.1, Masyarakat Umum | AM-07 "Integrasi Pembayaran API Gateway" | Tetap: AM-07 "Integrasi Pembayaran API Gateway", yaitu membayar pesanan |
+| Tabel 2.1, Alumni Amikom | AM-07 tidak ada | Tambahkan AM-07 "Pencairan Dana: melihat saldo dan mengajukan pencairan" |
+| Tabel 2.1, Admin | AM-07 tidak ada | Tambahkan AM-07 "Pencairan Dana: memproses pencairan" |
+| Tabel 2.2, Masyarakat Umum | "Akses peta interaktif, fitur pencarian, detail usaha, rating, report, dan pembayaran." | Kata "pembayaran" tetap |
+| Tabel 2.2, Alumni Amikom | "Akses CRUD data usaha milik pribadi, dashboard statistik, dan forum jejaring B2B." | Tambahkan "melihat saldo dan mengajukan pencairan dana usahanya sendiri" |
+| Tabel 2.2, Admin | "Akses penuh ke panel verifikasi, laporan, suspen akun, dan statistik global." | Tambahkan "memproses pencairan dana" |
+| 4.1.b | Butir 1 sampai 6 | Tambahkan butir 7: "Melihat saldo dan mengajukan pencairan dana (AM-07)" |
+| 4.1.c | Butir 1 sampai 4 | Tambahkan butir 5: "Memproses pencairan dana (AM-07)" |
+| 4.2 dan Gambar 4.1 | Use case Pembayaran hanya untuk pembeli | Use case Pembayaran tetap. Tambahkan use case pencairan di baris Alumni dan Admin di bawah, dan hubungkan semuanya dengan Login. Jumlah use case di baris 49 ikut disesuaikan |
+
+Rincian:
 
 | Bagian SRS | Isi yang ditambahkan |
 |---|---|
@@ -172,7 +195,7 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 | Fitur | SRS dan Perencanaan | Konsep |
 |---|---|---|
 | Eksplorasi peta, pencarian, detail, rute, ulasan, laporan | AM-01 sampai AM-06 | AM-01 sampai AM-06 |
-| Integrasi pembayaran | AM-07 | AM-17 |
+| Integrasi pembayaran, termasuk Pencairan Dana | AM-07 | AM-17 (tanpa Pencairan Dana) |
 | Tambah, edit, hapus usaha, status verifikasi | AM-08 sampai AM-11 | AM-07 sampai AM-10 |
 | Forum B2B | AM-12 | AM-11 |
 | Statistik usaha | AM-13 | AM-12 |
