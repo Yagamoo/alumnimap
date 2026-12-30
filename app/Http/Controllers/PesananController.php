@@ -29,7 +29,7 @@ class PesananController extends Controller
         $this->izinkan($request, $order);
         $this->akhiriJikaLewat($order);
 
-        return view('pesanan.show', ['pesanan' => $order->load(['items', 'business', 'promoVoucher', 'payment', 'masalah' => fn ($q) => $q->orderBy('id')])]);
+        return view('pesanan.show', ['pesanan' => $order->load(['items.product.business.alumniProfile.user', 'business', 'promoVoucher', 'payment', 'masalah' => fn ($q) => $q->orderBy('id')])]);
     }
 
     /** Siapkan token, lalu halaman detail membuka jendela Snap. */

@@ -15,7 +15,7 @@
     @endif
 
     <form method="POST" action="{{ route('checkout.store') }}" class="mt-6 grid gap-6 lg:grid-cols-3"
-          x-data="{ metode: @js(old('metode_penyerahan', 'pickup')), kirim: false }" @submit="$event.submitter?.hasAttribute('formaction') || (kirim = true)" @pageshow.window="kirim = false">
+          x-data="{ metode: @js(old('metode_penyerahan', 'pickup')) }">
         @csrf
         <input type="hidden" name="sidik" value="{{ $ringkasan['sidik'] }}">
         <input type="hidden" name="kunci" value="{{ $kunci }}">
@@ -24,7 +24,7 @@
                 <input id="nama_pembeli" name="nama_pembeli" value="{{ old('nama_pembeli', $user->display_name) }}" required maxlength="100" autocomplete="name" class="{{ $input }}">
                 <x-form.error name="nama_pembeli" /></div>
             <div><label class="{{ $label }}" for="no_wa_pembeli">Nomor WhatsApp *</label>
-                <input id="no_wa_pembeli" name="no_wa_pembeli" type="tel" value="{{ old('no_wa_pembeli', $user->nomorWa()) }}" required maxlength="25" placeholder="0812 3456 7890" class="{{ $input }}">
+                <input id="no_wa_pembeli" name="no_wa_pembeli" type="tel" value="{{ old('no_wa_pembeli', \App\Support\Phone::tampil($user->nomorWa())) }}" required maxlength="25" placeholder="0812 3456 7890" class="{{ $input }}">
                 <p class="mt-1 text-xs text-slate-500">Penjual menghubungi Anda lewat nomor ini.</p>
                 <x-form.error name="no_wa_pembeli" /></div>
             <fieldset><legend class="{{ $label }}">Cara Penyerahan *</legend>
@@ -50,7 +50,7 @@
             <h2 class="font-bold text-slate-900">Ringkasan</h2>
             <ul class="space-y-2 text-sm">
                 @foreach ($items as $i)
-                    <li class="flex justify-between gap-3"><span class="min-w-0 break-words text-slate-600">{{ $i->product->nama_produk }} <span class="text-slate-400">× {{ $i->jumlah }}</span></span><span class="shrink-0 font-semibold text-slate-800">{{ \App\Support\Rupiah::format($i->subtotal()) }}</span></li>
+                    <li class="flex justify-between gap-3"><span class="min-w-0 break-words text-slate-600">{{ $i->product->nama_produk }} <span class="text-slate-500">× {{ $i->jumlah }}</span></span><span class="shrink-0 font-semibold text-slate-800">{{ \App\Support\Rupiah::format($i->subtotal()) }}</span></li>
                 @endforeach
             </ul>
             <div class="border-t border-slate-100 pt-4"><label class="{{ $label }}" for="kode_promo">Kode Voucher</label>
@@ -70,7 +70,7 @@
             </dl>
             <p class="rounded-xl bg-purple-50 p-3 text-xs text-purple-900"><b>Ongkir belum termasuk total.</b> Untuk pengiriman kurir, ongkir disepakati langsung dengan penjual lewat WhatsApp.</p>
             <x-form.error name="sidik" /><x-form.error name="kunci" />
-            <button :disabled="kirim" class="w-full rounded-full bg-purple-900 px-5 py-3 text-sm font-bold text-white hover:bg-purple-800 disabled:opacity-60"><span x-text="kirim ? 'Memproses...' : 'Buat Pesanan'">Buat Pesanan</span></button>
+            <button class="w-full rounded-full bg-purple-900 px-5 py-3 text-sm font-bold text-white hover:bg-purple-800">Buat Pesanan</button>
             <p class="text-center text-xs text-slate-500">Batas bayar {{ \App\Support\Checkout::JAM_BAYAR }} jam setelah pesanan dibuat.</p>
         </aside>
     </form>

@@ -451,7 +451,7 @@ class ForumTest extends TestCase
 
     public function test_halaman_publik_menautkan_forum_dan_menjelaskan_aksesnya(): void
     {
-        $isi = $this->get(route('home'))->assertOk()->assertDontSee('segera hadir')->assertDontSee('Segera hadir')
+        $isi = $this->get(route('beranda'))->assertOk()->assertDontSee('segera hadir')->assertDontSee('Segera hadir')
             ->assertSee('Membaca perlu login, menulis khusus alumni terverifikasi.')->getContent();
         $this->assertGreaterThanOrEqual(3, substr_count($isi, 'href="'.route('forum.index').'"')); // navbar, beranda, footer
         $this->get('/segera/forum')->assertNotFound();

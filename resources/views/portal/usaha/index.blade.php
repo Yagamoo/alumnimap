@@ -11,7 +11,7 @@
 <x-ui.tabs :tabs="['semua' => 'Semua', 'approved' => 'Aktif', 'pending' => 'Menunggu', 'draft' => 'Draft', 'rejected' => 'Ditolak', 'suspended' => 'Disuspend']" :aktif="$tab" :hitung="$hitung" />
 
 <form method="GET" class="my-4 flex gap-2"><input type="hidden" name="tab" value="{{ $tab }}">
-    <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama usaha…" class="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
+    <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari nama usaha" placeholder="Cari nama usaha…" class="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
     <button class="rounded-xl bg-purple-900 px-5 py-2 text-sm font-semibold text-white">Cari</button></form>
 
 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" x-data="{ hapus: null }">
@@ -47,7 +47,7 @@
         </div>
     </article>
 @empty
-    <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400">Belum ada usaha pada tab ini.</p>
+    <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-500">Belum ada usaha pada tab ini.</p>
 @endforelse
 
 <div x-show="hapus" x-cloak class="fixed inset-0 z-[60] grid place-items-center bg-slate-900/50 p-4">

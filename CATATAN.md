@@ -1,6 +1,6 @@
 # Catatan AlumniMap
 
-Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan akhir Sprint 4.
+Aplikasi Laravel 13 (PHP 8.3), MySQL, Tailwind 4, Alpine, dan Leaflet. Catatan ini mengikuti keadaan akhir Tahap L, 29 Desember 2026.
 
 ## Cara pasang
 
@@ -60,6 +60,9 @@ Panduan PDF dicetak dari `docs/panduan/panduan.html` dengan `bash docs/panduan/c
 Syarat & Ketentuan (`/syarat-ketentuan`), Kebijakan Privasi (`/kebijakan-privasi`), dan Pusat Bantuan (`/bantuan`) ada di `resources/views/statis/`. Dua yang pertama masih draf dan menunggu persetujuan pengelola. Cari `[ISI]` di folder itu untuk bagian yang harus dilengkapi pengelola: nama pengelola, tanggal berlaku, lama penyimpanan data, dan kontak. Setelah disetujui, hapus `['draf' => true]` di baris pertama berkasnya.
 
 ## Perilaku
+
+- Halaman pertama (`/`) adalah peta. Beranda ada di `/beranda`, dan alamat lama `/peta` dialihkan ke `/` beserta parameternya.
+- Keadaan "memproses" pada tombol formulir diatur di `resources/js/kirim.js` untuk semua halaman. Gaya tombol bersama ada di `resources/css/app.css`.
 - Login satu input: email → `users.email`, selain itu → `alumni_profiles.nim`. Gagal 5 kali berurutan mengunci akun 15 menit (hitungan email dan NIM digabung). Akun `suspended` ditolak; akun `pending` boleh masuk.
 - Registrasi alumni: user (`pending`) + profil dibuat dalam satu transaksi; ijazah disimpan terenkripsi di disk privat `storage/app/private/ijazah/`. Berkas dari versi lama ada di `storage/app/private/private/ijazah/` dan masih dipakai, jadi jangan dihapus. No. WA dinormalisasi ke `62…`.
 - Registrasi masyarakat: akun langsung `active` + `approved`. Nomor telepon dan jenis kelamin wajib diisi.
@@ -169,22 +172,37 @@ Pengiriman lewat Gmail sudah diuji manual oleh pengembang pada 23 Desember 2026:
 - Suspend membatalkan pesanan yang belum dibayar. Jika Midtrans tidak bisa dihubungi, scheduler mencobanya lagi tiap 5 menit, jadi scheduler harus menyala.
 - Tautan di pesan WhatsApp memakai `APP_URL`. Isi dengan alamat aplikasi yang bisa dibuka penerima.
 - Akun admin tidak punya nomor WhatsApp, jadi admin hanya menerima notifikasi di aplikasi.
+- Saat pesanan kurir lunas, penjual mendapat ringkasan barang, total, dan permintaan membahas ongkir. Alamat pembeli tidak ikut dikirim lewat Fonnte. Teksnya di `Order::pesanLunasUntukPenjual()`, dan tombol ongkir pembeli di `Order::tautanOngkir()`.
 
 ## Pencairan dana
-Penjual mengajukan di **Pencairan Dana** (portal), admin mentransfer lewat bank, lalu mencatatnya di **Pencairan Dana** (admin). Aplikasi tidak pernah mengirim uang.
+Penjual mengajukan di **Pencairan Dana** (portal), admin mentransfer lewat bank, lalu mencatatnya di **Pencairan Dana** (admin). Aplikasi tidak pernah mengirim uang. Kode fiturnya AM-07 (Pencairan Dana), sebelumnya AM-18.
 
 - Masa tunggu, jumlah minimal, dan daftar bank ada di `config/pencairan.php`. Rumus saldo hanya ada di `app/Support/SaldoUsaha.php`, dan perubahan status hanya lewat `app/Support/AlurPencairan.php`.
 - **Transfer hanya setelah statusnya Diproses.** Selama Diajukan, penjual masih bisa membatalkannya.
 - Jangan menolak pencairan yang uangnya sudah dikirim. Penolakan mengembalikan saldo, jadi uang yang sama bisa ditarik dua kali.
 - Nomor rekening dan bukti transfer (`storage/app/private/bukti-transfer/`) dienkripsi dengan `APP_KEY`. Perintah `berkas:enkripsi` juga memeriksa folder bukti itu.
 - Usaha dan akun tidak bisa dihapus selama masih punya saldo, dana tertahan yang masih bisa cair, atau pencairan aktif.
+- **Pesanan `INV-20261207-0001` (Rp 117.000) adalah data contoh.** Statusnya selesai tanpa tanggal selesai, jadi tidak dihitung ke saldo dan muncul sebagai peringatan di halaman Pencairan Dana admin. Sengaja dibiarkan: jangan diisi tanggalnya dan jangan dihapus (keputusan 29 Desember 2026).
 
 ## Forum B2B
 Halamannya di `/forum`. Semua akun yang masuk bisa membaca, alumni terverifikasi menulis, dan admin hanya menghapus dengan alasan. Aturannya di `app/Policies/B2bForumPolicy.php`.
 
 - Batas 5 postingan per jam dan larangan salinan 24 jam ada di `app/Http/Controllers/ForumController.php`. Postingan yang sudah dihapus tetap dihitung.
 - Kata terlarang memakai daftar yang sama dengan ulasan: `kata_terlarang` di `config/amikom.php`.
+- Tombol WhatsApp memakai kontak bisnis usaha yang disetujui, tidak pernah nomor pribadi. Aturan tampilnya di `B2bForum::bisaDihubungi()`. Kliknya sengaja tidak masuk statistik usaha.
+- **Penanda status** (`status_post`: terbuka, bermitra, selesai) adalah keputusan tim, 29 Desember 2026, belum disetujui dosen. Diubah tanpa menyentuh `updated_at`, supaya tanda "diubah" dan urutannya tetap. Jika dosen menolak: jalankan `php artisan migrate:rollback --step=1` selama migrasi `2026_12_29_100001` masih yang terakhir, lalu `git revert` commit penanda status. Hapus juga butir "Menutup" dan kata "dan status" di Pusat Bantuan.
 - Penghapusan hanya menandai `deleted_at`. Jangan rollback migrasi `100016` di database yang dipakai: penandanya hilang dan postingan yang sudah dihapus tampil lagi.
+
+## Hapus ulasan
+Hanya admin, dari halaman usaha, dengan alasan wajib (`Admin\UlasanController`). Ulasannya hilang permanen, jadi isinya disimpan di Audit Log. Satu baris Audit Log hanya muat 500 karakter, sehingga ulasan panjang dilanjutkan di baris berikutnya. Setelah dihapus, penulisnya boleh menulis ulasan baru untuk usaha itu (keputusan 29 Desember 2026).
+
+## Detail produk, keranjang, dan peta
+- **Detail produk** ada di `/produk/{id}/{nama}`. Aturan siapa yang bisa membukanya hanya di `Product::bisaDibuka()`: produk aktif dan belum dihapus, serta usahanya disetujui. Selain itu 404 untuk semua orang, termasuk pemilik dan admin. Halaman usaha, keranjang, dan pesanan hanya menautkan produk yang lolos aturan itu. Membukanya tidak dihitung sebagai kunjungan profil usaha.
+- **Isian uang** (`resources/js/uang.js`, atribut `x-uang`) hanya menampilkan titik pemisah. Yang dikirim selalu angka bulat, dan server tetap menolak titik. Jangan memasang `autocomplete="off"` di isian harga dan voucher: isinya hilang setelah tombol Kembali. Jangan memasang `maxlength`, karena memotong tempelan seperti "Rp 25.000".
+- **Unggah foto** (`resources/js/foto.js`, komponen `x-form.foto`): isi input berkas selalu disamakan dengan pratinjaunya. Pemeriksaan di browser hanya untuk pesan yang cepat, server tetap memeriksa semuanya. Setelah validasi gagal, foto harus dipilih lagi.
+- **Galeri usaha** maksimal 4 foto, termasuk yang sudah tersimpan. Kelebihannya ditolak dengan pesan. Sebelum 29 Desember 2026 kelebihannya hilang tanpa pesan.
+- **Keranjang** menyimpan jumlah otomatis 0,4 detik setelah diubah (`resources/js/jumlah.js`). Semua angka datang dari jawaban server. Checkout menunggu simpanan selesai. Jika isi keranjang berbeda dari yang dilihat pembeli, pesanan tidak dibuat dan pembeli diminta memeriksa lagi.
+- **Nama usaha di peta** tampil mulai zoom 13 (`ZOOM_NAMA` di `resources/js/peta-nama.js`), tidak untuk kelompok pin, dan disembunyikan jika akan menumpuk. Nama usaha hanya boleh ditulis lewat `textContent`. Jangan memakai tooltip Leaflet untuk nama, karena isinya dibaca sebagai HTML.
 
 ## Statistik usaha
 Halamannya di `/portal/statistik`. Rumusnya ada di `app/Support/StatistikUsaha.php`, dan dashboard alumni memakai rumus yang sama.

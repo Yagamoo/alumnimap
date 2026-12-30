@@ -7,8 +7,11 @@ use App\Models\Product;
 use App\Models\User;
 use App\Support\Checkout;
 use App\Support\PembatalanPesanan;
+use App\Support\Rupiah;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -24,8 +27,7 @@ class KeranjangController extends Controller
         return view('keranjang.index', [
             'items' => $items,
             'usaha' => $items->first()?->product->business,
-            'subtotal' => $items->sum->subtotal(),
-            'penghalang' => Checkout::penghalang($items),
+            ...$this->keadaan($items),
         ]);
     }
 
@@ -70,17 +72,21 @@ class KeranjangController extends Controller
         return back()->with($jenis, $isi);
     }
 
-    public function ubah(Request $request, CartItem $item): RedirectResponse
+    /** Simpan otomatis meminta JSON. Tanpa JavaScript, tombol Ubah mengirim formulir biasa. */
+    public function ubah(Request $request, CartItem $item): RedirectResponse|JsonResponse
     {
         $this->izinkan($request, $item);
         $item->jumlah = $this->jumlah($request);
 
-        if ($masalah = $item->masalah()) {
-            return back()->with('error', "Jumlah {$item->product->nama_produk} tidak diubah. {$masalah}");
+        $pesan = ($masalah = $item->masalah()) ? "Jumlah {$item->product->nama_produk} tidak diubah. {$masalah}" : 'Jumlah barang diperbarui.';
+        if (! $masalah) {
+            $item->save();
         }
-        $item->save();
+        if ($request->expectsJson()) {
+            return response()->json(['pesan' => $pesan, ...$this->keadaan(Checkout::isi($request->user()))], $masalah ? 422 : 200);
+        }
 
-        return back()->with('success', 'Jumlah barang diperbarui.');
+        return back()->with($masalah ? 'error' : 'success', $pesan);
     }
 
     public function hapus(Request $request, CartItem $item): RedirectResponse
@@ -96,6 +102,24 @@ class KeranjangController extends Controller
         $request->user()->cartItems()->delete();
 
         return back()->with('success', 'Keranjang dikosongkan.');
+    }
+
+    /**
+     * Isi keranjang untuk ditampilkan. Dipakai saat halaman dibuka dan setelah jumlah berubah, jadi angkanya selalu dari server.
+     *
+     * @param  Collection<int, CartItem>  $items
+     */
+    private function keadaan(Collection $items): array
+    {
+        return [
+            'barang' => $items->mapWithKeys(fn (CartItem $i) => [$i->id => [
+                'jumlah' => $i->jumlah, 'subtotal' => Rupiah::format($i->subtotal()), 'masalah' => $i->masalah(), 'maks' => $i->product->stock,
+            ]])->all(),
+            'subtotal' => Rupiah::format($items->sum->subtotal()),
+            'penghalang' => $penghalang = Checkout::penghalang($items),
+            'tautan' => $penghalang ? null : route('checkout'),
+            'jumlah_barang' => $items->sum('jumlah'),
+        ];
     }
 
     private function izinkan(Request $request, CartItem $item): void

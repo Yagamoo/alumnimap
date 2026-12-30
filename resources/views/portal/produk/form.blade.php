@@ -23,22 +23,22 @@
         <x-form.error name="deskripsi_produk" /></div>
     <div class="grid gap-4 sm:grid-cols-2">
         <div><label class="{{ $label }}" for="harga">Harga (Rp) *</label>
-            <input id="harga" type="number" name="harga" value="{{ old('harga', $produk->exists ? (int) $produk->harga : '') }}" required min="100" max="{{ \App\Support\Rupiah::MAKS }}" step="1" class="{{ $input }}">
-            <p class="mt-1 text-xs text-slate-500">Bilangan bulat tanpa titik, minimal 100.</p>
+            <input id="harga" name="harga" value="{{ old('harga', $produk->exists ? (int) $produk->harga : '') }}" required inputmode="numeric" pattern="[0-9]*" title="Angka saja, tanpa titik" x-data x-uang="{ min: 100, max: {{ \App\Support\Rupiah::MAKS }} }" class="{{ $input }}">
+            <p class="mt-1 text-xs text-slate-500">Minimal Rp 100, tanpa sen. Titik pemisah angka ditulis otomatis.</p>
             <x-form.error name="harga" /></div>
         <div><label class="{{ $label }}" for="stock">Stok *</label>
-            <input id="stock" type="number" name="stock" value="{{ old('stock', $produk->stock) }}" required min="0" max="{{ \App\Http\Requests\Portal\ProdukRequest::MAKS_STOK }}" step="1" class="{{ $input }}">
+            <x-form.jumlah id="stock" name="stock" :value="old('stock', $produk->stock)" :min="0" :max="\App\Http\Requests\Portal\ProdukRequest::MAKS_STOK" label="stok" sebab="" berlabel />
             @if ($produk->exists)<input type="hidden" name="stock_awal" value="{{ old('stock_awal', $produk->stock) }}">@endif
             <p class="mt-1 text-xs text-slate-500">Isi 0 jika habis. Produk tetap tampil dengan label "Stok habis".</p>
             <x-form.error name="stock" /><x-form.error name="stock_awal" /></div>
     </div>
-    <div><label class="{{ $label }}" for="foto">Tambah Foto (jpg, jpeg, png, maks. 2 MB per foto)</label>
-        @if ($sisa > 0)
-            <input id="foto" type="file" name="foto[]" multiple accept=".jpg,.jpeg,.png" class="block w-full text-sm">
-            <p class="mt-1 text-xs text-slate-500">Maksimal {{ \App\Models\Product::MAKS_FOTO }} foto per produk. Bisa menambah {{ $sisa }} foto lagi.</p>
-        @else<p class="text-sm text-slate-500">Sudah {{ \App\Models\Product::MAKS_FOTO }} foto. Hapus salah satu untuk menambah yang baru.</p>@endif
-        <x-form.error name="foto" />
-        @foreach ($errors->get('foto.*') as $pesan)<p class="mt-1.5 text-xs font-medium text-red-600">{{ $pesan[0] }}</p>@endforeach</div>
+    @if ($sisa > 0)
+        <x-form.foto id="foto" name="foto[]" label="Tambah Foto" :maks="\App\Models\Product::MAKS_FOTO" :tersimpan="$produk->fotoProducts->count()" />
+    @else
+        <div><p class="{{ $label }}">Tambah Foto</p>
+            <p class="text-sm text-slate-500">Sudah {{ \App\Models\Product::MAKS_FOTO }} foto. Hapus salah satu untuk menambah yang baru.</p>
+            <x-form.error name="foto" /></div>
+    @endif
     <fieldset><legend class="{{ $label }}">Status</legend>
         <div class="flex gap-5 text-sm">
             @foreach (['1' => 'Aktif', '0' => 'Nonaktif'] as $nilai => $teks)
@@ -57,7 +57,7 @@
             @foreach ($produk->fotoProducts as $f)
                 <div>
                     @if ($f->url())<img src="{{ $f->url() }}" alt="Foto {{ $loop->iteration }}" class="aspect-square w-full rounded-xl object-cover">
-                    @else<div class="grid aspect-square place-items-center rounded-xl bg-slate-100 text-center text-xs text-slate-400">Berkas tidak ada</div>@endif
+                    @else<div class="grid aspect-square place-items-center rounded-xl bg-slate-100 text-center text-xs text-slate-500">Berkas tidak ada</div>@endif
                     <form method="POST" action="{{ route('portal.produk.foto.destroy', [$produk, $f]) }}" onsubmit="return confirm('Hapus foto ini?')" class="mt-1 text-center">@csrf @method('DELETE')
                         <button class="text-xs font-bold text-red-700" aria-label="Hapus foto {{ $loop->iteration }}">Hapus</button></form>
                 </div>

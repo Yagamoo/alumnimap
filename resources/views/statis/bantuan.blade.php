@@ -6,7 +6,7 @@
         $bagian = [
             'daftar' => 'Mendaftar akun', 'lupa-sandi' => 'Lupa kata sandi', 'tambah-usaha' => 'Menambah usaha', 'membeli' => 'Membeli produk',
             'cek-bayar' => 'Mengecek status pembayaran', 'proses-pesanan' => 'Memproses pesanan (penjual)',
-            'pencairan' => 'Mencairkan dana (penjual)', 'statistik' => 'Membaca statistik usaha (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'forum' => 'Memakai Forum B2B', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
+            'pencairan' => 'Mencairkan dana (penjual)', 'statistik' => 'Membaca statistik usaha (penjual)', 'pembatalan' => 'Membatalkan pesanan', 'forum' => 'Memakai Forum B2B', 'ulasan' => 'Memberi ulasan', 'laporkan' => 'Melaporkan usaha', 'kontak' => 'Kontak pengelola',
         ];
     @endphp
     <nav aria-label="Daftar isi" class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
@@ -21,8 +21,8 @@
     <ul>
         <li><b>Masyarakat umum:</b> isi <a href="{{ route('register.masyarakat') }}">formulir pendaftaran</a>. Akun langsung aktif.</li>
         <li><b>Alumni:</b> isi <a href="{{ route('register.alumni') }}">formulir alumni</a> dan unggah ijazah atau SKL (PDF, JPG, atau PNG, maksimal 2 MB). Admin DAK akan memeriksa berkas Anda.</li>
-        <li>Alumni bisa masuk dengan email atau NIM. Status verifikasi tampil di dashboard.</li>
-        <li>Jika ditolak, baca alasannya di dashboard, lalu pilih <b>Unggah ulang ijazah</b>.</li>
+        <li>Alumni bisa masuk dengan email atau NIM. Status verifikasi tampil di <b>Dashboard Usaha</b>.</li>
+        <li>Jika ditolak, baca alasannya di <b>Dashboard Usaha</b>, lalu pilih <b>Unggah ulang ijazah</b>.</li>
     </ul>
 
     <h2 id="lupa-sandi">{{ $bagian['lupa-sandi'] }}</h2>
@@ -36,20 +36,21 @@
     <h2 id="tambah-usaha">{{ $bagian['tambah-usaha'] }}</h2>
     <ol>
         <li>Pastikan akun alumni Anda sudah disetujui, lalu pilih <b>Tambah Usaha</b> di dashboard.</li>
-        <li>Isi profil usaha, lokasi di peta, dan kontak. Foto sampul (JPG atau PNG, maksimal 3 MB) boleh ditambahkan.</li>
+        <li>Isi profil usaha, lokasi di peta, dan kontak. Foto sampul (JPG atau PNG, maksimal 3 MB) dan 4 foto galeri (masing-masing maksimal 2 MB) boleh ditambahkan.</li>
         <li>NIB tidak wajib. Jika diisi, nomor 13 digit dan berkasnya (PDF, JPG, atau PNG, maksimal 4 MB) harus lengkap.</li>
         <li>Pilih <b>Simpan Draft</b> untuk melanjutkan nanti, atau <b>Ajukan Verifikasi</b> jika sudah lengkap.</li>
-        <li>Setelah disetujui admin, usaha dan produknya tampil untuk publik. Kelola produk dan voucher dari halaman usaha Anda di dashboard.</li>
+        <li>Setelah disetujui admin, usaha dan produknya tampil untuk publik. Kelola isinya lewat menu <b>Katalog Produk</b> dan <b>Voucher Promo</b> di dashboard.</li>
     </ol>
 
     <h2 id="membeli">{{ $bagian['membeli'] }}</h2>
     <ol>
-        <li>Masuk, buka halaman usaha, lalu pilih <b>Tambah ke Keranjang</b>. Satu keranjang hanya untuk satu usaha.</li>
+        <li>Masuk, buka halaman usaha atau produknya, atur jumlah, lalu pilih <b>Tambah ke Keranjang</b>. Satu keranjang hanya untuk satu usaha.</li>
+        <li>Di keranjang, perubahan jumlah tersimpan otomatis.</li>
         <li>Di checkout, pilih ambil di tempat atau kirim lewat kurir. Masukkan kode voucher jika punya.</li>
         <li>Pilih <b>Buat Pesanan</b>, lalu <b>Bayar Sekarang</b>. Pembayaran diproses lewat Midtrans.</li>
         <li>Bayar dalam {{ \App\Support\Checkout::JAM_BAYAR }} jam. Setelah itu pesanan dibatalkan otomatis.</li>
     </ol>
-    <p>Ongkir belum termasuk total. Sepakati dengan penjual lewat WhatsApp.</p>
+    <p>Ongkir belum termasuk total. Setelah pesanan kurir lunas, buka detail pesanan dan tekan <b>Chat Penjual untuk Ongkir</b>. Pesan WhatsApp-nya sudah terisi.</p>
 
     <h2 id="cek-bayar">{{ $bagian['cek-bayar'] }}</h2>
     <p>Buka <b>Pesanan Saya</b>, pilih pesanannya, lalu tekan <b>Cek Status Pembayaran</b>. Pakai tombol ini jika Anda sudah membayar tetapi statusnya belum berubah.</p>
@@ -90,12 +91,17 @@
 
     <h2 id="forum">{{ $bagian['forum'] }}</h2>
     <ul>
-        <li><b>Membaca:</b> masuk dengan akun apa pun, lalu buka <a href="{{ route('forum.index') }}">Forum B2B</a>. Postingan bisa dicari dan disaring menurut kategori.</li>
+        <li><b>Membaca:</b> masuk dengan akun apa pun, lalu buka <a href="{{ route('forum.index') }}">Forum B2B</a>. Postingan bisa dicari dan disaring menurut kategori dan status.</li>
         <li><b>Menulis:</b> hanya untuk alumni terverifikasi. Tekan <b>Tulis Postingan</b>, pilih kategori, lalu isi judul (5 sampai 200 karakter) dan isi (20 sampai 5.000 karakter).</li>
         <li><b>Mengubah atau menghapus:</b> buka postingan Anda sendiri, lalu pilih <b>Ubah</b> atau <b>Hapus</b>.</li>
+        <li><b>Menutup:</b> di postingan Anda, tekan <b>Sudah menemukan mitra</b> atau <b>Sudah selesai</b>. Postingan masih bisa dibaca, tetapi tombol WhatsApp-nya hilang. Tekan <b>Buka Kembali</b> untuk membatalkannya.</li>
         <li><b>Batas:</b> 5 postingan per jam. Postingan yang sama persis ditolak selama 24 jam.</li>
-        <li>Forum belum punya kolom balasan. Hubungi penulis lewat halaman usahanya jika ada.</li>
+        <li>Forum belum punya kolom balasan. Jika penulis punya usaha dengan kontak bisnis, tekan <b>Hubungi lewat WhatsApp</b>.</li>
     </ul>
+
+    <h2 id="ulasan">{{ $bagian['ulasan'] }}</h2>
+    <p>Masuk, buka halaman usaha, pilih bintang, lalu kirim. Komentar boleh kosong. Jika diisi, panjangnya 10 sampai 500 karakter dan tanpa tautan. Satu akun punya satu ulasan per usaha, dan ulasannya bisa diubah.</p>
+    <p>Admin bisa menghapus ulasan yang melanggar. Penulisnya mendapat notifikasi beserta alasannya, dan boleh menulis ulasan baru.</p>
 
     <h2 id="laporkan">{{ $bagian['laporkan'] }}</h2>
     <p>Masuk, buka halaman usaha, lalu pilih <b>Laporkan usaha ini</b>. Pilih alasannya dan jelaskan singkat. Admin meninjau setiap laporan.</p>

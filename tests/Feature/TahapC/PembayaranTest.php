@@ -631,9 +631,9 @@ class PembayaranTest extends TestCase
     {
         $lain = $this->buatPesanan($this->buatMasyarakat('Orang Lain'), $this->produk);
 
-        $this->get(route('home'))->assertSee(route('pesanan.index'));
+        $this->get(route('beranda'))->assertSee(route('pesanan.index'));
         $this->get(route('pesanan.index'))->assertOk()->assertSee($this->pesanan->order_number)->assertSee('Rp 18.000')->assertDontSee($lain->order_number);
         $this->actingAs($this->buatAdmin())->get(route('pesanan.index'))->assertForbidden();
-        $this->get(route('home'))->assertDontSee(route('pesanan.index'));
+        $this->get(route('beranda'))->assertDontSee(route('pesanan.index'));
     }
 }

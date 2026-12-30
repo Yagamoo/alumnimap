@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Support\Phone;
+use App\Http\Requests\MengubahNomor;
+use App\Rules\NomorWhatsapp;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterAlumniRequest extends FormRequest
 {
-    use PesanValidasi;
+    use MengubahNomor, PesanValidasi;
 
     public function authorize(): bool
     {
@@ -17,7 +18,7 @@ class RegisterAlumniRequest extends FormRequest
 
     /**
      * Dropdown "S1 - Informatika (Fakultas Ilmu Komputer)" mengirim "S1|Informatika",
-     * lalu dipecah menjadi jenjang dan prodi. No. WA dinormalisasi ke 62xxx.
+     * lalu dipecah menjadi jenjang dan prodi.
      */
     protected function prepareForValidation(): void
     {
@@ -26,10 +27,14 @@ class RegisterAlumniRequest extends FormRequest
         $this->merge([
             'jenjang' => $jenjang ?: null,
             'prodi' => $prodi ?: null,
-            'no_wa' => Phone::normalize($this->input('no_wa')),
             'email' => $this->emailRapi(),
             'nim' => trim((string) $this->input('nim')),
         ]);
+    }
+
+    protected function kolomNomor(): string
+    {
+        return 'no_wa';
     }
 
     public function rules(): array
@@ -38,8 +43,8 @@ class RegisterAlumniRequest extends FormRequest
 
         return [
             'nama_lengkap' => $this->aturanNama(),
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'no_wa' => ['required', 'regex:/^62\d{8,13}$/'],
+            'email' => [...$this->aturanEmail(), 'unique:users,email'],
+            'no_wa' => ['required', new NomorWhatsapp],
             'password' => $this->aturanPassword(),
 
             'nim' => ['required', 'string', 'max:20', 'regex:/^\d{2}\.\d{2}\.\d{4}$/', 'unique:alumni_profiles,nim'],
@@ -62,7 +67,6 @@ class RegisterAlumniRequest extends FormRequest
     {
         return array_merge($this->pesanUmum(), [
             'nama_lengkap.regex' => $this->pesanNama(),
-            'no_wa.regex' => 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.',
             'nim.regex' => 'Format NIM harus seperti 17.11.1402.',
             'nim.unique' => $this->pesanNimTerpakai(),
             'email.unique' => $this->pesanEmailTerpakai(),

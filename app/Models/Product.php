@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 #[Table('products')]
 #[Fillable(['business_id', 'nama_produk', 'deskripsi_produk', 'harga', 'stock', 'is_active'])]
@@ -35,6 +36,18 @@ class Product extends Model
     protected function aktif(Builder $query): void
     {
         $query->where('is_active', true);
+    }
+
+    /** Halaman detailnya boleh dibuka publik. Usaha dan produk yang dihapus juga tidak lolos. */
+    public function bisaDibuka(): bool
+    {
+        return ! $this->trashed() && $this->is_active && (bool) $this->business?->bisaMenerimaPesanan();
+    }
+
+    /** URL halaman detail. Slug hanya kosmetik, kunci pencarian tetap id. */
+    public function url(): string
+    {
+        return route('produk.show', ['product' => $this->id, 'slug' => Str::slug($this->nama_produk)]);
     }
 
     /** @return string[] URL foto yang berkasnya ada. Kosong berarti tampilkan placeholder. */

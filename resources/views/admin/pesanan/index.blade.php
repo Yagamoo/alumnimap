@@ -32,10 +32,10 @@
             <div class="flex flex-wrap gap-1.5"><x-ui.status :status="'bayar_'.$o->status_pembayaran" /><x-ui.status :status="'pesanan_'.$o->status_pesanan" />@if ($m && $tab === 'riwayat')<x-ui.status :status="$m->jenis" />@endif</div>
         </div>
         <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-            <div class="min-w-0 break-words"><dt class="text-xs text-slate-400">Pembeli</dt><dd>{{ $o->nama_pembeli }} · <a href="https://wa.me/{{ $o->no_wa_pembeli }}" target="_blank" rel="noopener" class="text-purple-800 underline">+{{ $o->no_wa_pembeli }}</a></dd></div>
-            <div class="min-w-0 break-words"><dt class="text-xs text-slate-400">Penjual</dt><dd>{{ $o->business?->nama_usaha }}{{ $penjual ? ' · '.$penjual->nama_lengkap : '' }}@if ($penjual?->no_wa) · <a href="https://wa.me/{{ $penjual->no_wa }}" target="_blank" rel="noopener" class="text-purple-800 underline">+{{ $penjual->no_wa }}</a>@endif</dd></div>
-            <div class="min-w-0 break-words"><dt class="text-xs text-slate-400">Barang</dt><dd>{{ $o->items->map(fn ($i) => "{$i->jumlah} × {$i->nama_produk}")->implode(', ') }}</dd></div>
-            @if ($o->payment)<div class="min-w-0 break-words"><dt class="text-xs text-slate-400">Nomor di Midtrans</dt><dd>{{ $o->payment->midtrans_order_id }}</dd></div>@endif
+            <div class="min-w-0 break-words"><dt class="text-xs text-slate-500">Pembeli</dt><dd>{{ $o->nama_pembeli }} · <a href="https://wa.me/{{ $o->no_wa_pembeli }}" target="_blank" rel="noopener" class="text-purple-800 underline">+{{ $o->no_wa_pembeli }}</a></dd></div>
+            <div class="min-w-0 break-words"><dt class="text-xs text-slate-500">Penjual</dt><dd>{{ $o->business?->nama_usaha }}{{ $penjual ? ' · '.$penjual->nama_lengkap : '' }}@if ($penjual?->no_wa) · <a href="https://wa.me/{{ $penjual->no_wa }}" target="_blank" rel="noopener" class="text-purple-800 underline">+{{ $penjual->no_wa }}</a>@endif</dd></div>
+            <div class="min-w-0 break-words"><dt class="text-xs text-slate-500">Barang</dt><dd>{{ $o->items->map(fn ($i) => "{$i->jumlah} × {$i->nama_produk}")->implode(', ') }}</dd></div>
+            @if ($o->payment)<div class="min-w-0 break-words"><dt class="text-xs text-slate-500">Nomor di Midtrans</dt><dd>{{ $o->payment->midtrans_order_id }}</dd></div>@endif
         </dl>
         @if ($m)
             <p class="mt-3 break-words rounded-xl bg-slate-50 p-3 text-sm text-slate-700"><b>{{ $m->pengaju ? 'Alasan penjual:' : 'Masalah:' }}</b> {{ $m->alasan }} <span class="block text-xs text-slate-500">{{ $m->created_at->translatedFormat('d M Y H:i') }}</span></p>
@@ -74,7 +74,7 @@
         @endif
     </article>
 @empty
-    <p class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">Tidak ada pesanan di tab ini.</p>
+    <p class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Tidak ada pesanan di tab ini.</p>
 @endforelse
 </div>
 <div class="mt-4">{{ $daftar->links() }}</div>

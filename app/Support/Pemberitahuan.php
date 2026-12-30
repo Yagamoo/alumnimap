@@ -6,6 +6,7 @@ use App\Models\B2bForum;
 use App\Models\Notifikasi;
 use App\Models\Order;
 use App\Models\PencairanDana;
+use App\Models\Review;
 use App\Models\User;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Notifikasi pesanan, pencairan, dan forum di aplikasi dan lewat WhatsApp. Baru dikirim setelah transaksi database selesai, hanya sekali
+ * Notifikasi pesanan, pencairan, forum, dan ulasan di aplikasi dan lewat WhatsApp. Baru dikirim setelah transaksi database selesai, hanya sekali
  * untuk tiap $kunci dan penerima, dan kegagalannya tidak pernah menggagalkan proses yang memanggil.
  */
 class Pemberitahuan
@@ -65,6 +66,14 @@ class Pemberitahuan
         self::nanti(function () use ($post, $pesan) {
             $penulis = $post->alumniProfile?->user;
             self::simpan($penulis, "forum:{$post->id}:dihapus", 'Postingan forum dihapus', $pesan, route('forum.index', [], false), $penulis?->nomorWa());
+        });
+    }
+
+    public static function ulasanDihapus(Review $ulasan, string $pesan): void
+    {
+        self::nanti(function () use ($ulasan, $pesan) {
+            $tautan = parse_url($ulasan->business->url(), PHP_URL_PATH);
+            self::simpan($ulasan->user, "ulasan:{$ulasan->id}:dihapus", 'Ulasan dihapus', $pesan, $tautan, $ulasan->user?->nomorWa());
         });
     }
 

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Table('alumni_profiles')]
 #[Fillable([
@@ -60,6 +61,12 @@ class AlumniProfile extends Model
     }
 
     /** Null jika akunnya sudah dihapus. */
+    /** Dua huruf untuk avatar. Gelar setelah koma tidak dihitung. */
+    public function inisial(): string
+    {
+        return Str::of($this->nama_lengkap)->before(',')->explode(' ')->filter()->take(2)->map(fn ($k) => Str::upper(Str::substr($k, 0, 1)))->implode('');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

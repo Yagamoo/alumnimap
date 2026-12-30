@@ -1,6 +1,6 @@
 # Usulan Revisi SRS AlumniMap
 
-Dokumen ini membandingkan SRS (`26.22.2590_Dokumen Software Requirement Specification.pdf`) dengan aplikasi pada akhir Sprint 4, 23 Desember 2026. PDF asli tidak diubah. Setiap baris sudah dicocokkan dengan teks atau gambar di PDF dan dengan kode.
+Dokumen ini membandingkan SRS (`26.22.2590_Dokumen Software Requirement Specification.pdf`) dengan aplikasi pada akhir Tahap L, 29 Desember 2026. PDF asli tidak diubah. Setiap baris sudah dicocokkan dengan teks atau gambar di PDF dan dengan kode.
 
 Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain masih usulan, dan tim yang memutuskan mana yang diterima. Setelah itu, catat di halaman **Riwayat Revisi** SRS yang saat ini masih kosong. Nomor gambar, tabel, dan bagian mengikuti penomoran SRS.
 
@@ -8,7 +8,7 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 
 | No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
 |---|---|---|---|---|
-| 1 | 2.5 butir b | "framework Laravel versi 12" | Laravel 13 (terpasang 13.45) dengan PHP 8.3 | Versi yang dipakai proyek. Dokumen Perencanaan Sprint juga sudah menulis Laravel 13. |
+| 1 | 2.5 butir b | "framework Laravel versi 12" | Laravel 13 (terpasang 13.49) dengan PHP 8.3 | Versi yang dipakai proyek. Dokumen Perencanaan Sprint juga sudah menulis Laravel 13. |
 | 2 | 3.3 butir a | Peramban harus kompatibel dengan "Google Maps" | **Disetujui dosen, 23 Desember 2026.** Peramban harus kompatibel dengan Leaflet dan peta OpenStreetMap | Peta memakai Leaflet dengan ubin OpenStreetMap, tanpa kunci API dan tanpa biaya. |
 | 3 | 4.4.1 (teks dan Gambar 4.2), Gambar 4.4, 4.6.1 (teks dan Gambar 4.7) | Aplikasi mengambil data dari "API Maps"; Controller memanggil `getApiMaps()` | **Disetujui dosen, 23 Desember 2026.** Server mengirim data usaha dalam bentuk JSON (`/peta/data`), sedangkan ubin peta dimuat peramban langsung dari OpenStreetMap | Controller tidak memanggil API peta. |
 | 4 | 5.1.2.3 butir b | Pertukaran data dengan "Google Maps API" memakai HTTPS | **Disetujui dosen, 23 Desember 2026.** Ganti dengan "server ubin OpenStreetMap" | Sama dengan baris 2. |
@@ -58,7 +58,7 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 | `audit_logs` | `user_id`, `aksi`, `target_tipe`, `target_id`, `keterangan`, `ip_address` | users 1:M |
 | `masalah_pesanan` | `order_id`, `jenis` (`perlu_refund`, `perlu_admin`, `permintaan_batal`), `status` (`terbuka`, `selesai`), `kunci`, `alasan`, `diajukan_oleh`, `keputusan`, `catatan`, `tanggal_refund`, `diselesaikan_oleh`, `diselesaikan_at` | orders 1:M, users 1:M (pengaju dan admin) |
 | `notifikasi` | `user_id`, `kunci`, `judul`, `pesan`, `tautan`, `dibaca_at` | users 1:M |
-| `pencairan_dana` (AM-18, disetujui dosen, 23 Desember 2026) | `business_id`, `diajukan_oleh`, `jumlah`, `nama_bank`, `nomor_rekening` (terenkripsi), `nama_pemilik`, `status` (`diajukan`, `diproses`, `ditransfer`, `ditolak`, `dibatalkan`), `alasan_penolakan`, `tanggal_transfer`, `nomor_referensi`, `bukti_transfer`, `catatan_admin`, `diproses_oleh`, `diselesaikan_oleh`, dan waktu tiap status | businesses 1:M, users 1:M (pengaju dan admin) |
+| `pencairan_dana` (AM-07 (Pencairan Dana), disetujui dosen, 23 Desember 2026) | `business_id`, `diajukan_oleh`, `jumlah`, `nama_bank`, `nomor_rekening` (terenkripsi), `nama_pemilik`, `status` (`diajukan`, `diproses`, `ditransfer`, `ditolak`, `dibatalkan`), `alasan_penolakan`, `tanggal_transfer`, `nomor_referensi`, `bukti_transfer`, `catatan_admin`, `diproses_oleh`, `diselesaikan_oleh`, dan waktu tiap status | businesses 1:M, users 1:M (pengaju dan admin) |
 | `nomor_invoice` | `tanggal`, `terakhir` | tidak ada (penghitung nomor per hari) |
 | `masyarakat` (hanya kurang di class diagram) | `user_id`, `nama`, `no_telp`, `gender` | users 1:1 |
 | `foto_products` (hanya kurang di class diagram) | `product_id`, `foto_produk` | products 1:M |
@@ -98,8 +98,8 @@ Baris bertanda **Disetujui dosen, 23 Desember 2026** sudah final. Baris lain mas
 | 47 | 2.3 Tabel 2.1 dan 4.1, dibandingkan dengan dokumen Konsep | Kode AM berbeda antardokumen (lihat tabel di bawah) | Pakai kode SRS sebagai acuan, lalu perbarui dokumen Konsep | SRS dan Perencanaan Sprint sudah sama. Hanya Konsep yang berbeda. |
 | 48 | 4.2 (teks), Gambar 4.1, Tabel 2.1, Tabel 2.2, 4.1.a, dan 4.1.b | Use case memberi akses Forum B2B kepada Masyarakat, bagian lain hanya kepada Alumni | **Disetujui dosen, 23 Desember 2026.** Alumni terverifikasi bisa membaca dan menulis. Masyarakat yang sudah login hanya bisa membaca. Tamu tidak bisa membuka forum. Garis Masyarakat ke Forum pada Gambar 4.1 **tetap ada**, tetapi hanya untuk membaca (rincian di bawah) | Forum tetap menjadi ruang diskusi antar-alumni, dan akses Masyarakat di use case tetap berlaku. |
 | 49 | 4.2 (teks) | "memiliki 16 use case" | 20 use case sesuai Gambar 4.1 saat ini (termasuk Login), lalu sesuaikan setelah baris 44 | Jumlah di teks tidak sama dengan gambar. |
-| 50 | 4.1.a, 4.1.b, Tabel 2.1 (belum ada) | Pengelolaan produk, voucher, dan pesanan masuk tidak punya kode AM | Masukkan Katalog Produk dan Voucher ke AM-09, serta Pesanan Masuk ke AM-07, atau beri kode baru | Perencanaan Sprint 3 mengerjakannya, tetapi tabel fitur tidak menyebut produk dan voucher. |
-| 62 | Tabel 2.1, Tabel 2.2, 4.1.b, 4.1.c (belum ada) | Penerusan dana ke penjual tidak disebut | **Disetujui dosen, 23 Desember 2026.** Tambahkan **AM-18 Pencairan Dana** untuk Alumni dan Admin (rincian di bawah) | Semua pembayaran masuk ke satu akun Midtrans pengelola, jadi harus ada cara penjual menerima uangnya. |
+| 50 | 4.1.a, 4.1.b, Tabel 2.1 (belum ada) | Pengelolaan produk, voucher, dan pesanan masuk tidak punya kode AM | Masukkan Katalog Produk dan Voucher ke AM-09, serta Pesanan Masuk ke AM-07 (penjual menyiapkan pesanan yang sudah dibayar), atau beri kode baru | Perencanaan Sprint 3 mengerjakannya, tetapi tabel fitur tidak menyebut produk dan voucher. |
+| 62 | Tabel 2.1, Tabel 2.2, 4.1.b, 4.1.c (belum ada) | Penerusan dana ke penjual tidak disebut | **Disetujui dosen, 23 Desember 2026**, dengan kode AM-18. Digabung ke **AM-07 (Pencairan Dana)** oleh tim, 29 Desember 2026 (riwayat dan rincian di bawah) | Semua pembayaran masuk ke satu akun Midtrans pengelola, jadi harus ada cara penjual menerima uangnya. |
 
 **AM-12 Forum B2B (sudah dibuat di Sprint 4, akses utamanya disetujui dosen, 23 Desember 2026)**
 
@@ -143,14 +143,37 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 | Rentang | 7 hari, 30 hari (bawaan), 6 bulan, dan 12 bulan, termasuk hari ini atau bulan ini. Waktu mengikuti Asia/Jakarta |
 | Interaksi | Kunjungan profil, klik rute, dan klik kontak. Masing-masing dihitung sekali per sesi per usaha. Kunjungan dan klik pemilik dan admin tidak dihitung |
 | Pembanding | Periode tepat sebelumnya dengan jumlah hari yang sama. Jika nilainya nol, tampil "Belum ada pembanding" |
-| Pesanan yang dihitung | Lunas, tidak dibatalkan, dan dananya tidak ditarik bank (sama dengan aturan AM-18). Tanggalnya memakai waktu pesanan dibuat |
+| Pesanan yang dihitung | Lunas, tidak dibatalkan, dan dananya tidak ditarik bank (sama dengan aturan AM-07 (Pencairan Dana)). Tanggalnya memakai waktu pesanan dibuat |
 | Nilai penjualan | Jumlah `total_bayar`, yaitu setelah diskon voucher. Berbeda dari saldo, karena memuat pesanan yang belum selesai atau masih dalam masa tunggu |
 | Ringkasan lain | Jumlah pesanan, rata-rata per pesanan, pesanan selesai, pesanan yang masih diproses, dan total diskon voucher |
 | Produk terlaris | Lima produk dengan jumlah barang terbanyak, dengan nama saat dipesan. Produk yang sudah dihapus tetap terhitung |
 | Ulasan | Rata-rata, jumlah, dan sebaran bintang 1 sampai 5 dari semua ulasan, tanpa batas rentang |
 | Privasi | Nama dan kontak pembeli tidak ditampilkan |
 
-**AM-18 Pencairan Dana (sudah dibuat, disetujui dosen, 23 Desember 2026)**
+**AM-07 (Pencairan Dana) (sudah dibuat, disetujui dosen, 23 Desember 2026)**
+
+Riwayat kode:
+
+| Tanggal | Kejadian |
+|---|---|
+| 23 Desember 2026 | Dosen menyetujui fitur Pencairan Dana dengan kode **AM-18** |
+| 29 Desember 2026 | Tim menggabungkan AM-18 ke **AM-07**, karena pencairan adalah lanjutan pembayaran: pembeli membayar lewat Midtrans, lalu dananya diteruskan ke penjual. Penggabungan kode ini belum disetujui dosen. Cara kerja aplikasi, tabel `pencairan_dana`, dan alamat halaman tidak berubah |
+
+Usulan penyesuaian tabel dan use case (belum disetujui dosen):
+
+| Bagian SRS | Isi sekarang | Usulan |
+|---|---|---|
+| Tabel 2.1, Masyarakat Umum | AM-07 "Integrasi Pembayaran API Gateway" | Tetap: AM-07 "Integrasi Pembayaran API Gateway", yaitu membayar pesanan |
+| Tabel 2.1, Alumni Amikom | AM-07 tidak ada | Tambahkan AM-07 "Pencairan Dana: melihat saldo dan mengajukan pencairan" |
+| Tabel 2.1, Admin | AM-07 tidak ada | Tambahkan AM-07 "Pencairan Dana: memproses pencairan" |
+| Tabel 2.2, Masyarakat Umum | "Akses peta interaktif, fitur pencarian, detail usaha, rating, report, dan pembayaran." | Kata "pembayaran" tetap |
+| Tabel 2.2, Alumni Amikom | "Akses CRUD data usaha milik pribadi, dashboard statistik, dan forum jejaring B2B." | Tambahkan "melihat saldo dan mengajukan pencairan dana usahanya sendiri" |
+| Tabel 2.2, Admin | "Akses penuh ke panel verifikasi, laporan, suspen akun, dan statistik global." | Tambahkan "memproses pencairan dana" |
+| 4.1.b | Butir 1 sampai 6 | Tambahkan butir 7: "Melihat saldo dan mengajukan pencairan dana (AM-07)" |
+| 4.1.c | Butir 1 sampai 4 | Tambahkan butir 5: "Memproses pencairan dana (AM-07)" |
+| 4.2 dan Gambar 4.1 | Use case Pembayaran hanya untuk pembeli | Use case Pembayaran tetap. Tambahkan use case pencairan di baris Alumni dan Admin di bawah, dan hubungkan semuanya dengan Login. Jumlah use case di baris 49 ikut disesuaikan |
+
+Rincian:
 
 | Bagian SRS | Isi yang ditambahkan |
 |---|---|
@@ -172,7 +195,7 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 | Fitur | SRS dan Perencanaan | Konsep |
 |---|---|---|
 | Eksplorasi peta, pencarian, detail, rute, ulasan, laporan | AM-01 sampai AM-06 | AM-01 sampai AM-06 |
-| Integrasi pembayaran | AM-07 | AM-17 |
+| Integrasi pembayaran, termasuk Pencairan Dana | AM-07 | AM-17 (tanpa Pencairan Dana) |
 | Tambah, edit, hapus usaha, status verifikasi | AM-08 sampai AM-11 | AM-07 sampai AM-10 |
 | Forum B2B | AM-12 | AM-11 |
 | Statistik usaha | AM-13 | AM-12 |
@@ -194,6 +217,57 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 | 60 | 6.2.e butir 1 | "sever-side calculation" | "server-side calculation" | Salah ketik. |
 | 61 | 2.5 butir c | "Baris data yang digunakan adalah MySQL" | "Basis data" | Salah ketik. |
 
+## G. Selisih dari audit 29 Desember 2026
+
+Ditemukan saat setiap butir SRS dibandingkan dengan aplikasi (`docs/pengujian/KESESUAIAN-SRS.md`). Semua baris di bagian ini masih usulan dan belum disetujui dosen.
+
+**Berbeda dengan SRS**
+
+| No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
+|---|---|---|---|---|
+| 63 | 4.5.1 Gambar 4.5, B2B_Forums | Tidak memuat kategori | Tambahkan `kategori_post` | Sudah ada di class diagram dan 6.1.g butir 2. |
+| 64 | Gambar 4.5 dan 4.6, Business_Categories | Hanya `nama_kategori` dan `icon_marker` | Tambahkan `slug` dan `deskripsi` | `slug` dipakai di alamat dan filter peta. |
+| 65 | 4.5.2 Gambar 4.6, semua tabel | `id` dan kunci tamu bertipe INT | BIGINT UNSIGNED | Tipe bawaan Laravel. |
+| 66 | 4.5.2 Gambar 4.6, `users` dan `businesses` | Tidak memuat `status_verifikasi` dan `logo_bisnis` | Tambahkan keduanya | Sudah ada di ERD dan basis data. |
+| 67 | 4.5.2 Gambar 4.6, `reviews` | `komentar` bertipe TEXT | VARCHAR(500) | Sesuai batas 500 karakter di 6.1.f butir 2. |
+| 68 | 4.5.2 Gambar 4.6, `business_reports` | Alasan: tutup, pindah_lokasi, penipuan, lainnya | Tambahkan `klaim_palsu`, `alamat_fiktif`, dan `konten_melanggar` | Admin bisa memilah laporan lebih tepat. |
+| 69 | 6.1.f butir 2 | Komentar ulasan maksimal 500 karakter, tanpa batas minimal | Tambahkan: minimal 10 karakter dan tanpa tautan | Mengurangi ulasan kosong dan spam. |
+| 70 | 6.2.c butir 2 | Kategori harus "sudah aktif" | Kategori harus ada di basis data | Kategori tidak punya status aktif. |
+| 71 | 6.1.a butir 7, 6.1.e butir 3 | Nomor diawali 08 atau 62 | Tambahkan: spasi, tanda hubung, dan `+62` boleh diketik lalu dirapikan. Nomor yang diawali 8 dihitung sebagai 62. Jumlah digit dihitung sebelum diubah ke `62` | Formulir sudah menampilkan +62. Aturan 08/62 dan 10 sampai 15 digit tidak berubah. |
+
+**Ada di aplikasi, tidak ada di SRS**
+
+| No | Bagian SRS | Isi sekarang | Usulan revisi | Alasan |
+|---|---|---|---|---|
+| 72 | 4.1.a (belum ada) | Tidak disebut | Halaman Direktori, daftar usaha tanpa peta | Pilihan bagi pengguna yang petanya tidak bisa dimuat. |
+| 73 | 6.2.c (belum ada) | Tidak disebut | Usaha terverifikasi kembali menunggu jika nama, titik peta, atau NIB diubah | Data yang sudah diperiksa admin tidak bisa diganti diam-diam. |
+| 74 | 4.1.c butir 1 dan 2 (belum ada) | Tidak disebut | Pesan WhatsApp saat alumni atau usaha disetujui atau ditolak | Pendaftar tidak perlu terus memeriksa aplikasi. |
+| 75 | 4.1.c butir 1 dan 2 (belum ada) | Tidak disebut | Admin bisa menyetujui beberapa alumni atau usaha sekaligus | Mempercepat pemeriksaan. |
+| 76 | 6.2.a butir 4 (belum ada) | Tidak disebut | Alumni yang ditolak bisa mengunggah ulang ijazah | Tidak perlu membuat akun baru. |
+| 77 | 4.1.c (belum ada) | Tidak disebut | Halaman Audit Log untuk admin | Melengkapi tabel `audit_logs` di baris 16. |
+| 78 | 6.1.c, 6.1.d (belum ada) | Tidak disebut | Deskripsi usaha 30 sampai 2.000 karakter; logo dan galeri maksimal 2 MB; galeri maksimal 4 foto; foto produk maksimal 5 berkas, masing-masing 2 MB; stok maksimal 1.000.000; isi laporan 10 sampai 1.000 karakter | Setiap isian butuh batas. |
+| 79 | 4.1.a (belum ada) | Tidak disebut | Halaman Syarat & Ketentuan dan Kebijakan Privasi | Disetujui pengguna saat mendaftar. |
+| 80 | 6.1.c (belum ada) | Aturan kontak bisnis usaha tidak disebut | Sama dengan nomor WhatsApp di 6.1.a butir 7 dan baris 71: angka, diawali 08 atau 62, 10 sampai 15 digit. Boleh kosong selama masih draft | Kontak ini dipakai tombol WhatsApp, jadi nomornya harus bisa dihubungi. |
+
+**Pertanyaan untuk dosen**
+
+Ketiganya ada di class diagram (Gambar 4.6), tetapi tidak punya kode fitur atau use case. Belum dibuat sampai ada jawaban.
+
+| Metode | Keadaan sekarang | Pertanyaan |
+|---|---|---|
+| `updateProfile()` di `users` | Pengguna tidak bisa mengubah profilnya sendiri. Admin bisa mengubah data alumni | Apakah halaman ubah profil perlu dibuat? |
+| `addCategory()`, `updateCategory()`, `deleteCategory()` di `business_categories` | Enam kategori diisi saat pemasangan | Apakah admin perlu halaman kelola kategori? |
+| `getGlobalHeatmapData()` di `business_analytics` | Dashboard admin hanya menampilkan sebaran usaha per klaster | Apakah peta panas diperlukan? |
+
+**Keputusan tim, 29 Desember 2026, belum disetujui dosen**
+
+| Hal | Dasar | Keadaan |
+|---|---|---|
+| Halaman detail produk, dibuka dari halaman usaha, keranjang, dan pesanan | Use case Katalog Produk (4.2, 4.3.3) | Selesai di L3 |
+| Tombol WhatsApp di forum, memakai kontak bisnis usaha. Semua pembaca bisa memakainya, kecuali penulisnya sendiri | AM-12 dan AM-03 | Selesai di L2 |
+| Penanda status postingan forum: Terbuka, Sudah Bermitra, atau Selesai. Hanya penulis yang bisa mengubahnya. Menambah kolom `status_post` di `b2b_forums` (ERD dan class diagram) | Tidak ada di SRS | Selesai di L2. Dibuat sebagai commit terpisah supaya mudah dilepas |
+| Admin bisa menghapus ulasan (`deleteReview()`) dengan alasan wajib. Isi ulasan disimpan di Audit Log | Class diagram (Gambar 4.6) | Selesai di L2 |
+
 ## Keterbatasan sistem
 
 - **Pencairan dana ditransfer manual.** Admin mentransfer lewat bank di luar aplikasi, lalu mencatatnya. Aplikasi tidak mencocokkannya dengan mutasi bank, jadi catatan yang salah tidak terdeteksi otomatis.
@@ -207,7 +281,7 @@ SRS hanya menyebut nama fiturnya. Definisi berikut perlu ditambahkan ke 4.1.b bu
 - **Webhook asli baru diuji di mode sandbox.** Diuji pengembang lewat tunnel, 23 Desember 2026, berhasil. Refund dan *chargeback* asli dari Midtrans belum diuji.
 - **Belum pernah memakai pembayaran sungguhan.** Mode produksi Midtrans belum dicoba.
 - **Batas bayar bergantung pada scheduler.** Jika scheduler mati, pesanan kedaluwarsa baru dibatalkan saat halaman terkait dibuka.
-- **Kinerja baru diukur di laptop, bukan di hosting.** Dengan 100 usaha, 1.000 produk, dan 1.000 pesanan, semua halaman yang diukur di bawah 3 detik dan pencarian di bawah 1,5 detik. Pada simulasi internet 1 Mbps, kunjungan pertama ke beranda, peta, dan detail usaha melewati 3 detik. Dengan kompresi gzip hanya peta yang masih melewatinya (3,4 detik). Angkanya ada di `docs/pengujian/BLACKBOX.md`. Webhook 5 detik dan ketersediaan 99% (5.1.2.1) belum diukur.
+- **Kinerja baru diukur di laptop, bukan di hosting.** Dengan 100 usaha, 1.000 produk, dan 1.000 pesanan, semua halaman yang diukur di bawah 3 detik dan pencarian di bawah 1,5 detik. Pada simulasi internet 1 Mbps, kunjungan pertama ke beranda, peta, dan detail usaha melewati 3 detik. Dengan kompresi gzip hanya peta yang masih melewatinya (3,4 detik). Angkanya ada di `docs/pengujian/BLACKBOX.md`. Setelah perbaikan 29 Desember 2026, peta dengan gzip turun menjadi 2,3 detik, dan tanpa kompresi masih 4,8 detik. Webhook 5 detik dan ketersediaan 99% (5.1.2.1) belum diukur.
 - **Belum dipasang di hosting.** HTTPS (3.4 butir a dan 5.1.2.3 butir b) baru bisa dipenuhi setelah itu.
 - **Verifikasi alumni masih manual.** Admin DAK memeriksa ijazah atau SKL satu per satu. Aplikasi tidak terhubung dengan data kampus.
 - **Cadangan lama bisa memuat berkas yang belum terenkripsi.** Semua ijazah di penyimpanan aplikasi sudah terenkripsi sejak 23 Desember 2026, dan unggahan baru langsung dienkripsi. Salinan yang dibuat sebelum itu harus dijaga atau dihapus secara terpisah.
@@ -243,5 +317,5 @@ Diisi oleh pengelola, di folder `resources/views/statis/`.
 ## Pengembangan lanjutan
 
 - Validasi NIM ke data kampus. Butuh izin DAK, jadi belum dijadwalkan.
-- Kolom balasan di Forum B2B. SRS tidak mengaturnya, jadi pembaca menghubungi penulis lewat halaman usahanya.
+- Kolom balasan di Forum B2B. SRS tidak mengaturnya, jadi pembaca menghubungi penulis lewat WhatsApp bisnis atau halaman usahanya.
 - Potongan biaya dari penjual saat pencairan. Untuk versi ini semua biaya ditanggung pengelola.

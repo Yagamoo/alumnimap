@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Rules\NomorWhatsapp;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -64,6 +65,8 @@ class Business extends Model
         'suspended' => 'Disuspend',
     ];
 
+    public const MAKS_GALERI = 4;
+
     protected function casts(): array
     {
         return [
@@ -99,9 +102,14 @@ class Business extends Model
         return "https://www.google.com/maps/dir/?api=1&destination={$this->latitude},{$this->longitude}";
     }
 
-    public function whatsappLink(): ?string
+    /** Tautan ke WhatsApp kontak bisnis, dengan $pesan yang sudah terisi jika diberikan. */
+    public function whatsappLink(?string $pesan = null): ?string
     {
-        return $this->kontak_bisnis ? 'https://wa.me/'.preg_replace('/\D+/', '', $this->kontak_bisnis) : null;
+        if (! $this->kontak_bisnis) {
+            return null;
+        }
+
+        return 'https://wa.me/'.preg_replace('/\D+/', '', $this->kontak_bisnis).($pesan === null ? '' : '?text='.rawurlencode($pesan));
     }
 
     public static function urlFile(?string $path): ?string
@@ -247,7 +255,7 @@ class Business extends Model
             'kota/kabupaten' => filled($this->kota_kabupaten),
             'alamat lengkap (minimal 10 karakter)' => Str::length((string) $this->alamat_lengkap) >= 10,
             'titik peta' => filled($this->latitude) && filled($this->longitude),
-            'nomor WhatsApp' => filled($this->kontak_bisnis),
+            'nomor WhatsApp yang sah' => NomorWhatsapp::sahTersimpan($this->kontak_bisnis),
             'NIB (nomor dan berkas harus lengkap)' => filled($this->nomor_nib) === filled($this->file_nib),
         ];
 

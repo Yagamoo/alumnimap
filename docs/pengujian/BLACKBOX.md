@@ -1,6 +1,6 @@
 # Blackbox Testing AlumniMap Amikom
 
-Diuji pada 23 Desember 2026 di branch `sprint-4`.
+Diuji pada 23 Desember 2026 di branch `sprint-4`. Bagian 7 sampai 10 ditambahkan pada 29 Desember 2026 di branch `tahap-l`.
 
 ## Cara menguji
 
@@ -15,14 +15,18 @@ Diuji pada 23 Desember 2026 di branch `sprint-4`.
 
 | Bagian | Lolos | Gagal | Belum diuji |
 |---|:---:|:---:|:---:|
-| Fitur AM-01 sampai AM-18 dan lupa kata sandi | 84 | 0 | 0 |
+| Fitur AM-01 sampai AM-17 dan lupa kata sandi | 84 | 0 | 0 |
 | Validasi formulir (SRS 6.1 dan 6.2) | 35 | 0 | 0 |
 | Keamanan | 14 | 0 | 0 |
 | Kinerja | 13 | 0 | 0 |
+| Tambahan L1: tepat di batas, 768 px, dan tombol | 37 | 0 | 0 |
+| Tambahan L2: forum, pesanan kurir, dan ulasan | 16 | 0 | 0 |
+| Tambahan L3: detail produk, formulir, dan peta | 25 | 0 | 0 |
+| Tambahan L4: skenario baru, alur utuh, dan tampilan | 30 | 0 | 0 |
 | Yang belum diuji | 0 | 0 | 8 |
-| **Jumlah** | **146** | **0** | **8** |
+| **Jumlah** | **254** | **0** | **8** |
 
-Jumlah "belum diuji" turun dari 9 menjadi 8 karena lupa kata sandi lewat Gmail sudah diuji manual oleh pengembang (bagian 5). Pengujian itu bukan bagian dari uji otomatis, jadi jumlah lolos tetap 146.
+Jumlah "belum diuji" turun dari 9 menjadi 8 karena lupa kata sandi lewat Gmail sudah diuji manual oleh pengembang (bagian 5). Pengujian itu bukan bagian dari uji otomatis, jadi tidak menambah jumlah lolos (146 pada 23 Desember 2026).
 
 ## 1. Skenario tiap fitur
 
@@ -184,16 +188,18 @@ Jumlah "belum diuji" turun dari 9 menjadi 8 karena lupa kata sandi lewat Gmail s
 | 72 | AM-17 | **Isian salah.** Jenis aksi yang tidak dikenal di audit log | Buka Audit log dari dashboard, ubah jenis aksi di alamat | aksi=ngawur | Halaman tetap terbuka tanpa galat | HTTP 200, 1 baris tampil | Lolos | `D14-desktop.png`, `D14-hp.png` |
 | 73 | AM-17 | **Hak akses.** Dashboard admin hanya untuk admin | Buka /admin sebagai alumni, masyarakat, dan tamu | /admin | 403, 403, dan diarahkan masuk | Alumni 403, masyarakat 403, tamu 302 ke masuk | Lolos | `D15-desktop.png`, `D15-hp.png` |
 
-### AM-18: Pencairan Dana
+### AM-07 (Pencairan Dana)
+
+Kode AM-18 digabung ke AM-07 pada 29 Desember 2026. Hanya kodenya yang diganti, hasil ujinya tetap.
 
 | No | Kode | Skenario | Langkah | Data uji | Hasil yang diharapkan | Hasil sebenarnya | Status | Bukti |
 |---|---|---|---|---|---|---|---|---|
-| 74 | AM-18 | **Isian salah.** Jumlah melebihi saldo | Isi jumlah di atas saldo, isi rekening, kirim | Rp 99.000.000 | Ditolak dengan pesan | Jumlah melebihi saldo tersedia, yaitu Rp 378.000. | Lolos | `E01-desktop.png`, `E01-hp.png` |
-| 75 | AM-18 | **Isian salah.** Kata sandi salah | Isi data benar, masukkan kata sandi yang salah | Rp 100.000, kata sandi "Salah@123" | Ditolak dan pengajuan tidak dibuat | Kata sandi tidak sesuai. Demi keamanan, nomor rekening baru dan kata sandi harus diisi lagi. | Lolos | `E02-desktop.png`, `E02-hp.png` |
-| 76 | AM-18 | **Berhasil.** Mengajukan pencairan | Isi jumlah dan rekening, periksa ringkasan, masukkan kata sandi, kirim | Rp 100.000 | Pengajuan tersimpan, saldo berkurang, nomor rekening disamarkan | Pengajuan pencairan Rp 100.000 dikirim ke admin. Saldo Rp 378.000 menjadi Rp 278.000. Nomor lengkap di halaman: tidak ada | Lolos | `E03-desktop.png`, `E03-hp.png` |
-| 77 | AM-18 | **Hak akses.** Pencairan usaha orang lain | Kirim pengajuan ke usaha alumni lain, dan buka halaman admin sebagai alumni | Kopi Senja | HTTP 403 | Alumni lain mengajukan: 403, membuka halaman admin: 403. Masyarakat: 403 | Lolos | `E04-desktop.png`, `E04-hp.png` |
-| 78 | AM-18 | **Berhasil.** Admin memproses dan mencatat transfer | Tandai Diproses, isi referensi dan bukti, Catat Sudah Ditransfer | Referensi REF-CONTOH-01, bukti contoh PNG | Status menjadi ditransfer dan penjual bisa membuka buktinya | Penolakan tanpa centang "belum ditransfer" tertahan (diproses). Transfer Rp 100.000 dicatat. Status: ditransfer. Bukti dibuka penjual: HTTP 200 | Lolos | `E05-desktop.png`, `E05-hp.png` |
-| 79 | AM-18 | **Berhasil.** Admin menolak pengajuan yang belum ditransfer | Ajukan lagi, lalu admin menolak dengan alasan | Rp 50.000 | Saldo kembali dan penjual melihat alasannya | Status: ditolak. Saldo Rp 278.000, setelah ditolak Rp 278.000. Alasan tampil | Lolos | `E06-desktop.png`, `E06-hp.png` |
+| 74 | AM-07 (Pencairan Dana) | **Isian salah.** Jumlah melebihi saldo | Isi jumlah di atas saldo, isi rekening, kirim | Rp 99.000.000 | Ditolak dengan pesan | Jumlah melebihi saldo tersedia, yaitu Rp 378.000. | Lolos | `E01-desktop.png`, `E01-hp.png` |
+| 75 | AM-07 (Pencairan Dana) | **Isian salah.** Kata sandi salah | Isi data benar, masukkan kata sandi yang salah | Rp 100.000, kata sandi "Salah@123" | Ditolak dan pengajuan tidak dibuat | Kata sandi tidak sesuai. Demi keamanan, nomor rekening baru dan kata sandi harus diisi lagi. | Lolos | `E02-desktop.png`, `E02-hp.png` |
+| 76 | AM-07 (Pencairan Dana) | **Berhasil.** Mengajukan pencairan | Isi jumlah dan rekening, periksa ringkasan, masukkan kata sandi, kirim | Rp 100.000 | Pengajuan tersimpan, saldo berkurang, nomor rekening disamarkan | Pengajuan pencairan Rp 100.000 dikirim ke admin. Saldo Rp 378.000 menjadi Rp 278.000. Nomor lengkap di halaman: tidak ada | Lolos | `E03-desktop.png`, `E03-hp.png` |
+| 77 | AM-07 (Pencairan Dana) | **Hak akses.** Pencairan usaha orang lain | Kirim pengajuan ke usaha alumni lain, dan buka halaman admin sebagai alumni | Kopi Senja | HTTP 403 | Alumni lain mengajukan: 403, membuka halaman admin: 403. Masyarakat: 403 | Lolos | `E04-desktop.png`, `E04-hp.png` |
+| 78 | AM-07 (Pencairan Dana) | **Berhasil.** Admin memproses dan mencatat transfer | Tandai Diproses, isi referensi dan bukti, Catat Sudah Ditransfer | Referensi REF-CONTOH-01, bukti contoh PNG | Status menjadi ditransfer dan penjual bisa membuka buktinya | Penolakan tanpa centang "belum ditransfer" tertahan (diproses). Transfer Rp 100.000 dicatat. Status: ditransfer. Bukti dibuka penjual: HTTP 200 | Lolos | `E05-desktop.png`, `E05-hp.png` |
+| 79 | AM-07 (Pencairan Dana) | **Berhasil.** Admin menolak pengajuan yang belum ditransfer | Ajukan lagi, lalu admin menolak dengan alasan | Rp 50.000 | Saldo kembali dan penjual melihat alasannya | Status: ditolak. Saldo Rp 278.000, setelah ditolak Rp 278.000. Alasan tampil | Lolos | `E06-desktop.png`, `E06-hp.png` |
 
 ### Lupa Kata Sandi
 
@@ -327,3 +333,211 @@ Tanpa kompresi, beranda, peta, dan detail usaha melewati 3 detik. Dengan gzip ha
 | 6 | Banyak pengguna bersamaan | Hanya diukur satu pengunjung | Belum diuji |
 | 7 | Firefox, Safari, dan HP sungguhan | Hanya Chromium, dengan lebar layar 390 px untuk HP | Belum diuji |
 | 8 | UAT bersama pengguna | Formulirnya ada di UAT.md, belum diisi | Belum diuji |
+
+## 7. Tambahan 29 Desember 2026 (perbaikan L1)
+
+Bagian 2 memakai nilai yang jauh di luar batas, dan pengujian lama hanya memakai 1280 dan 390 px. Bagian ini menutup kekurangan itu. Hasil lama di atas tidak diubah.
+
+**Tepat di batas dan satu langkah di luarnya.** Nilai dikirim langsung ke server dengan database sementara (SQLite di memori). Untuk koordinat dan komentar minimal 10 karakter, yang diharapkan adalah aturan aplikasi yang diusulkan di `REVISI-SRS.md` baris 11 dan 69.
+
+| No | Bagian SRS | Isian | Nilai yang diuji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|---|
+| 134 | 6.1.a.1 | Email | nama@domain.com; nama@domain (tanpa akhiran) | diterima, ditolak | diterima, ditolak | Lolos |
+| 135 | 6.1.a.2 | Kata sandi | kata sandi 7 karakter; kata sandi 8 karakter; kata sandi 64 karakter; kata sandi 65 karakter | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 136 | 6.1.a.4 | Nama lengkap | nama 150 huruf; nama 151 huruf | diterima, ditolak | diterima, ditolak | Lolos |
+| 137 | 6.1.a.5 | Tahun lulus | tahun lulus 2026; tahun lulus 2027 | diterima, ditolak | diterima, ditolak | Lolos |
+| 138 | 6.1.a.6 | Ijazah | berkas a.pdf 2048 KB; berkas a.pdf 2049 KB | diterima, ditolak | diterima, ditolak | Lolos |
+| 139 | 6.1.a.7 | WhatsApp berawalan 08 | nomor 081234567 (9 karakter); nomor 0812345678 (10 karakter); nomor 081234567890123 (15 karakter); nomor 0812345678901234 (16 karakter) | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 140 | 6.1.a.7 | WhatsApp berawalan 62 | nomor 628123456 (9 karakter); nomor 6281234567 (10 karakter); nomor 628123456789012 (15 karakter); nomor 6281234567890123 (16 karakter) | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 141 | 6.1.a.7 | WhatsApp memuat huruf | nomor 08123abc4567 (12 karakter) | ditolak | ditolak | Lolos |
+| 142 | 6.2.b.3 dan 5.1.2.1.c | Kunci masuk | 4 kali salah, lalu benar; 5 kali salah, lalu benar; benar setelah 14 menit 59 detik; benar setelah 15 menit 1 detik | diterima, ditolak, ditolak, diterima | diterima, ditolak, ditolak, diterima | Lolos |
+| 143 | 6.1.c.1 | Nama usaha | nama usaha 2 huruf; nama usaha 3 huruf; nama usaha 150 huruf; nama usaha 151 huruf | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 144 | 6.1.c.1 | Karakter nama usaha | nama usaha Kopi & Roti "Pagi", No. 1; nama usaha Kopi 😀😀; nama usaha &lt;script&gt;alert(1)&lt;/script&gt; | diterima, ditolak, ditolak | diterima, ditolak, ditolak | Lolos |
+| 145 | 6.1.c.3 | Alamat | alamat 9 karakter; alamat 10 karakter; alamat 500 karakter; alamat 501 karakter | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 146 | 6.1.c.4 | Latitude (batas Indonesia) | latitude -11; latitude -11,1; latitude 6; latitude 6,1 | diterima, ditolak, diterima, ditolak | diterima, ditolak, diterima, ditolak | Lolos |
+| 147 | 6.1.c.4 | Longitude (batas Indonesia) | longitude 95; longitude 94,9; longitude 141; longitude 141,1 | diterima, ditolak, diterima, ditolak | diterima, ditolak, diterima, ditolak | Lolos |
+| 148 | 6.1.c.5 | Foto sampul | foto sampul a.jpg 3072 KB; foto sampul a.jpg 3073 KB | diterima, ditolak | diterima, ditolak | Lolos |
+| 149 | 6.1.d.1 | Nama produk | nama produk 150 karakter; nama produk 151 karakter | diterima, ditolak | diterima, ditolak | Lolos |
+| 150 | 6.1.d.2 dan 6.2.d.1 | Harga | harga 99; harga 100 | ditolak, diterima | ditolak, diterima | Lolos |
+| 151 | 6.1.d.3 | Kode voucher | kode ABC (3); kode ABC1 (4); kode AAAAAAAAAAAAAAAAAAAA (20); kode AAAAAAAAAAAAAAAAAAAAA (21) | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 152 | 6.1.d.4 | Diskon persen | diskon 0 persen; diskon 1 persen; diskon 100 persen; diskon 101 persen | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 153 | 6.1.d.4 | Diskon nominal | diskon nominal 999; diskon nominal 1000 | ditolak, diterima | ditolak, diterima | Lolos |
+| 154 | 6.1.d.5 | Tanggal berakhir voucher | berakhir sama dengan mulai; berakhir satu menit setelah mulai | ditolak, diterima | ditolak, diterima | Lolos |
+| 155 | 6.2.d.2 | Waktu voucher | satu detik sebelum mulai; tepat saat mulai; tepat saat berakhir; satu detik setelah berakhir | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 156 | 6.2.d.2 | Kuota voucher | terpakai 4 dari 5; terpakai 5 dari 5 | diterima, ditolak | diterima, ditolak | Lolos |
+| 157 | 6.1.e.2 | Jumlah pesanan | jumlah 0; jumlah 1 | ditolak, diterima | ditolak, diterima | Lolos |
+| 158 | 6.1.e.3 | WhatsApp pembeli | nomor 081234567 (9 digit); nomor 0812345678 (10 digit); nomor 081234567890123 (15 digit); nomor 0812345678901234 (16 digit) | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 159 | 6.1.f.1 dan 6.2.f.1 | Rating | rating 0; rating 1; rating 5; rating 6 | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 160 | 6.1.f.2 | Komentar ulasan | komentar 9 karakter; komentar 10 karakter; komentar 500 karakter; komentar 501 karakter | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 161 | 6.1.g.1 | Judul forum | judul 4 karakter; judul 5 karakter; judul 200 karakter; judul 201 karakter | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+| 162 | 6.1.g.3 | Isi forum | isi 19 karakter; isi 20 karakter; isi 5000 karakter; isi 5001 karakter | ditolak, diterima, diterima, ditolak | ditolak, diterima, diterima, ditolak | Lolos |
+
+**Lebar layar dan tombol**, di Chromium dengan database uji:
+
+| No | Yang diperiksa | Lebar | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|
+| 163 | Halaman tidak bergeser ke samping | 1280, 768, 390 px | Lebar isi tidak melebihi layar di halaman tamu, masyarakat, alumni, dan admin | 42 halaman per ukuran, 0 yang bergeser | Lolos |
+| 164 | Menu atas | 360 sampai 1280 px, tiap 20 px | Tidak keluar layar dan tidak menumpuk untuk 4 peran | 0 masalah | Lolos |
+| 165 | Peta terlihat saat dibuka | 768 dan 390 px | Peta tampil tanpa menggeser halaman | Peta mengisi 68% layar | Lolos |
+| 166 | Panel Filter dan Daftar usaha | 768 dan 390 px | Tertutup di awal, hanya satu yang terbuka, dan halaman tetap bisa digeser | Sesuai. Memilih usaha dari daftar menutup panel dan membuka pop-up | Lolos |
+| 167 | Kontras teks | 1280, 768, 390 px | Minimal 4,5 : 1, teks besar 3 : 1 | 0 pelanggaran. Sebelum perbaikan ada 16 jenis di 390 px | Lolos |
+| 168 | Tombol di Manajemen Data, tab Usaha | 1280 px | Semua tombol aksi satu baris | 10 dari 10 baris data, halaman tidak bergeser | Lolos |
+| 169 | Tombol pengirim formulir | 1280 px | Menampilkan "Memproses…", tidak bisa ditekan dua kali, aktif lagi setelah Kembali | Tiga kiriman beruntun hanya mengirim satu. Nilai `aksi=draft` dan `aksi=ajukan` tetap terkirim. Setelah Kembali, tombol forum aktif lagi. Di formulir pendaftaran tulisannya kembali normal, tetapi tombolnya baru aktif setelah kata sandi diisi ulang, karena browser mengosongkannya | Lolos |
+| 170 | Semua tombol dan tautan aksi | 1280 px, 4 peran | Tidak ada galat dan semuanya punya tujuan | 338 jenis tombol ditekan, 0 galat. 8 tidak bereaksi karena sudah terpilih atau sudah di ujung | Lolos |
+
+**Waktu muat halaman pertama** dengan 100 usaha, di Apache laptop tanpa OPcache. Cache dikosongkan setiap kali. Nilainya adalah nilai tengah dari 7 kali (laptop) dan 3 kali (1 Mbps). Peta dihitung sampai penanda usaha tampil.
+
+| Halaman | Laptop | 1 Mbps tanpa kompresi | 1 Mbps dengan gzip |
+|---|---|---|---|
+| Peta (`/`) sebelum perbaikan | 2,94 detik | 8,06 detik | tidak diukur |
+| Peta (`/`) sesudah perbaikan | 1,17 detik | 4,79 detik | 2,32 detik |
+| Beranda (`/beranda`) sesudah perbaikan | 0,70 detik | 3,45 detik | 1,61 detik |
+
+Isi halaman peta turun dari 760 kB menjadi 489 kB. Di laptop, angka "sebelum" tidak bisa dibandingkan langsung, karena pengukuran lain mendapat 1,0 detik untuk versi yang sama. Selisih di 1 Mbps lebih bisa dipercaya. **Tanpa kompresi, peta di 1 Mbps masih melewati 3 detik.**
+
+## 8. Tambahan 29 Desember 2026 (forum, pesanan kurir, dan ulasan, L2)
+
+Diuji dengan tes otomatis di `tests/Feature/TahapL` dan Chromium dengan database uji. **Fonnte dan Midtrans memakai jawaban tiruan. Pengiriman WhatsApp sungguhan belum diuji.**
+
+| No | Yang diperiksa | Yang diuji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|
+| 171 | Kontak bisnis usaha | 13 bentuk nomor saat tambah, ubah, draft, pengajuan, dan ubah oleh admin | Sama dengan aturan 6.1.a butir 7 | 9 dan 16 digit, huruf, dan awalan lain ditolak. 10 dan 15 digit diterima | Lolos |
+| 172 | Nomor pribadi penulis | HTML daftar, detail, dan formulir forum untuk 5 jenis akun | Tidak ada, termasuk di atribut | Tidak ditemukan dalam bentuk 08, 62, atau berspasi | Lolos |
+| 173 | Pesan WhatsApp forum | Judul dengan &, #, kutip, %, +, emoji, dan baris baru | Teks utuh saat dibaca dari alamatnya | Utuh | Lolos |
+| 174 | Penulis punya beberapa usaha | Tombol di daftar dan di detail | Daftar mengarah ke detail, tiap usaha punya tombol sendiri | Sesuai. Usaha tanpa kontak tidak punya tombol | Lolos |
+| 175 | Klik WhatsApp dari forum | Jumlah catatan statistik sebelum dan sesudah klik | Tidak bertambah | 483 dan 483 | Lolos |
+| 176 | Hak mengubah status postingan | Tamu, alumni lain, alumni pending dan ditolak, masyarakat, admin, penulis disuspend, penulis yang verifikasinya dicabut | Semua ditolak | Semua ditolak | Lolos |
+| 177 | Menutup dan membuka postingan | Isi, waktu ubah, dan urutan | Tidak berubah, tanpa tanda "diubah" | Hanya `status_post` yang berubah | Lolos |
+| 178 | Status tidak sah | Kosong, nilai lain, huruf besar, larik, dan postingan terhapus | Ditolak | Ditolak, postingan terhapus 404 | Lolos |
+| 179 | Kabar ke penjual, pesanan kurir | Fonnte tiruan | Nomor pesanan, barang, total, permintaan ongkir, tanpa alamat | Sesuai | Lolos |
+| 180 | Webhook dan Cek Status bersamaan | 40 pesanan, dua server, MySQL, Midtrans dan Fonnte tiruan | Satu pesan tiap pesanan | 40 dari 40 bertumpang tindih, masing-masing satu pesan | Lolos |
+| 181 | Pesanan belum lunas | Webhook pending dan nominal yang salah | Penjual tidak dikabari | Tidak ada pesan | Lolos |
+| 182 | Chat Penjual untuk Ongkir | Nama barang dan alamat dengan tanda khusus | Tampil hanya setelah lunas dan sebelum dikirim, teks utuh | Sesuai | Lolos |
+| 183 | Hapus ulasan | Admin, lalu tamu, penulis ulasan, pemilik usaha, dan akun lain | Hanya admin. Rating, Audit Log, dan notifikasi ikut diperbarui | Sesuai. Rating 4,5 menjadi 4,0 | Lolos |
+| 184 | Ulasan 500 karakter dihapus | Isi di Audit Log | Tersimpan utuh | Utuh, terbagi beberapa baris | Lolos |
+| 185 | Tombol konfirmasi yang baru | Tutup, buka kembali, dan hapus ulasan, ditekan tiga kali | Satu kiriman, "Memproses…" | Sesuai | Lolos |
+| 186 | Lebar dan kontras | Forum, detail, pesanan kurir, notifikasi, halaman usaha, Audit Log, dan dialognya di 1280, 768, dan 390 px | Tidak bergeser, kontras minimal 4,5 : 1 | 0 masalah | Lolos |
+
+## 9. Tambahan 29 Desember 2026 (detail produk, formulir, dan peta, L3)
+
+Diuji dengan tes otomatis di `tests/Feature/TahapL` dan Chromium dengan database uji.
+
+| No | Yang diperiksa | Yang diuji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|
+| 187 | Halaman detail produk | Tamu, pembeli, pemilik, dan admin | Info lengkap. Hanya tamu dan pembeli yang melihat tombol beli, dan tamu diarahkan masuk | Sesuai | Lolos |
+| 188 | Produk yang tidak tampil publik | Nonaktif, dihapus, usaha draft, menunggu, ditolak, disuspend, dihapus, dan akun pemilik disuspend | 404 untuk semua akun | 404 | Lolos |
+| 189 | Tautan ke detail produk | Dari halaman usaha, keranjang, pesanan pembeli, dan pesanan masuk | Ada selama produk bisa dibuka. Pesanan lama tetap terbuka setelah produk dan usahanya dihapus | Sesuai | Lolos |
+| 190 | Teks pilihan filter forum | Semua pilihan di 360 dan 390 px | Terbaca penuh | Terpanjang 104 px, ruangnya 116 px di 360 px | Lolos |
+| 191 | Isian uang: ketik dan hapus | Hapus di tengah angka dan tepat di titik | Kursor tetap di tempatnya, digit yang benar terhapus | Sesuai | Lolos |
+| 192 | Isian uang: tempel | "Rp 25.000", "Rp25.000,00", "25000.00", "IDR 5,000", dan 4 teks bukan uang | 25.000 dan 5.000, selain itu ditolak dengan pesan | Sesuai | Lolos |
+| 193 | Angka terbesar | Harga, nominal, dan minimal pembelian 999.999.999 | Tersimpan tanpa digit yang hilang, juga saat tombol ditekan dua kali | 999999999, satu baris | Lolos |
+| 194 | Jumlah pencairan | 99.999.999.999 di isian, "Rp 60.000" ditempel, lalu kata sandi salah | Angka utuh, ringkasan benar, dan isian kembali setelah gagal | Sesuai. Tersimpan 60000 | Lolos |
+| 195 | Isian uang setelah gagal atau Kembali | Validasi gagal, tombol Kembali dengan dan tanpa halaman tersimpan di browser | Angka tetap ada dan terkirim benar | Sesuai | Lolos |
+| 196 | Isian uang tanpa JavaScript | Produk dan pencairan | Bisa dikirim. Angka bertitik ditahan browser | Sesuai | Lolos |
+| 197 | Urutan foto | Pilih dua kali, lalu batalkan foto di tengah | Yang dikirim sama dengan pratinjau | 5 foto tersimpan dengan urutan yang sama | Lolos |
+| 198 | Batas foto | 7 foto sekaligus, dan 3 foto saat 3 sudah tersimpan | Maksimal 5, termasuk yang tersimpan | Kelebihannya ditolak dengan pesan | Lolos |
+| 199 | Berkas salah | Teks bernama .jpg, JPG rusak, PDF, webp bernama .jpg, dan lebih dari 2 MB | Ditolak di browser. Server juga menolak berkas palsu | Ditolak. Tepat 2 MB diterima | Lolos |
+| 200 | Tarik-lepas | Foto dilepas di kotak dan di luar kotak | Masuk ke daftar. Di luar kotak, halaman tidak berpindah | Sesuai | Lolos |
+| 201 | Galeri usaha | 3 tersimpan, tambah 5, lalu centang dan batal centang Hapus | Maksimal 4 termasuk yang tersimpan | Sesuai. Kelebihan menahan pengiriman | Lolos |
+| 202 | Unggah tanpa JavaScript | 2 foto, lalu berkas palsu | Input biasa tampil dan berfungsi. Berkas palsu ditolak server | Sesuai | Lolos |
+| 203 | Tombol jumlah ditekan cepat | + 12 kali, lalu - 5 kali. Diulang dengan jaringan yang dilambatkan | Hanya nilai terakhir yang tersimpan | 2 menjadi 9 dengan satu permintaan | Lolos |
+| 204 | Stok berubah saat keranjang terbuka | Stok turun menjadi 3, 2, lalu 1 | Ditolak dengan sisa stok. Checkout tertutup jika jumlah melebihi stok | Sesuai | Lolos |
+| 205 | Checkout sebelum tersimpan | Tekan + tiga kali, lalu langsung Checkout | Menunggu simpanan, total dari server | 4 barang, Rp 87.000 | Lolos |
+| 206 | Koneksi putus di keranjang | Ubah jumlah saat luring | Pesan jelas, tombol Ubah muncul, tidak pindah ke checkout | Sesuai. Tersimpan setelah tersambung | Lolos |
+| 207 | Total kiriman browser | Total palsu dan halaman checkout yang sudah usang | Diabaikan. Pembeli diminta memeriksa lagi | Pesanan memakai hitungan server | Lolos |
+| 208 | Nama usaha di peta | 100 usaha, zoom 12 sampai 15. Nama berisi tag HTML dan nama 70 huruf | Tidak menumpuk, tidak untuk kelompok, tag tampil sebagai teks di label, pop-up, dan daftar | 0 yang menumpuk, 0 skrip berjalan, lebar maksimal 150 px | Lolos |
+| 209 | Lokasi Anda dan radius | Radius 1, 25, dan 100 km. Browser dengan kurangi animasi | Seluruh lingkaran terlihat, penanda di atas pin, animasi mati jika diminta | Sesuai | Lolos |
+| 210 | Papan ketik dan label | Galeri, tombol jumlah, unggah foto, dan penggeser radius | Bisa dipakai tanpa tetikus dan punya nama | Sesuai. Pembaca layar sungguhan belum dicoba | Lolos |
+| 211 | Lebar dan kontras | Halaman yang berubah di 1280, 768, dan 390 px | Tidak bergeser, kontras minimal 4,5 : 1 | 0 masalah | Lolos |
+
+**Waktu muat peta dengan 100 usaha**, di Apache laptop tanpa OPcache dan tanpa kompresi. Versi sebelum dan sesudah L3 diukur berselang-seling pada hari yang sama, 7 kali di laptop dan 5 kali di 1 Mbps. Nilainya adalah nilai tengah.
+
+| Versi | Laptop | 1 Mbps |
+|---|---|---|
+| Hasil di L1 (bagian 7) | 1,17 detik | 4,79 detik |
+| Sebelum L3, diukur ulang | 2,72 detik | 5,54 detik |
+| Sesudah L3 | 2,77 detik | 5,52 detik |
+
+Nama usaha tidak memperlambat peta. Angkanya lebih tinggi daripada di L1 untuk kode yang sama, karena saat diukur laptop memakai baterai, program lain sedang berjalan, dan server ubin peta lebih lambat. Mengatur ulang semua nama butuh sekitar 2 milidetik. **Tanpa kompresi, peta di 1 Mbps masih melewati 3 detik.**
+
+## 10. Tambahan 29 Desember 2026 (pemeriksaan menyeluruh, L4)
+
+Semua skenario otomatis di bagian 1, 2, dan 3 dijalankan lagi di 1280 dan 390 px dengan database uji yang diisi ulang. **Lolos** berarti lolos di kedua ukuran. Hasil lama di bagian itu tidak diubah. Bukti ada di `backup-alumnimap/uji-L4`, di luar repositori.
+
+| Fitur | Diulang, lolos | Skenario baru, lolos | Gagal |
+|---|:---:|:---:|:---:|
+| AM-01 | 3 | 0 | 0 |
+| AM-02 | 5 | 0 | 0 |
+| AM-03 | 3 | 2 | 0 |
+| AM-04 | 3 | 0 | 0 |
+| AM-05 | 4 | 3 | 0 |
+| AM-06 | 3 | 0 | 0 |
+| AM-07 | 15 | 1 | 0 |
+| AM-07 (Pencairan Dana) | 6 | 0 | 0 |
+| AM-08 | 4 | 0 | 0 |
+| AM-09 | 3 | 0 | 0 |
+| AM-10 | 3 | 0 | 0 |
+| AM-11 | 3 | 0 | 0 |
+| AM-12 | 4 | 2 | 0 |
+| AM-13 | 3 | 0 | 0 |
+| AM-14 | 4 | 0 | 0 |
+| AM-15 | 4 | 0 | 0 |
+| AM-16 | 5 | 0 | 0 |
+| AM-17 | 3 | 0 | 0 |
+| Alur utuh | 0 | 10 | 0 |
+| Keamanan | 14 | 0 | 0 |
+| Lupa kata sandi | 5 | 2 | 0 |
+| Pendaftaran | 0 | 3 | 0 |
+| Validasi 6.1 dan 6.2 | 35 | 0 | 0 |
+| **Jumlah** | **132** | **23** | **0** |
+
+Skenario yang diulang tidak dihitung lagi di ringkasan. Webhook asli Midtrans (bagian 1) tidak diulang, karena membutuhkan tunnel. Kinerja (bagian 4) juga tidak diulang.
+
+**Pembayaran sandbox.** Berkas jendela pembayaran Midtrans lambat diunduh di jaringan saat uji, dan Midtrans beberapa kali menjawab "system error". Percobaan yang gagal diulang sampai jendelanya terbuka. Status lunas diambil lewat **Cek Status Pembayaran**.
+
+### Skenario baru
+
+| No | Kode | Skenario | Langkah | Data uji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|---|---|
+| 212 | Pendaftaran | **Isian salah.** Masyarakat mendaftar dengan data salah | Isi nama berangka, nomor pendek, dan sandi lemah | "Budi 99", "12", "lemah" | Ditolak dengan pesan untuk setiap isian | Nama hanya boleh berisi huruf, spasi, titik, koma, apostrof, dan tanda hubung. / Nomor WhatsApp harus diawali 08 atau 62. Contoh: 0812 3456 7890. / Kata sandi minimal 8 karakter. / Lengkapi semua isian wajib untuk mengaktifkan tombol. | Lolos |
+| 213 | Pendaftaran | **Berhasil.** Masyarakat mendaftar | Isi formulir masyarakat, kirim, lalu masuk | melati@contoh.test | Akun langsung aktif | Peran dan status: masyarakat, active. Setelah masuk: / | Lolos |
+| 214 | Pendaftaran | **Hak akses.** Peran tidak bisa dipilih sendiri | Tambahkan role=admin ke formulir pendaftaran | role = admin | Akun tetap masyarakat | Peran tersimpan: masyarakat | Lolos |
+| 215 | Lupa kata sandi | **Berhasil.** Mengatur ulang kata sandi sebagai alumni | Minta tautan, buka tautan dari surat, isi kata sandi baru, masuk | fajar@contoh.test (surat ditulis ke log uji) | Sandi lama ditolak dan sandi baru membuka dashboard peran itu | Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru. Sandi lama ditolak. Sandi baru membuka /portal | Lolos |
+| 216 | Lupa kata sandi | **Berhasil.** Mengatur ulang kata sandi sebagai admin | Minta tautan, buka tautan dari surat, isi kata sandi baru, masuk | admin@contoh.test (surat ditulis ke log uji) | Sandi lama ditolak dan sandi baru membuka dashboard peran itu | Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru. Sandi lama ditolak. Sandi baru membuka /admin | Lolos |
+| 217 | AM-05 | **Isian salah.** Admin menghapus ulasan tanpa alasan | Admin membuka usaha, tekan Hapus ulasan, kosongkan alasan | 12 | Ditolak dan ulasan tetap ada | Alasan penghapusan wajib diisi. Jumlah ulasan 2 menjadi 2 | Lolos |
+| 218 | AM-05 | **Hak akses.** Ulasan hanya bisa dihapus admin | Kirim permintaan hapus sebagai pemilik usaha dan masyarakat | Ulasan Joko | HTTP 403 | Pemilik 403, masyarakat 403 | Lolos |
+| 219 | AM-05 | **Berhasil.** Admin menghapus ulasan dengan alasan | Tekan Hapus ulasan, tulis alasan, konfirmasi | "Memuat data pribadi" | Ulasan hilang dan penulis diberi tahu | Ulasan dihapus. Penulis mendapat notifikasi. Ulasan 2 menjadi 1. Notifikasi penulis: ada | Lolos |
+| 220 | AM-12 | **Berhasil.** Menandai postingan Sudah Bermitra lalu membukanya lagi | Penulis menekan Sudah menemukan mitra, konfirmasi, lalu Buka Kembali | Postingan milik Dina | Status berganti dan tombol WhatsApp mengikuti | Status: bermitra, lalu terbuka. Tautan WhatsApp: 1, 0, 1 | Lolos |
+| 221 | AM-12 | **Hak akses.** Status postingan orang lain tidak bisa diubah | Kirim status sebagai alumni lain dan masyarakat | status_post = selesai | HTTP 403 | Alumni lain 403, masyarakat 403 | Lolos |
+| 222 | AM-03 | **Berhasil.** Membeli dari halaman detail produk | Buka usaha, pilih produk, tekan tombol tambah dua kali, masukkan keranjang, lalu ubah jumlah di keranjang | 3 Roti Bakar Cokelat, lalu 4 | Isi keranjang mengikuti dan tersimpan tanpa tombol simpan | Halaman /produk/4/roti-bakar-cokelat. Keranjang 3, lalu 4. Total di halaman: Rp 60.000 | Lolos |
+| 223 | AM-07 | **Isian salah.** Pesan batas jumlah muncul lalu hilang | Ketik jumlah di atas stok, lalu ketik angka yang sesuai | 999, lalu 5; 0, lalu 2 | Pesan muncul dan hilang begitu angkanya sesuai, tanpa keluar dari isian | Maksimal 50, sesuai stok., hilang, Minimal 1., hilang | Lolos |
+| 224 | AM-03 | **Isian salah.** Produk yang tidak aktif atau tidak ada | Buka alamat produk nonaktif dan nomor asal | Produk nonaktif, 999999 | HTTP 404 | Nonaktif 404, tidak ada 404 | Lolos |
+
+### Alur utuh, dari daftar sampai pencairan
+
+Waktu "3 hari setelah selesai" disimulasikan dengan memundurkan tanggal selesai di database uji.
+
+| No | Kode | Skenario | Langkah | Data uji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|---|---|
+| 225 | Alur utuh | **Berhasil.** Alumni dan pembeli mendaftar | Isi kedua formulir pendaftaran | gilang@contoh.test, rani@contoh.test | Alumni menunggu verifikasi, pembeli langsung aktif | Alumni: pending, pembeli: active | Lolos |
+| 226 | Alur utuh | **Berhasil.** Admin menyetujui alumni | Buka pengajuan, periksa ijazah, Setujui | 18.17.7001 | Alumni aktif | active, approved | Lolos |
+| 227 | Alur utuh | **Berhasil.** Alumni menambah usaha | Isi empat langkah, Ajukan Verifikasi | Kedai Uji | Usaha menunggu verifikasi | Status: pending | Lolos |
+| 228 | Alur utuh | **Berhasil.** Admin menyetujui usaha | Buka pengajuan, Setujui | Kedai Uji | Usaha tampil di peta | Status: approved, di peta: ya | Lolos |
+| 229 | Alur utuh | **Berhasil.** Alumni menambah produk | Isi nama, harga, stok, dan foto | Paket Nasi Contoh, Rp 75.000, stok 10 | Produk tampil di halaman usaha | Isian harga tampil "75.000". Di database: Rp 75000 | Lolos |
+| 230 | Alur utuh | **Berhasil.** Pembeli membeli dan membuat pesanan | Buka detail produk, jumlah 2, keranjang, checkout, Buat Pesanan | 2 Paket Nasi Contoh | Total Rp 150.000 dan stok menjadi 8 | INV-20261229-0001: Rp 150000, stok 8 | Lolos |
+| 231 | Alur utuh | **Berhasil.** Pembeli membayar lewat Midtrans sandbox | Bayar Sekarang, kartu uji, OTP | Kartu uji sandbox Midtrans | Pesanan lunas | Status di database: settlement (disamakan lewat Cek Status), percobaan ke-2, sebelumnya: system error dari Midtrans | Lolos |
+| 232 | Alur utuh | **Berhasil.** Penjual memproses sampai selesai | Proses, Siap Diambil, Selesaikan | Pesanan di atas | Status selesai dan terlihat pembeli | diproses, siap_diambil, selesai | Lolos |
+| 233 | Alur utuh | **Berhasil.** Saldo menunggu 3 hari, lalu penjual mengajukan pencairan | Buka Pencairan Dana, majukan waktu selesai 4 hari di database uji, ajukan | Rp 150.000 ke BCA | Sebelum 3 hari belum bisa, sesudahnya pengajuan tersimpan | Sebelum 3 hari: formulir tidak ada. Setelahnya: diajukan, Rp 150000 | Lolos |
+| 234 | Alur utuh | **Berhasil.** Admin mencatat transfer | Tandai Diproses, isi referensi dan bukti, Catat Sudah Ditransfer | REF-UTUH-01, bukti contoh | Pencairan ditransfer dan saldo penjual Rp 0 | Status: ditransfer. Saldo penjual Rp 0 | Lolos |
+
+### Tampilan setiap halaman
+
+| No | Yang diperiksa | Yang diuji | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|---|
+| 235 | Halaman bergeser dan elemen keluar layar | 210 kunjungan halaman: tamu 45, masyarakat 36, alumni 57, alumni ditolak 9, admin 63. Lebar 1280, 768, dan 390 px | Tidak ada | 0 halaman | Lolos |
+| 236 | Kontras teks | Halaman yang sama | Minimal 4,5:1, atau 3:1 untuk teks besar | 0 teks di bawah batas. Teks di atas gradasi, foto, dan peta tidak dihitung alat, hanya dilihat. Beberapa label kecil di beranda berukuran 10 px | Lolos |
+| 237 | Teks terpotong | Halaman yang sama | Hanya ringkasan yang sengaja dipotong dengan titik tiga | Hanya nama usaha di kartu beranda serta judul dan isi ringkas forum, di 390 px | Lolos |
+| 238 | Elemen menumpuk | Halaman yang sama | Tidak ada tombol yang saling menutupi | Hanya tombol mata di dalam isian kata sandi, dan itu disengaja | Lolos |
+| 239 | Nama isian dan tombol | Halaman yang sama | Semua punya nama untuk pembaca layar | Semua bernama, kecuali isian jebakan bot yang memang disembunyikan | Lolos |
+| 240 | Fokus keyboard | Tombol Tab, paling banyak 45 elemen pertama tiap halaman, lebar 1280 dan 390 px | Penanda fokus terlihat | 0 elemen tanpa penanda | Lolos |
+| 241 | Error konsol | Halaman yang sama | Tidak ada error dari aplikasi | Hanya 404 dari halaman yang sengaja salah: /tidak-ada dan ubah akun masyarakat oleh admin | Lolos |

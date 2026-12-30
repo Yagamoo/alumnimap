@@ -30,14 +30,14 @@
             <form method="POST" action="{{ route('admin.laporan.tindak', $l) }}" class="mt-4 space-y-2 border-t border-slate-100 pt-4">
                 @csrf
                 <div class="flex flex-wrap gap-2">
-                    <select name="aksi" x-model="aksi" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                    <select name="aksi" aria-label="Tindakan" x-model="aksi" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
                         @if ($l->status_laporan === 'pending')<option value="investigasi">Tandai investigasi</option>@endif
                         <option value="selesai">Selesai (valid, ditangani)</option>
                         <option value="abaikan">Abaikan (tidak valid)</option>
                         @if ($l->business?->status_verifikasi === 'approved' && ! $l->business->trashed())<option value="suspend_usaha">Suspend usaha</option>@endif
                         @if ($l->business?->alumniProfile?->user)<option value="suspend_akun">Suspend akun pemilik</option>@endif
                     </select>
-                    <input type="text" name="catatan_admin" :required="aksi !== 'investigasi'" placeholder="Catatan admin" class="min-w-48 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                    <input type="text" name="catatan_admin" aria-label="Catatan admin" :required="aksi !== 'investigasi'" placeholder="Catatan admin" class="min-w-48 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
                     <button class="rounded-xl bg-purple-900 px-5 py-2 text-sm font-semibold text-white">Terapkan</button>
                 </div>
                 @if ($l->business && ! $l->business->trashed())<p x-show="aksi === 'suspend_usaha'" x-cloak class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{{ \App\Support\DampakPesanan::teks($l->business) }}</p>@endif
@@ -46,7 +46,7 @@
         @endif
     </article>
 @empty
-    <p class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">Tidak ada laporan.</p>
+    <p class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Tidak ada laporan.</p>
 @endforelse
 </div>
 <div class="mt-4">{{ $daftar->links() }}</div>

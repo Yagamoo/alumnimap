@@ -87,11 +87,11 @@
                             <div>
                                 <label for="login" class="text-sm font-semibold text-slate-800">NIM atau Email</label>
                                 <div class="relative mt-2">
-                                    <x-icon name="user-circle" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
+                                    <x-icon name="user-circle" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-500" />
                                     <input id="login" name="login" type="text" value="{{ old('login') }}" required autofocus autocomplete="username"
                                            placeholder="Contoh: 21.11.4567 atau nama@email.com"
                                            @class([
-                                               'w-full rounded-xl border bg-slate-50 py-3.5 pl-12 pr-4 text-[15px] text-slate-900 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-400',
+                                               'w-full rounded-xl border bg-slate-50 py-3.5 pl-12 pr-4 text-[15px] text-slate-900 placeholder:text-slate-500 transition focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-400',
                                                'border-red-300' => $errors->has('login'),
                                                'border-slate-300' => ! $errors->has('login'),
                                            ])>
@@ -105,15 +105,15 @@
                                     <a href="{{ route('password.request') }}" class="text-xs font-semibold text-purple-800 hover:text-purple-950">Lupa Kata Sandi?</a>
                                 </div>
                                 <div class="relative mt-2">
-                                    <x-icon name="lock" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
+                                    <x-icon name="lock" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-500" />
                                     <input id="password" name="password" :type="show ? 'text' : 'password'" type="password" required autocomplete="current-password"
                                            placeholder="Masukkan kata sandi portal Anda"
                                            @class([
-                                               'w-full rounded-xl border bg-slate-50 py-3.5 pl-12 pr-12 text-[15px] text-slate-900 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-400',
+                                               'w-full rounded-xl border bg-slate-50 py-3.5 pl-12 pr-12 text-[15px] text-slate-900 placeholder:text-slate-500 transition focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-400',
                                                'border-red-300' => $errors->has('password'),
                                                'border-slate-300' => ! $errors->has('password'),
                                            ])>
-                                    <button type="button" @click="show = !show" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                                    <button type="button" @click="show = !show" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
                                             :aria-label="show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'">
                                         <x-icon name="eye" class="size-5" x-show="!show" />
                                         <x-icon name="eye-off" class="size-5" x-show="show" x-cloak />
@@ -141,11 +141,11 @@
 
                         <div class="grid gap-3 sm:grid-cols-2">
                             <a href="{{ route('register.alumni') }}"
-                               class="flex items-center justify-center gap-2 rounded-xl border border-purple-200 bg-purple-50/60 py-3.5 text-[15px] font-semibold text-purple-900 transition hover:bg-purple-100">
+                               class="flex items-center justify-center gap-2 rounded-xl border px-2 text-center border-purple-200 bg-purple-50/60 py-3.5 text-sm font-semibold text-purple-900 transition hover:bg-purple-100">
                                 <x-icon name="graduation-cap" class="size-5" /> Daftar sebagai Alumni
                             </a>
                             <a href="{{ route('register.masyarakat') }}"
-                               class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3.5 text-[15px] font-semibold text-slate-700 transition hover:bg-slate-50">
+                               class="flex items-center justify-center gap-2 rounded-xl border px-2 text-center border-slate-200 bg-white py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                                 <x-icon name="user-plus" class="size-5" /> Daftar Masyarakat Umum
                             </a>
                         </div>

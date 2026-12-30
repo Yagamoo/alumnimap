@@ -2,13 +2,22 @@
 
 namespace App\Http\Requests\Portal;
 
+use App\Http\Requests\MengubahNomor;
 use App\Models\Business;
-use App\Support\Phone;
+use App\Rules\EmailLengkap;
+use App\Rules\NomorWhatsapp;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UsahaRequest extends FormRequest
 {
+    use MengubahNomor;
+
+    protected function kolomNomor(): string
+    {
+        return 'kontak_bisnis';
+    }
+
     public function authorize(): bool
     {
         return $this->user()?->role === 'alumni';
@@ -48,9 +57,16 @@ class UsahaRequest extends FormRequest
         $this->merge([
             'tags' => $tags,
             'jadwal' => $jadwal,
-            'kontak_bisnis' => Phone::normalize($this->input('kontak_bisnis')),
             'nomor_nib' => preg_replace('/\D+/', '', (string) $this->input('nomor_nib')) ?: null,
         ]);
+    }
+
+    /** Tempat kosong di galeri setelah foto yang dicentang dihapus. Tanpa ini, foto yang berlebih hilang tanpa pesan. */
+    private function sisaGaleri(): int
+    {
+        $tetap = array_diff($this->usaha()?->galeri ?? [], array_filter((array) $this->input('hapus_galeri'), 'is_string'));
+
+        return max(0, Business::MAKS_GALERI - count($tetap));
     }
 
     public function rules(): array
@@ -61,7 +77,8 @@ class UsahaRequest extends FormRequest
 
         return [
             'aksi' => ['required', 'in:draft,ajukan'],
-            'nama_usaha' => ['required', 'string', 'min:3', 'max:150'],
+            // SRS 6.1.c.1: huruf, angka, spasi, dan tanda baca umum. Emoji serta < dan > ditolak.
+            'nama_usaha' => ['required', 'string', 'min:3', 'max:150', 'regex:/^[\p{L}\p{M}\p{Nd} &.,\'’"“”\-–\/():!?+#@%]+$/u'],
             'bentuk_usaha' => [$wajib, Rule::in(array_keys(config('amikom.bentuk_usaha')))],
             'category_id' => ['required', 'exists:business_categories,id'],
             'tahun_berdiri' => ['nullable', 'integer', 'between:1990,'.date('Y')],
@@ -73,7 +90,7 @@ class UsahaRequest extends FormRequest
 
             'logo' => ['nullable', 'file', ...$gambar],
             'foto_sampul' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png', 'max:3072'],
-            'galeri' => ['nullable', 'array', 'max:4'],
+            'galeri' => ['nullable', 'array', 'max:'.$this->sisaGaleri()],
             'galeri.*' => ['file', ...$gambar],
             'hapus_galeri' => ['nullable', 'array'],
             'hapus_galeri.*' => ['string'],
@@ -88,8 +105,8 @@ class UsahaRequest extends FormRequest
             'longitude' => [$wajib, 'nullable', 'numeric', 'between:95,141'],
             'radius_layanan_km' => ['nullable', 'integer', 'between:1,100'],
 
-            'kontak_bisnis' => [$wajib, 'nullable', 'regex:/^62\d{8,13}$/'],
-            'email_bisnis' => ['nullable', 'email', 'max:150'],
+            'kontak_bisnis' => ['bail', $wajib, 'nullable', new NomorWhatsapp],
+            'email_bisnis' => ['bail', 'nullable', new EmailLengkap, 'max:150'],
             'link_website_sosmed' => ['nullable', 'url', 'max:255'],
             'instagram' => ['nullable', 'string', 'max:60', 'regex:/^@?[A-Za-z0-9._]+$/'],
 
@@ -152,11 +169,10 @@ class UsahaRequest extends FormRequest
             'between' => ':Attribute harus antara :min dan :max.',
             'latitude.between' => ':Attribute di luar wilayah Indonesia.',
             'longitude.between' => ':Attribute di luar wilayah Indonesia.',
-            'kontak_bisnis.regex' => 'Nomor WhatsApp tidak valid.',
+            'nama_usaha.regex' => 'Nama usaha hanya boleh berisi huruf, angka, spasi, dan tanda baca umum seperti & . , \' - / ( ).',
             'instagram.regex' => 'Username Instagram tidak valid.',
             'url' => 'Format :attribute tidak valid (awali dengan https://).',
-            'email' => 'Format :attribute tidak valid.',
-            'galeri.max' => 'Galeri maksimal 4 foto.',
+            'galeri.max' => 'Galeri maksimal '.Business::MAKS_GALERI.' foto, termasuk yang sudah tersimpan.',
         ];
     }
 }

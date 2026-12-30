@@ -13,8 +13,8 @@ Lingkungan yang sudah disiapkan dan cara memakainya ada di [PERSIAPAN-UAT.md](PE
 | Lembar | Yang harus sudah ada sebelum mulai |
 |---|---|
 | Masyarakat | Minimal 5 usaha terverifikasi dengan produk, dan satu kode voucher aktif. Peserta mendaftar sendiri |
-| Alumni | Akun alumni yang sudah disetujui, satu usaha terverifikasi, satu pesanan lunas yang belum diproses, dan saldo minimal Rp 50.000 |
-| Admin | Akun admin, satu alumni dan satu usaha yang menunggu, satu permintaan pembatalan, dua pengajuan pencairan (satu Diajukan, satu Diproses untuk D5), satu laporan, dan satu postingan forum yang melanggar |
+| Alumni | Akun alumni yang sudah disetujui, satu usaha terverifikasi, satu pesanan lunas yang belum diproses, dan saldo minimal Rp 50.000. Minimal satu postingan forum yang masih terbuka dari usaha lain |
+| Admin | Akun admin, satu alumni dan satu usaha yang menunggu, satu permintaan pembatalan, dua pengajuan pencairan (satu Diajukan, satu Diproses untuk D5), satu laporan, satu postingan forum yang melanggar, dan satu ulasan yang melanggar |
 
 3. Untuk ijazah, siapkan gambar bertuliskan "CONTOH". Jangan memakai ijazah asli.
 4. Untuk pembayaran, siapkan kartu uji sandbox yang tertulis di CATATAN.md. Pendamping boleh membacakan nomornya.
@@ -26,6 +26,7 @@ Lingkungan yang sudah disiapkan dan cara memakainya ada di [PERSIAPAN-UAT.md](PE
 - Jika peserta bertanya, jawab "Menurut Anda, di mana letaknya?"
 - Boleh membantu jika peserta berhenti lebih dari 3 menit atau meminta menyerah. Catat hasilnya sebagai **Dibantu**.
 - Boleh langsung membantu untuk hal di luar aplikasi, misalnya internet putus.
+- Tombol WhatsApp membuka aplikasi lain berisi nomor contoh. Hentikan peserta sebelum pesannya dikirim. Tugasnya sudah berhasil.
 - Jika aplikasi bermasalah, tulis pesan yang tampil dan halamannya. Jangan memotret data pribadi peserta.
 
 ### Cara mengisi
@@ -56,8 +57,8 @@ Lingkungan yang sudah disiapkan dan cara memakainya ada di [PERSIAPAN-UAT.md](PE
 | M1 | Temukan usaha makanan atau minuman yang paling dekat dengan kampus | | | | |
 | M2 | Cari tahu apakah usaha itu sedang buka, dan bagaimana cara ke sana | | | | |
 | M3 | Buat akun untuk diri Anda | | | | |
-| M4 | Beli satu produk dan ambil di tempat | | | | |
-| M5 | Beli dua produk dengan kode voucher dan minta dikirim ke rumah | | | | |
+| M4 | Baca keterangan satu produk, lalu beli dan ambil di tempat | | | | |
+| M5 | Beli dua produk dengan kode voucher dan minta dikirim ke rumah. Setelah membayar, tanyakan ongkirnya ke penjual | | | | |
 | M6 | Cari tahu apakah pembayaran Anda sudah diterima | | | | |
 | M7 | Batalkan pesanan yang belum Anda bayar | | | | |
 | M8 | Beri pendapat Anda tentang sebuah usaha | | | | |
@@ -106,7 +107,8 @@ Tanda tangan peserta: ______________________
 | A7 | Barang yang dipesan ternyata habis. Batalkan pesanan yang sudah dibayar | | | | |
 | A8 | Tarik Rp 50.000 dari hasil penjualan ke rekening contoh | | | | |
 | A9 | Cari tahu produk apa yang paling laku bulan ini | | | | |
-| A10 | Cari mitra usaha lewat forum | | | | |
+| A10 | Cari mitra usaha lewat forum, lalu hubungi salah satunya | | | | |
+| A11 | Tulis di forum bahwa Anda mencari pemasok. Setelah itu, beri tahu pembaca bahwa pemasoknya sudah ketemu | | | | |
 
 **Penilaian** (lingkari satu: 1 = sangat buruk, 5 = sangat baik)
 
@@ -150,6 +152,7 @@ Tanda tangan peserta: ______________________
 | D7 | Singkirkan postingan forum yang melanggar | | | | |
 | D8 | Hentikan sementara satu akun, lalu pulihkan lagi | | | | |
 | D9 | Cari tahu siapa yang menyetujui sebuah usaha | | | | |
+| D10 | Singkirkan ulasan yang menghina penjual | | | | |
 
 **Penilaian** (lingkari satu: 1 = sangat buruk, 5 = sangat baik)
 

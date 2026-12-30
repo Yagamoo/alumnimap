@@ -59,7 +59,7 @@ class HalamanStatisTest extends TestCase
     public function test_tidak_ada_tautan_kosong(): void
     {
         $usaha = $this->buatUsaha($this->buatAlumni(), 'approved');
-        $rute = ['home', 'login', 'register.alumni', 'register.masyarakat', 'peta', 'direktori', 'syarat', 'privasi', 'bantuan'];
+        $rute = ['beranda', 'login', 'register.alumni', 'register.masyarakat', 'peta', 'direktori', 'syarat', 'privasi', 'bantuan'];
 
         foreach ([...array_map(fn ($r) => route($r), $rute), $usaha->url()] as $url) {
             $isi = $this->get($url)->assertOk()->getContent();
@@ -79,7 +79,7 @@ class HalamanStatisTest extends TestCase
 
     public function test_semua_tautan_footer_bisa_dibuka(): void
     {
-        preg_match('~<footer.*</footer>~s', $this->get(route('home'))->getContent(), $footer);
+        preg_match('~<footer.*</footer>~s', $this->get(route('beranda'))->getContent(), $footer);
         preg_match_all('~href="([^"#]+)~', $footer[0], $m);
 
         $this->assertContains(route('syarat'), $m[1]);

@@ -20,15 +20,15 @@
             <a href="{{ route('admin.alumni.index') }}" class="text-xs font-semibold text-purple-800 hover:underline">Lihat semua</a>
         </div>
         @forelse ($antrianAlumni as $a)
-            <a href="{{ route('admin.alumni.index', ['pilih' => $a->id]) }}" class="flex items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-0">
+            <a href="{{ route('admin.alumni.index', ['pilih' => $a->id]) }}" class="flex items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-0 hover:bg-slate-50">
                 <div class="min-w-0">
                     <p class="truncate text-sm font-semibold text-slate-900">{{ $a->nama_lengkap }}</p>
                     <p class="truncate text-xs text-slate-500">{{ $a->nim }} · {{ $a->prodi }} · {{ $a->tahun_lulus ?? '-' }}</p>
                 </div>
-                <span class="shrink-0 text-xs text-slate-400">{{ $a->created_at?->diffForHumans() }}</span>
+                <span class="shrink-0 text-xs text-slate-500">{{ $a->created_at?->diffForHumans() }}</span>
             </a>
         @empty
-            <p class="py-6 text-center text-sm text-slate-400">Tidak ada antrian. 🎉</p>
+            <p class="py-6 text-center text-sm text-slate-500">Tidak ada antrian. 🎉</p>
         @endforelse
     </section>
 
@@ -38,15 +38,15 @@
             <a href="{{ route('admin.usaha.index') }}" class="text-xs font-semibold text-purple-800 hover:underline">Lihat semua</a>
         </div>
         @forelse ($antrianUsaha as $b)
-            <a href="{{ route('admin.usaha.index', ['pilih' => $b->id]) }}" class="flex items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-0">
+            <a href="{{ route('admin.usaha.index', ['pilih' => $b->id]) }}" class="flex items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-0 hover:bg-slate-50">
                 <div class="min-w-0">
                     <p class="truncate text-sm font-semibold text-slate-900">{{ $b->nama_usaha }}</p>
                     <p class="truncate text-xs text-slate-500">{{ $b->category?->nama_kategori }} · {{ $b->alumniProfile?->nama_lengkap }}</p>
                 </div>
-                <span class="shrink-0 text-xs text-slate-400">{{ $b->created_at?->diffForHumans() }}</span>
+                <span class="shrink-0 text-xs text-slate-500">{{ $b->created_at?->diffForHumans() }}</span>
             </a>
         @empty
-            <p class="py-6 text-center text-sm text-slate-400">Tidak ada antrian.</p>
+            <p class="py-6 text-center text-sm text-slate-500">Tidak ada antrian.</p>
         @endforelse
     </section>
 
@@ -69,7 +69,7 @@
             <a href="{{ route('admin.laporan.index') }}" class="text-xs font-semibold text-purple-800 hover:underline">Lihat semua</a>
         </div>
         @forelse ($laporan as $l)
-            <div class="border-t border-slate-100 py-3 first:border-0">
+            <div class="border-t border-slate-100 py-3 first:border-0 hover:bg-slate-50">
                 <div class="flex items-center justify-between gap-2">
                     <p class="truncate text-sm font-semibold text-slate-900">{{ $l->business?->nama_usaha }}</p>
                     <x-ui.status :status="$l->status_laporan" />
@@ -77,7 +77,7 @@
                 <p class="text-xs text-slate-500">{{ $l->labelAlasan() }} · oleh {{ $l->user?->display_name }}</p>
             </div>
         @empty
-            <p class="py-6 text-center text-sm text-slate-400">Tidak ada laporan aktif.</p>
+            <p class="py-6 text-center text-sm text-slate-500">Tidak ada laporan aktif.</p>
         @endforelse
     </section>
 </div>
@@ -91,10 +91,10 @@
         @php [$label] = $l->meta(); @endphp
         <div class="flex items-start justify-between gap-3 border-t border-slate-100 py-2.5 first:border-0">
             <p class="text-sm text-slate-700"><span class="font-semibold text-slate-900">{{ $label }}</span> — {{ $l->keterangan }}</p>
-            <span class="shrink-0 text-xs text-slate-400">{{ $l->created_at?->diffForHumans() }}</span>
+            <span class="shrink-0 text-xs text-slate-500">{{ $l->created_at?->diffForHumans() }}</span>
         </div>
     @empty
-        <p class="py-6 text-center text-sm text-slate-400">Belum ada aktivitas.</p>
+        <p class="py-6 text-center text-sm text-slate-500">Belum ada aktivitas.</p>
     @endforelse
 </section>
 @endsection

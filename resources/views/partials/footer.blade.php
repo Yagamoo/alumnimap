@@ -18,7 +18,7 @@
     <div class="mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-8">
         <div class="grid gap-10 md:grid-cols-12">
             <div class="md:col-span-5">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+                <a href="{{ route('peta') }}" class="flex items-center gap-2.5">
                     @include('partials.logo')
                     <span class="text-base font-bold text-slate-900">AlumniMap Amikom</span>
                 </a>

@@ -58,6 +58,7 @@
         'hash' => '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
         'clipboard' => '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
         'home' => '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6a2 2 0 0 1 .7 1.5v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+        'minus' => '<path d="M5 12h14"/>',
         'plus' => '<path d="M5 12h14M12 5v14"/>',
         'check' => '<path d="M20 6 9 17l-5-5"/>',
         'pencil' => '<path d="M21.2 5.8a2.8 2.8 0 0 0-4-4L3 16l-1 6 6-1Z"/><path d="m15 5 4 4"/>',

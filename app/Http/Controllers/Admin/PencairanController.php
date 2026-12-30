@@ -37,7 +37,8 @@ class PencairanController extends Controller
                 ->groupBy('status')->selectRaw('status, count(*) as banyak')->pluck('banyak', 'status')->all()],
             'saldo' => $tab === 'riwayat' ? collect() : SaldoUsaha::hitungBanyak($usaha),
             'pesanan' => $tab === 'riwayat' ? collect() : SaldoUsaha::pesananDihitung($usaha),
-            'total' => self::total(),
+            'total' => $total = self::total(),
+            'tanpaTanggal' => $total['tanpa_tanggal']['jumlah'] ? SaldoUsaha::pesananTanpaTanggal() : collect(),
         ]);
     }
 

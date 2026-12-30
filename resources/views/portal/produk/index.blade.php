@@ -1,8 +1,8 @@
 @extends('layouts.portal')
-@section('title', 'Produk')
+@section('title', 'Katalog Produk')
 @section('content')
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <div><h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Produk</h1><p class="text-sm text-slate-500">Kelola katalog yang tampil di halaman usaha.</p></div>
+    <div><h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Katalog Produk</h1><p class="text-sm text-slate-500">Kelola katalog yang tampil di halaman usaha.</p></div>
     @if ($usaha && ! $terkunci)
         <a href="{{ route('portal.produk.create', $usaha) }}" class="inline-flex items-center gap-2 rounded-full bg-purple-900 px-5 py-2.5 text-sm font-semibold text-white"><x-icon name="plus" class="size-4" /> Tambah Produk</a>
     @endif
@@ -36,7 +36,7 @@
                 </div>
             </article>
         @empty
-            <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400">Belum ada produk untuk usaha ini.</p>
+            <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-500">Belum ada produk untuk usaha ini.</p>
         @endforelse
     </div>
     <div class="mt-4">{{ $produk->links() }}</div>

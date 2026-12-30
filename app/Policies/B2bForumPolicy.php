@@ -18,6 +18,11 @@ class B2bForumPolicy
         return $user->isAlumniTerverifikasi() && $forum->alumni_id === $user->alumniProfile->id;
     }
 
+    public function ubahStatus(User $user, B2bForum $forum): bool
+    {
+        return $this->update($user, $forum);
+    }
+
     public function delete(User $user, B2bForum $forum): bool
     {
         return $this->update($user, $forum);

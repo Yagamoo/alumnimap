@@ -6,8 +6,8 @@
     <p class="mt-1 text-slate-500">Seluruh usaha terverifikasi alumni AMIKOM Yogyakarta.</p>
 
     <form method="GET" class="my-6 flex flex-wrap gap-2">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari usaha atau produk…" class="min-w-52 flex-1 rounded-full border border-slate-200 px-5 py-2.5 text-sm">
-        <select name="klaster" class="rounded-full border border-slate-200 px-4 py-2.5 text-sm">
+        <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari usaha atau produk" placeholder="Cari usaha atau produk…" class="min-w-52 flex-1 rounded-full border border-slate-200 px-5 py-2.5 text-sm">
+        <select name="klaster" aria-label="Klaster" class="rounded-full border border-slate-200 px-4 py-2.5 text-sm">
             <option value="">Semua klaster</option>
             @foreach ($klaster as $k)<option value="{{ $k->slug }}" @selected(request('klaster') === $k->slug)>{{ $k->nama_kategori }}</option>@endforeach
         </select>
@@ -26,11 +26,11 @@
                 <div class="p-4">
                     <h2 class="truncate font-bold text-slate-900">{{ $b->nama_usaha }}</h2>
                     <p class="text-xs text-slate-500">{{ $b->category?->nama_kategori }} · {{ $b->kota_kabupaten }}</p>
-                    <p class="mt-2 text-xs text-slate-600">@if ($b->reviews_count)<span class="font-semibold text-amber-600">★ {{ number_format($b->reviews_avg_rating, 1) }}</span> ({{ $b->reviews_count }})@else Belum ada ulasan @endif</p>
+                    <p class="mt-2 text-xs text-slate-600">@if ($b->reviews_count)<span class="font-semibold text-amber-700">★ {{ number_format($b->reviews_avg_rating, 1) }}</span> ({{ $b->reviews_count }})@else Belum ada ulasan @endif</p>
                 </div>
             </a>
         @empty
-            <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400">Tidak ada usaha yang cocok.</p>
+            <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-500">Tidak ada usaha yang cocok.</p>
         @endforelse
     </div>
     <div class="mt-8">{{ $usaha->links() }}</div>

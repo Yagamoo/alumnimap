@@ -17,7 +17,7 @@ class PetaController extends Controller
             'klaster' => BusinessCategory::orderBy('nama_kategori')->get(),
             'provinsi' => Business::approved()->whereNotNull('provinsi')->distinct()->orderBy('provinsi')->pluck('provinsi'),
             'ikon' => $this->ikonKlaster(),
-            'awal' => $request->only(['q', 'klaster', 'provinsi']),
+            'awal' => array_filter($request->only(['q', 'klaster', 'provinsi']), 'is_string'),
         ]);
     }
 
@@ -81,18 +81,14 @@ class PetaController extends Controller
             'lat' => (float) $b->latitude,
             'lng' => (float) $b->longitude,
             'kota' => $b->kota_kabupaten,
-            'alamat' => $b->alamat_lengkap,
             'rating' => $b->reviews_count ? round((float) $b->reviews_avg_rating, 1) : null,
             'ulasan' => (int) $b->reviews_count,
             'jarak' => $b->jarak,
-            'jarak_kampus' => $b->jarakDariKampus(),
             'cover' => $b->coverUrl(),
             'logo' => $b->logoUrl(),
             'url' => $b->url(),
             'rute' => $b->getDirectionsLink(),
             'unggulan' => (bool) $b->is_featured,
-            'buka' => $b->statusBuka(),
-            'tags' => array_slice($b->tags ?? [], 0, 3),
         ]);
 
         return response()->json(['data' => $data, 'total' => $data->count()]);

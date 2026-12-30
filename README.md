@@ -15,7 +15,7 @@ Kebutuhan: PHP 8.3, Composer, Node.js, dan MySQL 8.
 
 ```bash
 composer install
-npm install
+npm ci
 cp .env.example .env           # hanya jika .env belum ada
 php artisan key:generate       # hanya untuk .env baru, jangan dijalankan pada .env yang sudah dipakai
 ```
@@ -33,6 +33,19 @@ php artisan serve              # buka http://localhost:8000
 Jalankan `php artisan schedule:work` di terminal lain supaya pesanan yang lewat batas bayar dibatalkan otomatis.
 
 Pembayaran, WhatsApp, dan email membutuhkan akun Midtrans, Fonnte, dan email sendiri. Cara mengisinya ada di [CATATAN.md](CATATAN.md).
+
+## Setelah menarik kode terbaru
+
+Jalankan keempatnya berurutan, setiap kali setelah `git pull`:
+
+```bash
+composer install
+npm ci
+npm run build
+php artisan migrate
+```
+
+Tanpa `php artisan migrate`, halaman yang memakai kolom baru akan galat, misalnya Forum B2B. Cadangkan database lebih dulu jika isinya penting.
 
 ## Akun contoh
 
@@ -60,5 +73,9 @@ Tunggu satu proses tes selesai sebelum menjalankan yang lain. Alasannya ada di C
 | [Panduan pengguna](docs/PANDUAN-PENGGUNA.pdf) | Panduan Masyarakat, Alumni, dan Admin |
 | [Blackbox testing](docs/pengujian/BLACKBOX.md) | Skenario, hasil, keamanan, dan kinerja |
 | [Formulir UAT](docs/pengujian/UAT.md) | Lembar uji bersama pengguna, belum diisi |
+| [Kesesuaian dengan SRS](docs/pengujian/KESESUAIAN-SRS.md) | Setiap butir SRS dibandingkan dengan aplikasi |
+| [Persiapan UAT](docs/pengujian/PERSIAPAN-UAT.md) | Cara menyiapkan lingkungan uji pengguna |
 | [Usulan revisi SRS](docs/REVISI-SRS.md) | Perbedaan SRS dengan aplikasi, dan keterbatasannya |
+| [Riwayat revisi SRS](docs/RIWAYAT-REVISI-SRS.md) | Isi halaman Riwayat Revisi, siap disalin ke SRS |
+| [Pertanyaan untuk dosen](docs/PERTANYAAN-DOSEN.md) | Hal yang menunggu persetujuan |
 | [Catatan teknis](CATATAN.md) | Setelan, cara kerja, dan daftar periksa sebelum hosting |

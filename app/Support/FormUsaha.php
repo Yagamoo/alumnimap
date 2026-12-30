@@ -58,7 +58,7 @@ class FormUsaha
             }
         }
         foreach ((array) $r->file('galeri') as $f) {
-            if ($galeri->count() < 4) {
+            if ($galeri->count() < Business::MAKS_GALERI) {
                 $galeri->push($f->store('usaha/galeri', 'public'));
             }
         }

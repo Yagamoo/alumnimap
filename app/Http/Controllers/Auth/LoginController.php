@@ -38,6 +38,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('info', 'Anda telah keluar dari AlumniMap.');
+        return redirect()->route('peta')->with('info', 'Anda telah keluar dari AlumniMap.');
     }
 }

@@ -6,8 +6,8 @@
     <p class="text-sm text-slate-500">Rekam jejak tindakan admin dan pencairan dana oleh penjual.</p>
 </div>
 <form method="GET" class="mb-4 flex flex-wrap gap-2">
-    <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari keterangan…" class="min-w-52 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
-    <select name="aksi" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+    <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari keterangan" placeholder="Cari keterangan…" class="min-w-52 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
+    <select name="aksi" aria-label="Jenis aksi" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
         <option value="">Semua aksi</option>
         @foreach ($aksiList as $k => $m)<option value="{{ $k }}" @selected(request('aksi') === $k)>{{ $m[0] }}</option>@endforeach
     </select>
@@ -23,10 +23,10 @@
                 <td class="px-4 py-3">{{ $l->user?->display_name ?? 'Sistem' }}</td>
                 <td class="px-4 py-3 font-semibold text-slate-800">{{ $l->meta()[0] }}</td>
                 <td class="px-4 py-3 text-slate-600">{{ $l->keterangan }}</td>
-                <td class="px-4 py-3 font-mono text-xs text-slate-400">{{ $l->ip_address }}</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ $l->ip_address }}</td>
             </tr>
         @empty
-            <tr><td colspan="5" class="p-8 text-center text-slate-400">Belum ada catatan.</td></tr>
+            <tr><td colspan="5" class="p-8 text-left text-slate-500 sm:text-center">Belum ada catatan.</td></tr>
         @endforelse
         </tbody>
     </table>

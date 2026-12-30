@@ -53,7 +53,7 @@
     <h2>7. Ulasan dan laporan</h2>
     <ul>
         <li>Setiap akun hanya bisa memberi satu ulasan untuk satu usaha, dan bisa mengubahnya. Pemilik tidak bisa mengulas usahanya sendiri.</li>
-        <li>Ulasan tidak boleh memuat tautan atau kata kasar.</li>
+        <li>Ulasan tidak boleh memuat tautan atau kata kasar. Admin bisa menghapus ulasan yang melanggar, dan penulisnya mendapat notifikasi beserta alasannya.</li>
         <li>Pengguna yang sudah masuk bisa melaporkan usaha. Admin meninjau laporan dan menentukan tindakannya.</li>
     </ul>
 

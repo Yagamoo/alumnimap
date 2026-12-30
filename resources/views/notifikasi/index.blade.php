@@ -12,9 +12,9 @@
         @forelse ($notifikasi as $n)
             <li><a href="{{ route('notifikasi.buka', $n) }}" @class(['block rounded-2xl border p-4 transition hover:border-purple-300', 'border-purple-200 bg-purple-50' => ! $n->dibaca_at, 'border-slate-200 bg-white' => $n->dibaca_at])>
                 <span class="flex items-start justify-between gap-3"><span class="text-sm font-bold text-slate-900">{{ $n->judul }}@unless ($n->dibaca_at)<span class="sr-only"> (belum dibaca)</span>@endunless</span><span class="shrink-0 text-xs text-slate-500">{{ $n->created_at->diffForHumans() }}</span></span>
-                <span class="mt-1 block break-words text-sm text-slate-600">{{ $n->pesan }}</span></a></li>
+                <span class="mt-1 block whitespace-pre-line break-words text-sm text-slate-600">{{ $n->pesan }}</span></a></li>
         @empty
-            <li class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">Belum ada notifikasi.</li>
+            <li class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Belum ada notifikasi.</li>
         @endforelse
     </ul>
     <div class="mt-4">{{ $notifikasi->links() }}</div>

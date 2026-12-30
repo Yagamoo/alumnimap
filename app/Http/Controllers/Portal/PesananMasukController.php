@@ -42,7 +42,7 @@ class PesananMasukController extends Controller
         $this->izinkan($request, $order);
 
         return view('portal.pesanan.show', [
-            'pesanan' => $order->load(['items', 'business', 'promoVoucher', 'masalah' => fn ($q) => $q->orderBy('id')]),
+            'pesanan' => $order->load(['items.product.business.alumniProfile.user', 'business', 'promoVoucher', 'masalah' => fn ($q) => $q->orderBy('id')]),
             'tertahan' => AlurPesanan::alasanTertahan($order),
             'berikutnya' => AlurPesanan::berikutnya($order),
         ]);

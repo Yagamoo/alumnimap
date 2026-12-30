@@ -129,11 +129,11 @@ class NotifikasiTest extends TestCase
         $this->actingAs($this->pembeli)->get(route('notifikasi.buka', $n))->assertForbidden();
 
         $this->actingAs($this->penjual);
-        $this->get(route('home'))->assertSee('data-notifikasi="1"', false);
+        $this->get(route('beranda'))->assertSee('data-notifikasi="1"', false);
         $this->get(route('portal.dashboard'))->assertSee('data-notifikasi="1"', false);
         $this->get(route('notifikasi.index'))->assertOk()->assertSee('Pesanan baru');
         $this->get(route('notifikasi.buka', $n))->assertRedirect(route('portal.pesanan.show', $this->pesanan));
-        $this->get(route('home'))->assertSee('data-notifikasi="0"', false);
+        $this->get(route('beranda'))->assertSee('data-notifikasi="0"', false);
 
         $n->update(['dibaca_at' => null]);
         $this->post(route('notifikasi.baca-semua'));

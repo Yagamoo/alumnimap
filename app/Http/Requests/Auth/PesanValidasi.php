@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use App\Rules\EmailLengkap;
 
 /** Pesan validasi berbahasa Indonesia yang dipakai bersama form auth. */
 trait PesanValidasi
@@ -29,6 +30,12 @@ trait PesanValidasi
         $email = $this->input('email');
 
         return is_string($email) ? strtolower(trim($email)) : '';
+    }
+
+    /** SRS 6.1.a.1: domain harus lengkap, seperti nama@domain.com. */
+    protected function aturanEmail(): array
+    {
+        return ['bail', 'required', new EmailLengkap, 'max:255'];
     }
 
     /** Aturan kata sandi: 8-64 karakter, huruf besar, huruf kecil, angka, karakter khusus. */

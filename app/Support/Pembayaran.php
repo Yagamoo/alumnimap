@@ -292,7 +292,7 @@ class Pembayaran
 
         $order->update(['status_pembayaran' => 'settlement', 'status_pesanan' => 'baru', 'dibatalkan_at' => null]);
         PromoVoucher::whereKey($order->voucher_id)->increment('jumlah_terpakai');
-        Pemberitahuan::penjual($order, "lunas:{$order->id}", 'Pesanan baru', "Pesanan {$order->order_number} sudah dibayar dan menunggu diproses.");
+        Pemberitahuan::penjual($order, "lunas:{$order->id}", 'Pesanan baru', $order->pesanLunasUntukPenjual());
     }
 
     /** Transaksi yang tadinya lunas berubah: ditolak, dibatalkan, atau dikembalikan. */

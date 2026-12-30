@@ -156,9 +156,9 @@ class KeranjangTest extends TestCase
         $this->tambah($this->produk, ['jumlah' => 3]);
         $this->tambah($this->buatProduk($this->usaha), ['jumlah' => 4]);
 
-        $this->get(route('home'))->assertSee('data-jumlah-keranjang="7"', false);
+        $this->get(route('beranda'))->assertSee('data-jumlah-keranjang="7"', false);
         auth()->logout();
-        $this->get(route('home'))->assertDontSee('data-jumlah-keranjang', false);
+        $this->get(route('beranda'))->assertDontSee('data-jumlah-keranjang', false);
     }
 
     // ------------------------------------------------------------ Barang bermasalah

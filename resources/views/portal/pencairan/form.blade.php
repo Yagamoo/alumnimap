@@ -8,7 +8,7 @@
     ];
 @endphp
 <form method="POST" action="{{ route('portal.pencairan.store', $usaha) }}" class="mt-4 rounded-2xl border border-slate-200 bg-white p-5"
-      x-data="{ ...@js($awal), rp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID') } }"
+      x-data="formPencairan(@js($awal))"
       @submit="if (langkah === 1) { $event.preventDefault(); langkah = 2; $nextTick(() => $refs.sandi.focus()) }">
     @csrf
     <h2 class="text-lg font-bold text-slate-900">Ajukan pencairan</h2>
@@ -17,14 +17,16 @@
             @unless ($errors->has('nomor_rekening'))<p class="mt-1">Demi keamanan, nomor rekening baru dan kata sandi harus diisi lagi.</p>@endunless</div>
     @endif
 
+    {{-- Tanpa JavaScript tidak ada ringkasan, jadi kata sandi dan tombol kirim langsung ditampilkan. --}}
+    <noscript><style>#langkah-kirim { display: block !important; } .perlu-js { display: none !important; }</style></noscript>
     <div x-show="langkah === 1" class="mt-4 space-y-4">
         <div>
             <label for="jumlah" class="{{ $label }}">Jumlah (Rp)</label>
             <div class="flex gap-2">
-                <input id="jumlah" name="jumlah" x-model="jumlah" inputmode="numeric" pattern="[0-9]+" title="Angka saja, tanpa titik" required autocomplete="off" class="{{ $kelas }} min-w-0">
-                <button type="button" @click="jumlah = '{{ $saldo->tersedia }}'" class="mt-1 shrink-0 rounded-xl border border-purple-300 px-4 text-sm font-semibold text-purple-900">Tarik Semua</button>
+                <input id="jumlah" name="jumlah" value="{{ $awal['jumlah'] }}" x-model="jumlah" x-uang="{ min: 1, max: 99999999999 }" required inputmode="numeric" pattern="[0-9]*" title="Angka saja, tanpa titik" autocomplete="off" class="{{ $kelas }} min-w-0">
+                <button type="button" @click="jumlah = '{{ number_format($saldo->tersedia, 0, ',', '.') }}'" class="perlu-js mt-1 shrink-0 rounded-xl border border-purple-300 px-4 text-sm font-semibold text-purple-900">Tarik Semua</button>
             </div>
-            <p class="mt-1 text-xs text-slate-500"><span x-text="rp(jumlah)" class="font-semibold text-slate-700"></span> dari saldo {{ $R($saldo->tersedia) }}. Minimal {{ $R(config('pencairan.minimal')) }}, kecuali menarik semua.</p>
+            <p class="mt-1 text-xs text-slate-500"><span class="perlu-js"><span x-text="rp(jumlah)" class="font-semibold text-slate-700"></span> dari saldo</span> {{ $R($saldo->tersedia) }} tersedia. Minimal {{ $R(config('pencairan.minimal')) }}, kecuali menarik semua.</p>
         </div>
 
         @if ($terakhir)
@@ -49,11 +51,11 @@
             <div><label for="nama_pemilik" class="{{ $label }}">Nama pemilik rekening</label>
                 <input id="nama_pemilik" name="nama_pemilik" x-model="nama" required maxlength="150" autocomplete="off" class="{{ $kelas }}"></div>
         </fieldset>
-        <button class="w-full rounded-full bg-purple-900 px-6 py-3 text-sm font-bold text-white sm:w-auto">Periksa Ringkasan</button>
+        <button class="perlu-js w-full rounded-full bg-purple-900 px-6 py-3 text-sm font-bold text-white sm:w-auto">Periksa Ringkasan</button>
     </div>
 
-    <div x-show="langkah === 2" x-cloak class="mt-4 space-y-4">
-        <dl class="space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
+    <div id="langkah-kirim" x-show="langkah === 2" x-cloak class="mt-4 space-y-4">
+        <dl class="perlu-js space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
             <div class="flex flex-wrap justify-between gap-x-4"><dt class="text-slate-500">Jumlah</dt><dd class="font-bold text-slate-900" x-text="rp(jumlah)"></dd></div>
             <div class="flex flex-wrap justify-between gap-x-4"><dt class="text-slate-500">Bank</dt><dd class="min-w-0 break-words font-semibold text-slate-900" x-text="lama ? @js($terakhir?->nama_bank) : (bank === 'Lainnya' ? bankLain : bank)"></dd></div>
             <div class="flex flex-wrap justify-between gap-x-4"><dt class="text-slate-500">Nomor rekening</dt><dd class="min-w-0 break-all font-semibold text-slate-900" x-text="lama ? @js($terakhir?->nomorSamar()) : nomor"></dd></div>
@@ -63,7 +65,7 @@
         <div><label for="password" class="{{ $label }}">Kata sandi akun Anda</label>
             <input id="password" name="password" type="password" x-ref="sandi" :required="langkah === 2" autocomplete="current-password" class="{{ $kelas }}"></div>
         <div class="flex flex-wrap gap-2">
-            <button type="button" @click="langkah = 1" class="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold">Ubah</button>
+            <button type="button" @click="langkah = 1" class="perlu-js rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold">Ubah</button>
             <button class="rounded-full bg-purple-900 px-6 py-3 text-sm font-bold text-white">Kirim Pengajuan</button></div>
     </div>
 </form>
