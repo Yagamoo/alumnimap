@@ -61,7 +61,8 @@ class LandingController extends Controller
             ])
             ->filter(fn ($p) => $p['y'] >= 24 && $p['y'] <= 62)
             ->reduce(function ($pin, $p) {
-                $kosong = collect([...$pin, ['x' => 50, 'y' => 48]])->every(fn ($q) => abs($q['x'] - $p['x']) >= 23 || abs($q['y'] - $p['y']) >= 20);
+                // Lebar label sekitar 20% kartu, dan label kampus sedikit lebih sempit.
+                $kosong = collect([...$pin, ['x' => 50, 'y' => 48, 'jarak' => 18]])->every(fn ($q) => abs($q['x'] - $p['x']) >= ($q['jarak'] ?? 21) || abs($q['y'] - $p['y']) >= 20);
 
                 return $kosong && $pin->count() < 4 ? $pin->push($p) : $pin;
             }, collect())

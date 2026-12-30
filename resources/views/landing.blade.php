@@ -115,7 +115,7 @@
                                   style="border-color: {{ $warna }}; color: {{ $warna }}">
                                 <x-icon :name="$p['usaha']->category->ikon()" class="size-4" />
                             </span>
-                            <span class="absolute left-1/2 top-full mt-1.5 hidden -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow sm:inline-flex">
+                            <span class="absolute left-1/2 top-full mt-1.5 hidden -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow lg:inline-flex">
                                 <span class="size-1.5 rounded-full" style="background: {{ $warna }}"></span>
                                 {{ $p['usaha']->nama_usaha }} • {{ number_format($p['usaha']->jarakDariKampus(), 1, ',', '.') }} km
                             </span>
@@ -133,8 +133,8 @@
                                 </span>
                             @endif
                             <div class="min-w-0 flex-1">
-                                <p class="flex items-center gap-1 truncate text-sm font-bold text-slate-900">
-                                    {{ $sorot->nama_usaha }} <x-icon name="badge-check" class="size-4 shrink-0 text-emerald-600" />
+                                <p class="flex items-center gap-1 text-sm font-bold text-slate-900">
+                                    <span class="truncate">{{ $sorot->nama_usaha }}</span> <x-icon name="badge-check" class="size-4 shrink-0 text-emerald-600" />
                                 </p>
                                 <p class="truncate text-[11px] text-slate-500">
                                     {{ $sorot->alumniProfile->nama_lengkap }} ({{ $sorot->alumniProfile->badge }}) • {{ $sorot->kecamatan }}

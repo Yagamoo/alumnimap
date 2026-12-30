@@ -67,11 +67,10 @@ class PemeriksaanTampilanTest extends TestCase
         }
         $pin = $this->get('/beranda')->assertOk()->viewData('pin');
         $this->assertNotEmpty($pin);
-        $semua = [...$pin, ['x' => 50, 'y' => 48]]; // termasuk penanda kampus
-
-        foreach ($semua as $i => $a) {
-            foreach (array_slice($semua, $i + 1) as $b) {
-                $this->assertTrue(abs($a['x'] - $b['x']) >= 23 || abs($a['y'] - $b['y']) >= 20);
+        foreach ($pin as $i => $a) {
+            $this->assertTrue(abs($a['x'] - 50) >= 18 || abs($a['y'] - 48) >= 20); // penanda kampus
+            foreach (array_slice($pin, $i + 1) as $b) {
+                $this->assertTrue(abs($a['x'] - $b['x']) >= 21 || abs($a['y'] - $b['y']) >= 20);
             }
         }
         $this->assertTrue(collect($pin)->every(fn ($p) => $p['y'] <= 62)); // tidak di balik kartu usaha
