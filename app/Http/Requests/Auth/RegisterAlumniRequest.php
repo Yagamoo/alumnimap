@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Support\Phone;
+use App\Http\Requests\MengubahNomor;
+use App\Rules\NomorWhatsapp;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterAlumniRequest extends FormRequest
 {
-    use PesanValidasi;
+    use MengubahNomor, PesanValidasi;
 
     public function authorize(): bool
     {
@@ -17,7 +18,7 @@ class RegisterAlumniRequest extends FormRequest
 
     /**
      * Dropdown "S1 - Informatika (Fakultas Ilmu Komputer)" mengirim "S1|Informatika",
-     * lalu dipecah menjadi jenjang dan prodi. No. WA dinormalisasi ke 62xxx.
+     * lalu dipecah menjadi jenjang dan prodi.
      */
     protected function prepareForValidation(): void
     {
@@ -26,10 +27,14 @@ class RegisterAlumniRequest extends FormRequest
         $this->merge([
             'jenjang' => $jenjang ?: null,
             'prodi' => $prodi ?: null,
-            'no_wa' => Phone::normalize($this->input('no_wa')),
-            'email' => strtolower(trim((string) $this->input('email'))),
+            'email' => $this->emailRapi(),
             'nim' => trim((string) $this->input('nim')),
         ]);
+    }
+
+    protected function kolomNomor(): string
+    {
+        return 'no_wa';
     }
 
     public function rules(): array
@@ -37,9 +42,9 @@ class RegisterAlumniRequest extends FormRequest
         $tahunIni = (int) date('Y');
 
         return [
-            'nama_lengkap' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'no_wa' => ['required', 'regex:/^62\d{8,13}$/'],
+            'nama_lengkap' => $this->aturanNama(),
+            'email' => [...$this->aturanEmail(), 'unique:users,email'],
+            'no_wa' => ['required', new NomorWhatsapp],
             'password' => $this->aturanPassword(),
 
             'nim' => ['required', 'string', 'max:20', 'regex:/^\d{2}\.\d{2}\.\d{4}$/', 'unique:alumni_profiles,nim'],
@@ -53,7 +58,7 @@ class RegisterAlumniRequest extends FormRequest
             'tahun_masuk' => ['required', 'integer', 'between:1994,'.$tahunIni],
             'tahun_lulus' => ['required', 'integer', 'gte:tahun_masuk', 'max:'.$tahunIni],
 
-            'ijazah' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'ijazah' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
             'setuju' => ['accepted'],
         ];
     }
@@ -61,16 +66,16 @@ class RegisterAlumniRequest extends FormRequest
     public function messages(): array
     {
         return array_merge($this->pesanUmum(), [
-            'no_wa.regex' => 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.',
+            'nama_lengkap.regex' => $this->pesanNama(),
             'nim.regex' => 'Format NIM harus seperti 17.11.1402.',
-            'nim.unique' => 'NIM ini sudah terdaftar. Silakan masuk.',
-            'email.unique' => 'Email ini sudah terdaftar. Silakan masuk.',
+            'nim.unique' => $this->pesanNimTerpakai(),
+            'email.unique' => $this->pesanEmailTerpakai(),
             'tahun_masuk.between' => 'Tahun masuk tidak valid.',
             'tahun_lulus.gte' => 'Tahun lulus tidak boleh sebelum tahun masuk.',
             'tahun_lulus.max' => 'Tahun lulus tidak boleh melebihi tahun ini.',
             'ijazah.required' => 'Berkas ijazah/SKL wajib diunggah.',
             'ijazah.mimes' => 'Berkas harus berformat PDF, JPG, atau PNG.',
-            'ijazah.max' => 'Ukuran berkas maksimal 5 MB.',
+            'ijazah.max' => 'Ukuran berkas maksimal 2 MB.',
         ]);
     }
 

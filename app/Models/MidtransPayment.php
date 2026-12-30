@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Table('midtrans_payments')]
 #[Fillable([
     'order_id',
+    'midtrans_order_id',
     'snap_token',
     'transaction_id',
     'payment_type',

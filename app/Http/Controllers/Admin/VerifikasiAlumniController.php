@@ -5,22 +5,24 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AlumniProfile;
 use App\Models\AuditLog;
+use App\Support\BerkasPrivat;
 use App\Support\Whatsapp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class VerifikasiAlumniController extends Controller
 {
     private const TAB = ['menunggu' => 'pending', 'terverifikasi' => 'approved', 'ditolak' => 'rejected'];
 
+    private const BUKAN_PENDING = 'Hanya alumni yang menunggu verifikasi yang dapat disetujui atau ditolak.';
+
     public function index(Request $request): View
     {
         $tab = array_key_exists($request->query('tab'), self::TAB) || $request->query('tab') === 'semua' ? $request->query('tab') : 'menunggu';
 
-        $query = AlumniProfile::with('user')
+        $query = AlumniProfile::akunAda()->with('user')
             ->when(isset(self::TAB[$tab]), fn ($q) => $q->where('status_verifikasi', self::TAB[$tab]))
             ->when($request->query('q'), fn ($q, $kata) => $q->where(fn ($w) => $w
                 ->where('nama_lengkap', 'like', "%{$kata}%")->orWhere('nim', 'like', "%{$kata}%")))
@@ -32,12 +34,12 @@ class VerifikasiAlumniController extends Controller
         $daftar = $query->paginate(8)->withQueryString();
 
         $terpilih = $request->query('pilih')
-            ? AlumniProfile::with(['user', 'verifier.alumniProfile'])->find($request->query('pilih'))
+            ? AlumniProfile::akunAda()->with(['user', 'verifier.alumniProfile'])->find($request->query('pilih'))
             : null;
         $terpilih ??= $daftar->first()?->load(['user', 'verifier.alumniProfile']);
 
         $hitung = ['menunggu' => 0, 'terverifikasi' => 0, 'ditolak' => 0];
-        foreach (AlumniProfile::select('status_verifikasi', DB::raw('count(*) as n'))->groupBy('status_verifikasi')->pluck('n', 'status_verifikasi') as $st => $n) {
+        foreach (AlumniProfile::akunAda()->select('status_verifikasi', DB::raw('count(*) as n'))->groupBy('status_verifikasi')->pluck('n', 'status_verifikasi') as $st => $n) {
             $kunci = array_search($st, self::TAB, true);
             if ($kunci) {
                 $hitung[$kunci] = $n;
@@ -50,7 +52,7 @@ class VerifikasiAlumniController extends Controller
             'daftar' => $daftar,
             'terpilih' => $terpilih,
             'hitung' => $hitung,
-            'tahunLulus' => AlumniProfile::whereNotNull('tahun_lulus')->distinct()->orderByDesc('tahun_lulus')->pluck('tahun_lulus'),
+            'tahunLulus' => AlumniProfile::akunAda()->whereNotNull('tahun_lulus')->distinct()->orderByDesc('tahun_lulus')->pluck('tahun_lulus'),
         ]);
     }
 
@@ -59,12 +61,15 @@ class VerifikasiAlumniController extends Controller
     {
         abort_unless($profile->ijazahAda(), 404, 'Berkas ijazah tidak ditemukan di penyimpanan.');
 
-        return Storage::disk('local')->response($profile->file_ijazah);
+        return BerkasPrivat::tampilkan($profile->file_ijazah);
     }
 
     public function setujui(Request $request, AlumniProfile $profile): RedirectResponse
     {
         $data = $request->validate(['catatan_internal' => ['nullable', 'string', 'max:1000']]);
+        if ($profile->status_verifikasi !== 'pending' || ! $profile->user) {
+            return back()->with('error', self::BUKAN_PENDING);
+        }
         $this->setujuiSatu($profile, $data['catatan_internal'] ?? null);
 
         return back()->with('success', "Alumni {$profile->nama_lengkap} disetujui.");
@@ -77,6 +82,9 @@ class VerifikasiAlumniController extends Controller
             'catatan_internal' => ['nullable', 'string', 'max:1000'],
         ], ['alasan_penolakan.required' => 'Alasan penolakan wajib diisi.', 'alasan_penolakan.min' => 'Alasan penolakan minimal 5 karakter.']);
 
+        if ($profile->status_verifikasi !== 'pending' || ! $profile->user) {
+            return back()->with('error', self::BUKAN_PENDING);
+        }
         $this->tolakSatu($profile, $data['alasan_penolakan'], $data['catatan_internal'] ?? null);
 
         return back()->with('success', "Alumni {$profile->nama_lengkap} ditolak.");
@@ -91,7 +99,7 @@ class VerifikasiAlumniController extends Controller
             'alasan_penolakan' => ['required_if:aksi,tolak', 'nullable', 'string', 'min:5', 'max:500'],
         ], ['ids.required' => 'Pilih minimal satu alumni.', 'alasan_penolakan.required_if' => 'Alasan penolakan wajib diisi.']);
 
-        $profil = AlumniProfile::whereIn('id', $data['ids'])->where('status_verifikasi', 'pending')->get();
+        $profil = AlumniProfile::akunAda()->whereIn('id', $data['ids'])->where('status_verifikasi', 'pending')->get();
         foreach ($profil as $p) {
             $data['aksi'] === 'setujui' ? $this->setujuiSatu($p) : $this->tolakSatu($p, $data['alasan_penolakan']);
         }
@@ -107,7 +115,11 @@ class VerifikasiAlumniController extends Controller
                 'verified_at' => now(), 'verified_by' => auth()->id(),
                 'catatan_internal' => $catatan ?? $p->catatan_internal,
             ]);
-            $p->user->update(['status_verifikasi' => 'approved', 'status_akun' => 'active']);
+            // Persetujuan ijazah tidak mencabut suspend akun.
+            $p->user->update([
+                'status_verifikasi' => 'approved',
+                'status_akun' => $p->user->isSuspended() ? 'suspended' : 'active',
+            ]);
             AuditLog::catat('alumni.setujui', $p, "Menyetujui alumni {$p->nama_lengkap} (NIM {$p->nim})");
         });
         Whatsapp::alumniDisetujui($p->nama_lengkap, $p->no_wa);

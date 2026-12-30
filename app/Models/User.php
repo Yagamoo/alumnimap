@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -17,7 +18,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     protected function casts(): array
     {
@@ -54,13 +55,19 @@ class User extends Authenticatable
             && $this->alumniProfile?->status_verifikasi === 'approved';
     }
 
+    /** Keranjang dan checkout hanya untuk masyarakat dan alumni. */
+    public function bisaBelanja(): bool
+    {
+        return in_array($this->role, ['masyarakat', 'alumni'], true);
+    }
+
     /** Halaman utama setelah login, sesuai peran. */
     public function dashboardUrl(): string
     {
         return match ($this->role) {
             'admin' => route('admin.dashboard'),
             'alumni' => route('portal.dashboard'),
-            default => route('home'),
+            default => route('peta'),
         };
     }
 
@@ -70,9 +77,38 @@ class User extends Authenticatable
         return $this->alumniProfile?->no_wa ?? $this->masyarakat?->no_telp;
     }
 
-    public function masyarakat(): HasOne { return $this->hasOne(Masyarakat::class); }
-    public function alumniProfile(): HasOne { return $this->hasOne(AlumniProfile::class); }
-    public function orders(): HasMany { return $this->hasMany(Order::class); }
-    public function reviews(): HasMany { return $this->hasMany(Review::class); }
-    public function businessReports(): HasMany { return $this->hasMany(BusinessReport::class); }
+    public function masyarakat(): HasOne
+    {
+        return $this->hasOne(Masyarakat::class);
+    }
+
+    public function alumniProfile(): HasOne
+    {
+        return $this->hasOne(AlumniProfile::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(Notifikasi::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function businessReports(): HasMany
+    {
+        return $this->hasMany(BusinessReport::class);
+    }
 }

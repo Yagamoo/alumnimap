@@ -11,5 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['business_id', 'jenis_interaksi'])]
 class BusinessAnalytic extends Model
 {
-    public function business(): BelongsTo { return $this->belongsTo(Business::class, 'business_id'); }
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class, 'business_id');
+    }
 }

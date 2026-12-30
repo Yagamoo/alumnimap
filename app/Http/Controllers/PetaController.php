@@ -16,7 +16,8 @@ class PetaController extends Controller
         return view('peta.index', [
             'klaster' => BusinessCategory::orderBy('nama_kategori')->get(),
             'provinsi' => Business::approved()->whereNotNull('provinsi')->distinct()->orderBy('provinsi')->pluck('provinsi'),
-            'awal' => $request->only(['q', 'klaster', 'provinsi']),
+            'ikon' => $this->ikonKlaster(),
+            'awal' => array_filter($request->only(['q', 'klaster', 'provinsi']), 'is_string'),
         ]);
     }
 
@@ -76,24 +77,28 @@ class PetaController extends Controller
             'nama' => $b->nama_usaha,
             'klaster' => $b->category?->nama_kategori,
             'warna' => $b->category?->warna() ?? '#581C87',
+            'ikon' => $b->category?->ikon() ?? 'store',
             'lat' => (float) $b->latitude,
             'lng' => (float) $b->longitude,
             'kota' => $b->kota_kabupaten,
-            'alamat' => $b->alamat_lengkap,
             'rating' => $b->reviews_count ? round((float) $b->reviews_avg_rating, 1) : null,
             'ulasan' => (int) $b->reviews_count,
             'jarak' => $b->jarak,
-            'jarak_kampus' => $b->jarakDariKampus(),
             'cover' => $b->coverUrl(),
             'logo' => $b->logoUrl(),
             'url' => $b->url(),
             'rute' => $b->getDirectionsLink(),
             'unggulan' => (bool) $b->is_featured,
-            'buka' => $b->statusBuka(),
-            'tags' => array_slice($b->tags ?? [], 0, 3),
         ]);
 
         return response()->json(['data' => $data, 'total' => $data->count()]);
+    }
+
+    /** @return array<string, string> nama ikon => markup SVG dari komponen x-icon */
+    private function ikonKlaster(): array
+    {
+        return BusinessCategory::all()->push(new BusinessCategory)
+            ->mapWithKeys(fn (BusinessCategory $k) => [$k->ikon() => $k->ikonSvg()])->all();
     }
 
     /** Kueri dasar + filter teks/klaster/provinsi/unggulan (dipakai peta dan direktori). */
@@ -109,6 +114,8 @@ class PetaController extends Controller
                     ->orWhere('deskripsi', 'like', "%{$kata}%")
                     ->orWhere('kota_kabupaten', 'like', "%{$kata}%")
                     ->orWhere(DB::raw('CAST(tags AS CHAR)'), 'like', "%{$kata}%")
+                    // whereHas memakai EXISTS, jadi usaha dengan beberapa produk cocok tetap muncul satu kali.
+                    ->orWhereHas('products', fn ($p) => $p->aktif()->where('nama_produk', 'like', "%{$kata}%"))
                     ->orWhereHas('category', fn ($c) => $c->where('nama_kategori', 'like', "%{$kata}%")));
             })
             ->when($request->query('klaster'), fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))

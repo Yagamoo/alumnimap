@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterAlumniRequest;
 use App\Models\User;
+use App\Support\BerkasPrivat;
 use App\Support\Statistik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -22,8 +23,8 @@ class RegisterAlumniController extends Controller
 
     public function store(RegisterAlumniRequest $request): RedirectResponse
     {
-        // Disk "local" = storage/app/private (tidak bisa diakses publik).
-        $path = $request->file('ijazah')->store('ijazah', 'local');
+        // Disimpan terenkripsi di storage/app/private (tidak bisa diakses publik).
+        $path = BerkasPrivat::simpan($request->file('ijazah'), 'ijazah');
 
         try {
             $user = DB::transaction(function () use ($request, $path) {
@@ -43,7 +44,7 @@ class RegisterAlumniController extends Controller
                     'tahun_masuk' => $request->tahun_masuk,
                     'tahun_lulus' => $request->tahun_lulus,
                     'file_ijazah' => $path,
-                    'no_wa' => $request->no_wa,
+                    'no_wa' => $request->validated('no_wa'),
                     'status_verifikasi' => 'pending',
                     'agreed_at' => now(),
                 ]);
@@ -58,9 +59,9 @@ class RegisterAlumniController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('home')->with(
+        return redirect()->route('peta')->with(
             'success',
-            'Pendaftaran terkirim. Tim DAK AMIKOM akan memverifikasi ijazah Anda maksimal 1x24 jam kerja.'
+            'Pendaftaran terkirim. Admin DAK akan memeriksa berkas Anda.'
         );
     }
 }

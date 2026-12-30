@@ -11,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['product_id', 'foto_produk'])]
 class FotoProduct extends Model
 {
+    public function url(): ?string
+    {
+        return Business::urlFile($this->foto_produk);
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'product_id');

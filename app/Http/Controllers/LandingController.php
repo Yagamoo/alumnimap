@@ -37,13 +37,15 @@ class LandingController extends Controller
             'kategori' => $kategori,
             'unggulan' => $unggulan,
             'provinsi' => $provinsi,
+            'tagUsaha' => $unggulan->flatMap(fn ($b) => collect($b->tags)->take(1)->map(fn ($t) => [$t, $b->category->warna()]))->unique(0)->take(4),
             'pin' => $this->pinPeta($unggulan),
         ]);
     }
 
     /**
      * Posisi pin (persen) di preview peta, diproyeksikan dari lat/lng relatif ke kampus.
-     * Hanya visual: usaha yang terlalu jauh dari kampus tidak ditampilkan.
+     * Hanya visual: usaha yang terlalu jauh, atau yang pinnya akan menumpuk label kampus,
+     * kartu di bawah, atau pin lain, tidak ditampilkan.
      */
     private function pinPeta($usaha): array
     {
@@ -52,13 +54,18 @@ class LandingController extends Controller
 
         return $usaha
             ->filter(fn ($b) => abs($b->latitude - $kampus['lat']) < 0.05 && abs($b->longitude - $kampus['lng']) < 0.05)
-            ->take(4)
             ->map(fn ($b) => [
                 'usaha' => $b,
-                'x' => max(10, min(90, 50 + ((float) $b->longitude - $kampus['lng']) * $skala)),
-                'y' => max(12, min(80, 45 - ((float) $b->latitude - $kampus['lat']) * $skala)),
+                'x' => max(12, min(88, 50 + ((float) $b->longitude - $kampus['lng']) * $skala)),
+                'y' => 45 - ((float) $b->latitude - $kampus['lat']) * $skala,
             ])
-            ->values()
+            ->filter(fn ($p) => $p['y'] >= 24 && $p['y'] <= 62)
+            ->reduce(function ($pin, $p) {
+                // Lebar label sekitar 20% kartu, dan label kampus sedikit lebih sempit.
+                $kosong = collect([...$pin, ['x' => 50, 'y' => 48, 'jarak' => 18]])->every(fn ($q) => abs($q['x'] - $p['x']) >= ($q['jarak'] ?? 21) || abs($q['y'] - $p['y']) >= 20);
+
+                return $kosong && $pin->count() < 4 ? $pin->push($p) : $pin;
+            }, collect())
             ->all();
     }
 }

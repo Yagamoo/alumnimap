@@ -27,32 +27,8 @@ return [
 
     // Warna klaster (berdasarkan slug)
     'warna_klaster' => [
-        'teknologi-it' => '#2563EB', 'kuliner-kafe' => '#D97706', 'industri-kreatif-media' => '#DB2777',
-        'konsultan-bisnis' => '#4F46E5', 'ritel-percetakan' => '#059669', 'pendidikan-pelatihan' => '#7C3AED',
-    ],
-
-    // Ikon klaster (nama ikon di resources/views/components/icon.blade.php)
-    'ikon_klaster' => [
-        'teknologi-it' => 'terminal', 'kuliner-kafe' => 'coffee', 'industri-kreatif-media' => 'clapperboard',
-        'konsultan-bisnis' => 'briefcase', 'ritel-percetakan' => 'shopping-bag', 'pendidikan-pelatihan' => 'graduation-cap',
-    ],
-
-    // Tag pencarian populer di hero landing: [label, warna]
-    'tag_populer' => [
-        ['#SoftwareHouse', '#2563EB'], ['#KopiJogja', '#D97706'],
-        ['#AnimasiAmikom', '#DB2777'], ['#CreativeAgency', '#059669'],
-    ],
-
-    // Angka statis (belum ada sumber data di DB)
-    'statistik' => ['nilai_sinergi' => '14,2', 'kepuasan' => '98,4'],
-
-    'testimoni' => [
-        ['nama' => 'Raden Arya, S.Kom', 'peran' => 'CEO PT Arkana Solusi • Alumni \'14', 'inisial' => 'RA',
-         'isi' => 'Berkat direktori AlumniMap, agensi kami mendapat vendor animasi 3D sesama alumni yang profesional dan berhasil mengerjakan proyek BUMN senilai 400 juta.'],
-        ['nama' => 'Dian Nugraha', 'peran' => 'Owner Titik Temu Roastery • Alumni \'19', 'inisial' => 'DN',
-         'isi' => 'Warung kopi saya di Seturan mengalami kenaikan kunjungan hingga 65% setelah terverifikasi di peta AlumniMap. Mahasiswa dan rekan alumni menjadikannya meeting point resmi.'],
-        ['nama' => 'Tania Wulandari', 'peran' => 'Procurement, Media Solusi • Alumni \'17', 'inisial' => 'TW',
-         'isi' => 'Fitur Forum Kemitraan B2B mempermudah pengadaan perlengkapan kantor. Semua transaksi tervalidasi aman dan langsung memberdayakan rekan alumnus.'],
+        'teknologi-it' => '#2563EB', 'kuliner-kafe' => '#B45309', 'industri-kreatif-media' => '#DB2777',
+        'konsultan-bisnis' => '#4F46E5', 'ritel-percetakan' => '#047857', 'pendidikan-pelatihan' => '#7C3AED',
     ],
 
     // ===== Sprint 2 =====
@@ -85,6 +61,12 @@ return [
         'alamat_fiktif' => 'Alamat fiktif',
         'konten_melanggar' => 'Konten melanggar syarat',
         'lainnya' => 'Lainnya',
+    ],
+
+    // Kata yang tidak boleh ada di komentar ulasan dan postingan forum. Dicocokkan sebagai kata utuh, tanpa membedakan huruf besar/kecil.
+    'kata_terlarang' => [
+        'asu', 'bajingan', 'bangsat', 'brengsek', 'goblok', 'jancok', 'jancuk', 'keparat',
+        'kontol', 'lonte', 'memek', 'ngentot', 'pelacur', 'perek', 'tolol',
     ],
 
     // Template alasan cepat untuk admin

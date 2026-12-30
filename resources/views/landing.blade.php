@@ -19,40 +19,40 @@
             <div class="mx-auto max-w-4xl text-center">
                 <span class="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-white/80 px-4 py-1.5 text-xs font-semibold text-purple-900 shadow-sm">
                     <span class="size-1.5 rounded-full bg-purple-700"></span>
-                    Ekosistem Jejaring &amp; Direktori Bisnis AMIKOM Yogyakarta
+                    Direktori Usaha Alumni AMIKOM Yogyakarta
                     <x-icon name="badge-check" class="size-3.5" />
                 </span>
 
                 <h1 class="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-                    Temukan &amp; Dukung Ribuan Usaha Milik Alumni <span class="text-purple-800">AMIKOM</span>.
+                    Temukan &amp; Dukung Usaha Milik Alumni <span class="text-purple-800">AMIKOM</span>.
                 </h1>
                 <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-500 sm:text-lg">
-                    Jelajahi peta digital interaktif, perluas sinergi kemitraan B2B terpercaya, dan temukan inovasi terbaik karya almamater di seluruh Indonesia.
+                    Jelajahi peta usaha alumni di Indonesia, lihat produknya, dan beli langsung lewat AlumniMap.
                 </p>
 
                 {{-- Pencarian --}}
                 <form action="{{ route('peta') }}" method="GET"
-                      class="mx-auto mt-9 flex max-w-3xl flex-col gap-2 rounded-3xl border border-slate-200 bg-white p-2 shadow-xl shadow-purple-900/5 md:flex-row md:items-center md:rounded-full">
-                    <label class="relative flex flex-1 items-center">
+                      class="mx-auto mt-9 flex max-w-4xl flex-col gap-2 rounded-3xl border border-slate-200 bg-white p-2 shadow-xl shadow-purple-900/5 lg:flex-row lg:items-center lg:rounded-full">
+                    <label class="relative flex flex-1 items-center rounded-full focus-within:ring-2 focus-within:ring-purple-700">
                         <span class="sr-only">Cari nama usaha</span>
-                        <x-icon name="search" class="pointer-events-none absolute left-4 size-4 text-slate-400" />
-                        <input type="search" name="q" placeholder="Cari nama usaha atau layanan…"
-                               class="w-full rounded-full border-0 bg-transparent py-3 pl-11 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0">
+                        <x-icon name="search" class="pointer-events-none absolute left-4 size-4 text-slate-500" />
+                        <input type="search" name="q" aria-label="Cari nama usaha, produk, atau layanan" placeholder="Cari nama usaha, produk, atau layanan…"
+                               class="w-full rounded-full border-0 bg-transparent py-3 pl-11 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-0">
                     </label>
-                    <span class="hidden h-6 w-px bg-slate-200 md:block"></span>
-                    <label class="relative flex items-center md:w-44">
+                    <span class="hidden h-6 w-px bg-slate-200 lg:block"></span>
+                    <label class="relative flex items-center rounded-full focus-within:ring-2 focus-within:ring-purple-700 lg:w-44">
                         <span class="sr-only">Klaster</span>
-                        <x-icon name="layers" class="pointer-events-none absolute left-4 size-4 text-slate-400" />
+                        <x-icon name="layers" class="pointer-events-none absolute left-4 size-4 text-slate-500" />
                         <select name="klaster" class="w-full appearance-none rounded-full border-0 bg-transparent py-3 pl-10 pr-8 text-sm font-medium text-slate-700 focus:outline-none focus:ring-0">
                             <option value="">Semua Klaster</option>
                             @foreach ($kategori as $k)
                                 <option value="{{ $k->slug }}">{{ $k->nama_kategori }}</option>
                             @endforeach
                         </select>
-                        <x-icon name="chevron-down" class="pointer-events-none absolute right-3 size-4 text-slate-400" />
+                        <x-icon name="chevron-down" class="pointer-events-none absolute right-3 size-4 text-slate-500" />
                     </label>
-                    <span class="hidden h-6 w-px bg-slate-200 md:block"></span>
-                    <label class="relative flex items-center md:w-44">
+                    <span class="hidden h-6 w-px bg-slate-200 lg:block"></span>
+                    <label class="relative flex items-center rounded-full focus-within:ring-2 focus-within:ring-purple-700 lg:w-44">
                         <span class="sr-only">Provinsi</span>
                         <x-icon name="map-pin" class="pointer-events-none absolute left-4 size-4 text-emerald-600" />
                         <select name="provinsi" class="w-full appearance-none rounded-full border-0 bg-transparent py-3 pl-10 pr-8 text-sm font-medium text-slate-700 focus:outline-none focus:ring-0">
@@ -61,7 +61,7 @@
                                 <option value="{{ $p }}" @selected($p === 'DI Yogyakarta')>{{ $p }}</option>
                             @endforeach
                         </select>
-                        <x-icon name="chevron-down" class="pointer-events-none absolute right-3 size-4 text-slate-400" />
+                        <x-icon name="chevron-down" class="pointer-events-none absolute right-3 size-4 text-slate-500" />
                     </label>
                     <button class="inline-flex items-center justify-center gap-2 rounded-full bg-purple-900 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-purple-900/25 transition hover:bg-purple-800">
                         <x-icon name="map-pin" class="size-4" /> Cari di Peta
@@ -69,9 +69,9 @@
                 </form>
 
                 <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
-                    <span class="text-slate-400">Pencarian populer:</span>
-                    @foreach (config('amikom.tag_populer') as [$tag, $warna])
-                        <a href="{{ route('peta', ['q' => ltrim($tag, '#')]) }}"
+                    <span class="text-slate-500">Coba cari:</span>
+                    @foreach ($tagUsaha as [$tag, $warna])
+                        <a href="{{ route('peta', ['q' => $tag]) }}"
                            class="inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 font-medium transition hover:shadow-sm"
                            style="color: {{ $warna }}; border-color: {{ $warna }}33">
                             <span class="size-1.5 rounded-full" style="background: {{ $warna }}"></span>{{ $tag }}
@@ -92,7 +92,7 @@
                     <span class="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
                         <span class="size-2 rounded-full bg-emerald-500"></span>
                         {{ \App\Support\Statistik::format($stat['usaha']) }} Usaha Aktif &amp; Terpetakan
-                        <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">GPS Realtime</span>
+                        <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Peta Digital</span>
                     </span>
 
                     {{-- Kampus --}}
@@ -113,9 +113,9 @@
                         <div class="group absolute -translate-x-1/2 -translate-y-1/2" style="left: {{ $p['x'] }}%; top: {{ $p['y'] }}%">
                             <span class="grid size-9 place-items-center rounded-xl border-2 bg-white shadow-md transition group-hover:scale-110"
                                   style="border-color: {{ $warna }}; color: {{ $warna }}">
-                                <x-icon :name="config('amikom.ikon_klaster.'.$p['usaha']->category->slug, 'store')" class="size-4" />
+                                <x-icon :name="$p['usaha']->category->ikon()" class="size-4" />
                             </span>
-                            <span class="absolute left-1/2 top-full mt-1.5 hidden -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow sm:inline-flex">
+                            <span class="absolute left-1/2 top-full mt-1.5 hidden -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow lg:inline-flex">
                                 <span class="size-1.5 rounded-full" style="background: {{ $warna }}"></span>
                                 {{ $p['usaha']->nama_usaha }} • {{ number_format($p['usaha']->jarakDariKampus(), 1, ',', '.') }} km
                             </span>
@@ -129,20 +129,20 @@
                                 <img src="{{ $sorot->coverUrl() }}" alt="" class="size-12 shrink-0 rounded-xl object-cover">
                             @else
                                 <span class="grid size-12 shrink-0 place-items-center rounded-xl text-white" style="background: {{ $sorot->category->warna() }}">
-                                    <x-icon :name="config('amikom.ikon_klaster.'.$sorot->category->slug, 'store')" class="size-5" />
+                                    <x-icon :name="$sorot->category->ikon()" class="size-5" />
                                 </span>
                             @endif
                             <div class="min-w-0 flex-1">
-                                <p class="flex items-center gap-1 truncate text-sm font-bold text-slate-900">
-                                    {{ $sorot->nama_usaha }} <x-icon name="badge-check" class="size-4 shrink-0 text-emerald-600" />
+                                <p class="flex items-center gap-1 text-sm font-bold text-slate-900">
+                                    <span class="truncate">{{ $sorot->nama_usaha }}</span> <x-icon name="badge-check" class="size-4 shrink-0 text-emerald-600" />
                                 </p>
                                 <p class="truncate text-[11px] text-slate-500">
                                     {{ $sorot->alumniProfile->nama_lengkap }} ({{ $sorot->alumniProfile->badge }}) • {{ $sorot->kecamatan }}
                                 </p>
                                 <p class="mt-0.5 flex items-center gap-1 text-[11px]">
                                     <x-icon name="star" class="size-3 fill-amber-400 text-amber-400" />
-                                    <span class="font-semibold text-amber-600">{{ number_format($sorot->reviews_avg_rating ?? 0, 1) }} ({{ $sorot->reviews_count }} ulasan)</span>
-                                    <span class="text-slate-400">• {{ number_format($sorot->jarakDariKampus(), 1, ',', '.') }} km dari kampus</span>
+                                    <span class="font-semibold text-amber-700">{{ number_format($sorot->reviews_avg_rating ?? 0, 1) }} ({{ $sorot->reviews_count }} ulasan)</span>
+                                    <span class="text-slate-500">• {{ number_format($sorot->jarakDariKampus(), 1, ',', '.') }} km dari kampus</span>
                                 </p>
                             </div>
                             <a href="{{ $sorot->getDirectionsLink() }}" target="_blank" rel="noopener"
@@ -159,22 +159,22 @@
     {{-- ============ STATISTIK ============ --}}
     @php
         $statKartu = [
-            ['shield-check', '#7C3AED', \App\Support\Statistik::format($stat['usaha']), '', 'Usaha Terverifikasi', 'Divalidasi langsung berdasarkan database kelulusan almamater AMIKOM.'],
-            ['globe', '#2563EB', $stat['provinsi'], 'Provinsi', 'Jangkauan Global', 'Jejaring usaha alumni membentang dari Sabang hingga mancanegara.'],
-            ['banknote', '#059669', 'Rp '.config('amikom.statistik.nilai_sinergi'), 'M', 'Nilai Sinergi B2B', 'Perputaran kontrak dan kolaborasi bisnis antar sesama rekan alumni.'],
-            ['thumbs-up', '#D97706', config('amikom.statistik.kepuasan'), '%', 'Kepuasan Klien', 'Tingkat kepuasan mitra terhadap kualitas layanan dan deliverables produk.'],
+            ['shield-check', '#7C3AED', $stat['usaha'], 'Usaha Terverifikasi', 'Sudah diperiksa dan disetujui admin DAK.'],
+            ['map-pin', '#2563EB', $stat['provinsi'], 'Provinsi di Indonesia', 'Lokasi usaha alumni yang tampil di peta.'],
+            ['layers', '#047857', $stat['klaster'], 'Klaster Usaha', 'Bidang yang sudah diisi usaha alumni.'],
+            ['shopping-bag', '#B45309', $stat['produk'], 'Produk Aktif', 'Produk yang ditawarkan usaha terverifikasi.'],
         ];
     @endphp
     <section class="border-y border-slate-100 bg-white py-14">
         <div class="mx-auto grid max-w-7xl gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-            @foreach ($statKartu as [$ikon, $warna, $angka, $satuan, $judul, $desk])
+            @foreach ($statKartu as [$ikon, $warna, $angka, $judul, $desk])
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
                     <div class="flex items-center gap-4">
                         <span class="grid size-11 shrink-0 place-items-center rounded-xl" style="background: {{ $warna }}14; color: {{ $warna }}">
                             <x-icon :name="$ikon" class="size-5" />
                         </span>
                         <p class="text-3xl font-extrabold tracking-tight text-slate-900">
-                            {{ $angka }}<span class="ml-0.5 text-base font-bold" style="color: {{ $warna }}">{{ $satuan }}</span>
+                            {{ \App\Support\Statistik::format($angka) }}
                         </p>
                     </div>
                     <p class="mt-4 text-sm font-bold text-slate-900">{{ $judul }}</p>
@@ -190,7 +190,7 @@
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-900">
-                        <x-icon name="grid" class="size-3.5" /> Katalog Ekosistem
+                        <x-icon name="grid" class="size-3.5" /> Katalog Usaha
                     </span>
                     <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Jelajahi Berdasarkan Klaster Industri</h2>
                 </div>
@@ -207,7 +207,7 @@
                         <div class="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full" style="background: {{ $warna }}10"></div>
                         <div class="relative flex items-start justify-between">
                             <span class="grid size-11 place-items-center rounded-xl" style="background: {{ $warna }}18; color: {{ $warna }}">
-                                <x-icon :name="config('amikom.ikon_klaster.'.$k->slug, 'store')" class="size-5" />
+                                <x-icon :name="$k->ikon()" class="size-5" />
                             </span>
                             <span class="rounded-full px-2.5 py-1 text-[11px] font-bold" style="background: {{ $warna }}14; color: {{ $warna }}">
                                 {{ number_format($k->usaha_count, 0, ',', '.') }} Usaha
@@ -228,27 +228,29 @@
     {{-- ============ KAPABILITAS ============ --}}
     @php
         $fitur = [
-            ['crosshair', '#7C3AED', 'Peta Presisi Digital', 'Akses koordinat akurat cabang usaha alumni dilengkapi petunjuk arah langsung.'],
-            ['circle-check', '#059669', 'Validasi Resmi Kampus', 'Setiap profil diverifikasi langsung melalui database NIM alumni resmi AMIKOM.'],
-            ['network', '#DB2777', 'Forum B2B Terpadu', 'Peluang pengadaan tender, penyediaan bahan baku, dan subkontrak proyek mutual.'],
-            ['cart', '#D97706', 'Katalog & Transaksi', 'Beli produk langsung atau pesan jasa secara transparan melalui etalase alumni.'],
+            ['crosshair', '#7C3AED', 'Peta Usaha Alumni', 'Lihat lokasi usaha alumni di peta dan buka petunjuk arahnya di Google Maps.'],
+            ['circle-check', '#047857', 'Alumni Diverifikasi', 'Ijazah atau SKL diperiksa manual oleh admin DAK.'],
+            ['network', '#DB2777', 'Forum B2B', 'Ruang diskusi alumni. Membaca perlu login, menulis khusus alumni terverifikasi.', route('forum.index'), 'Buka forum'],
+            ['cart', '#B45309', 'Katalog & Transaksi', 'Beli produk alumni lewat keranjang. Pembayaran diproses lewat Midtrans.'],
         ];
     @endphp
     <section class="py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="mx-auto max-w-2xl text-center">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-800">Kapabilitas Platform</span>
-                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Dirancang untuk Kolaborasi Tanpa Sekat</h2>
-                <p class="mt-3 text-slate-500">Ekosistem terintegrasi yang menghubungkan database alumni dengan dunia industri riil.</p>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-800">Fitur AlumniMap</span>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Temukan, Kunjungi, dan Beli dari Alumni</h2>
+                <p class="mt-3 text-slate-500">Semua yang dibutuhkan untuk mengenal dan membeli dari usaha alumni.</p>
             </div>
             <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($fitur as [$ikon, $warna, $judul, $desk])
+                @foreach ($fitur as $f)
+                    @php [$ikon, $warna, $judul, $desk, $url, $ajakan] = $f + [4 => null, 5 => null]; @endphp
                     <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-6">
                         <span class="grid size-10 place-items-center rounded-full bg-white shadow-sm" style="color: {{ $warna }}">
                             <x-icon :name="$ikon" class="size-5" />
                         </span>
                         <h3 class="mt-5 font-bold text-slate-900">{{ $judul }}</h3>
                         <p class="mt-2 text-sm leading-relaxed text-slate-500">{{ $desk }}</p>
+                        @if ($url)<a href="{{ $url }}" class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-purple-800">{{ $ajakan }} <x-icon name="arrow-right" class="size-4" /></a>@endif
                     </div>
                 @endforeach
             </div>
@@ -277,10 +279,10 @@
 
             @if ($unggulan->isEmpty())
                 <p class="mt-10 rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
-                    Belum ada usaha terverifikasi. Jalankan <code class="rounded bg-slate-100 px-1.5">php artisan db:seed</code> untuk data demo.
+                    Belum ada usaha terverifikasi.
                 </p>
             @else
-                <div x-ref="track" class="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-4">
+                <div x-ref="track" class="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 pb-4">
                     @foreach ($unggulan as $b)
                         @php $warna = $b->category->warna(); @endphp
                         <article class="w-[280px] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg sm:w-[292px]">
@@ -289,11 +291,11 @@
                                     <img src="{{ $b->coverUrl() }}" alt="Foto {{ $b->nama_usaha }}" class="size-full object-cover" loading="lazy">
                                 @else
                                     <div class="grid size-full place-items-center" style="background: linear-gradient(135deg, {{ $warna }}, {{ $warna }}99)">
-                                        <x-icon :name="config('amikom.ikon_klaster.'.$b->category->slug, 'store')" class="size-12 text-white/80" />
+                                        <x-icon :name="$b->category->ikon()" class="size-12 text-white/80" />
                                     </div>
                                 @endif
                                 <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-emerald-700 shadow-sm">
-                                    <x-icon name="badge-check" class="size-3" /> DAK AMIKOM Verified
+                                    <x-icon name="badge-check" class="size-3" /> Terverifikasi DAK
                                 </span>
                                 <span class="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2 py-1 text-[10px] font-semibold text-white">
                                     <x-icon name="star" class="size-3 fill-amber-400 text-amber-400" />
@@ -331,31 +333,6 @@
         </div>
     </section>
 
-    {{-- ============ TESTIMONI ============ --}}
-    <section class="py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="text-center">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-800">Kisah Sukses</span>
-                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Dampak Nyata Kolaborasi Alumni</h2>
-            </div>
-            <div class="mt-12 grid gap-5 md:grid-cols-3">
-                @foreach (config('amikom.testimoni') as $i => $t)
-                    @php $warna = ['#7C3AED', '#059669', '#2563EB'][$i % 3]; @endphp
-                    <figure class="flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-                        <blockquote class="flex-1 text-[15px] leading-relaxed text-slate-600">“{{ $t['isi'] }}”</blockquote>
-                        <figcaption class="mt-6 flex items-center gap-3">
-                            <span class="grid size-10 place-items-center rounded-full text-xs font-bold" style="background: {{ $warna }}18; color: {{ $warna }}">{{ $t['inisial'] }}</span>
-                            <span>
-                                <span class="block text-sm font-bold text-slate-900">{{ $t['nama'] }}</span>
-                                <span class="block text-xs text-slate-500">{{ $t['peran'] }}</span>
-                            </span>
-                        </figcaption>
-                    </figure>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
     {{-- ============ CTA ============ --}}
     <section class="pb-24">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -365,14 +342,14 @@
 
                 <div class="relative max-w-2xl">
                     <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">
-                        <span class="size-1.5 rounded-full bg-emerald-400"></span> Registrasi Usaha Terbuka • Bebas Biaya Pendaftaran
+                        <span class="size-1.5 rounded-full bg-emerald-400"></span> Pendaftaran Usaha Alumni Tanpa Biaya
                     </span>
                     <h2 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Punya Usaha Sendiri? Daftarkan Profil Bisnis Anda Sekarang.</h2>
                     <p class="mt-4 leading-relaxed text-purple-100">
-                        Dapatkan eksposur prioritas ke puluhan ribu jejaring alumni, calon klien korporat, dan partner strategis dengan lencana resmi terverifikasi almamater AMIKOM.
+                        Setelah disetujui admin DAK, usaha Anda tampil di peta dan direktori dengan lencana Terverifikasi DAK. Anda juga bisa menjual produk dan menerima pesanan.
                     </p>
                     <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-purple-100">
-                        @foreach (['Gratis seumur hidup', 'Verifikasi DAK resmi', 'Akses Forum Tender B2B'] as $poin)
+                        @foreach (['Tanpa biaya pendaftaran', 'Diperiksa admin DAK', 'Tampil di peta usaha'] as $poin)
                             <li class="flex items-center gap-1.5"><x-icon name="circle-check" class="size-4 text-emerald-400" /> {{ $poin }}</li>
                         @endforeach
                     </ul>
@@ -381,7 +358,7 @@
                            class="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-purple-900 shadow-lg transition hover:bg-purple-50">
                             <x-icon name="store" class="size-4" /> Daftarkan Usaha Saya Sekarang
                         </a>
-                        <a href="#" class="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/10">
+                        <a href="{{ route('bantuan') }}#tambah-usaha" class="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/10">
                             <x-icon name="info" class="size-4" /> Pelajari Persyaratan &amp; Dokumen
                         </a>
                     </div>

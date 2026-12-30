@@ -27,24 +27,31 @@ class OrderSeeder extends Seeder
         $diskonNominal = 13000;            // 10%
         $totalBayar = $totalHarga - $diskonNominal; // 117.000
 
+        // Nomor tetap (bukan tanggal hari ini) supaya seeder aman dijalankan berulang.
         $order = Order::updateOrCreate(
-            ['order_number' => 'INV-' . now()->format('Ymd') . '-0001'],
+            ['order_number' => 'INV-20261207-0001'],
             [
                 'user_id' => $pembeli->id,
                 'business_id' => $business->id,
                 'voucher_id' => $voucher?->id,
                 'nama_pembeli' => 'Budi Santoso',
-                'no_wa_pembeli' => '085612345678',
+                'no_wa_pembeli' => '6285612345678',
                 'diskon_nominal' => $diskonNominal,
                 'total_harga' => $totalHarga,
                 'total_bayar' => $totalBayar,
                 'status_pembayaran' => 'settlement',
+                'status_pesanan' => 'selesai',
+                'metode_penyerahan' => 'pickup',
             ]
         );
+        // Tanpa tanggal selesai, pesanan tidak masuk saldo penjual. Tanggal yang sudah ada tidak diubah.
+        $order->selesai_at ??= $order->created_at->addDay();
+        $order->save();
 
         OrderItem::updateOrCreate(
             ['order_id' => $order->id, 'product_id' => $product->id],
             [
+                'nama_produk' => $product->nama_produk,
                 'jumlah' => 2,
                 'harga_satuan' => $product->harga,
                 'subtotal' => $totalHarga,
@@ -54,6 +61,7 @@ class OrderSeeder extends Seeder
         MidtransPayment::updateOrCreate(
             ['order_id' => $order->id],
             [
+                'midtrans_order_id' => $order->order_number,
                 'snap_token' => 'sample-snap-token-alumnimap',
                 'transaction_id' => 'MID-TRX-20261207-0001',
                 'payment_type' => 'qris',

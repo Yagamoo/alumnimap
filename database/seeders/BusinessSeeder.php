@@ -28,6 +28,7 @@ class BusinessSeeder extends Seeder
             [
                 'alumni_id' => $alumni->id,
                 'category_id' => $kuliner->id,
+                'bentuk_usaha' => 'Mikro',
                 'deskripsi' => 'Kedai kopi dan coworking space milik alumni Amikom dengan biji kopi lokal pilihan.',
                 'provinsi' => 'DI Yogyakarta',
                 'kota_kabupaten' => 'Sleman',
@@ -37,7 +38,7 @@ class BusinessSeeder extends Seeder
                 'latitude' => -7.75990490,
                 'longitude' => 110.40834240,
                 'jam_operasional' => '08:00 - 23:00 WIB',
-                'kontak_bisnis' => '081234567890',
+                'kontak_bisnis' => '6281234567890',
                 'link_website_sosmed' => 'https://instagram.com/kopiringroad.amikom',
                 'logo_bisnis' => 'businesses/logos/kopi-ringroad.png',
                 'foto_sampul' => 'businesses/covers/kopi-ringroad-cover.jpg',
@@ -51,6 +52,7 @@ class BusinessSeeder extends Seeder
             [
                 'alumni_id' => $alumni->id,
                 'category_id' => $jasaIt->id,
+                'bentuk_usaha' => 'CV',
                 'deskripsi' => 'Layanan pembuatan website UMKM, branding visual, dan optimasi peta digital.',
                 'provinsi' => 'DI Yogyakarta',
                 'kota_kabupaten' => 'Sleman',
@@ -60,7 +62,7 @@ class BusinessSeeder extends Seeder
                 'latitude' => -7.74712000,
                 'longitude' => 110.39125000,
                 'jam_operasional' => '09:00 - 17:00 WIB',
-                'kontak_bisnis' => '081234567890',
+                'kontak_bisnis' => '6281234567890',
                 'link_website_sosmed' => 'https://cindagadigital.id',
                 'status_verifikasi' => 'pending',
                 'is_featured' => false,

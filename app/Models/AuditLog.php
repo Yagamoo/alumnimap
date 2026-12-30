@@ -21,10 +21,29 @@ class AuditLog extends Model
         'usaha.aktifkan' => ['Usaha diaktifkan', 'refresh', 'purple'],
         'akun.suspend' => ['Akun disuspend', 'lock', 'red'],
         'akun.aktifkan' => ['Akun diaktifkan', 'refresh', 'purple'],
+        'usaha.ubah' => ['Data usaha diubah', 'pencil', 'purple'],
+        'usaha.hapus' => ['Usaha dihapus', 'trash', 'red'],
+        'usaha.unggulan' => ['Usaha dijadikan unggulan', 'star', 'emerald'],
+        'usaha.cabut_unggulan' => ['Unggulan dicabut', 'star', 'red'],
+        'alumni.ubah' => ['Data alumni diubah', 'pencil', 'purple'],
+        'akun.hapus' => ['Akun dihapus', 'trash', 'red'],
+        'pesanan.setujui_batal' => ['Pembatalan disetujui', 'circle-check', 'emerald'],
+        'pesanan.tolak_batal' => ['Pembatalan ditolak', 'x', 'red'],
+        'pesanan.batalkan' => ['Pesanan dibatalkan', 'x', 'red'],
+        'pesanan.refund' => ['Refund dicatat', 'banknote', 'emerald'],
+        'pesanan.tinjau' => ['Pesanan ditinjau', 'clipboard', 'purple'],
+        'pesanan.lanjut' => ['Status pesanan diubah', 'refresh', 'purple'],
+        'pencairan.ajukan' => ['Pencairan diajukan', 'wallet', 'purple'],
+        'pencairan.batalkan' => ['Pencairan dibatalkan', 'x', 'red'],
+        'pencairan.proses' => ['Pencairan diproses', 'refresh', 'purple'],
+        'pencairan.transfer' => ['Pencairan ditransfer', 'banknote', 'emerald'],
+        'pencairan.tolak' => ['Pencairan ditolak', 'x', 'red'],
+        'forum.hapus' => ['Postingan forum dihapus', 'trash', 'red'],
+        'ulasan.hapus' => ['Ulasan dihapus', 'trash', 'red'],
         'laporan.tindak' => ['Laporan ditindak', 'clipboard', 'purple'],
     ];
 
-    /** Catat aktivitas admin yang sedang login. */
+    /** Catat aktivitas pengguna yang sedang login: admin, dan penjual untuk pencairan dana. */
     public static function catat(string $aksi, ?Model $target, string $keterangan): self
     {
         return static::create([
@@ -44,6 +63,6 @@ class AuditLog extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id')->withTrashed();
     }
 }

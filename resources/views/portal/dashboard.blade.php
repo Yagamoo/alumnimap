@@ -1,5 +1,5 @@
 @extends('layouts.portal')
-@section('title', 'Dashboard Alumni')
+@section('title', 'Dashboard Usaha')
 @section('content')
 @php $st = $profil->status_verifikasi; @endphp
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -10,7 +10,7 @@
     @if ($st === 'approved')
         <a href="{{ route('portal.usaha.create') }}" class="inline-flex items-center gap-2 rounded-full bg-purple-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-800"><x-icon name="plus" class="size-4" /> Tambah Usaha</a>
     @else
-        <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-400" title="Tersedia setelah verifikasi disetujui"><x-icon name="lock" class="size-4" /> Tambah Usaha</span>
+        <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-500" title="Tersedia setelah verifikasi disetujui"><x-icon name="lock" class="size-4" /> Tambah Usaha</span>
     @endif
 </div>
 
@@ -29,36 +29,27 @@
 
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <x-ui.stat label="Usaha Aktif" :nilai="$stat['aktif']" ikon="store" warna="emerald" :catatan="'dari '.$stat['usaha'].' usaha'" />
-    <x-ui.stat label="Profil Dilihat" :nilai="$stat['dilihat']" ikon="eye" catatan="6 bulan terakhir" />
-    <x-ui.stat label="Klik Rute / Kontak" :nilai="$stat['rute'].' / '.$stat['kontak']" ikon="navigation" warna="blue" catatan="6 bulan terakhir" />
+    <x-ui.stat label="Profil Dilihat" :nilai="\App\Support\Statistik::format($stat['dilihat'])" ikon="eye" catatan="6 bulan terakhir" />
+    <x-ui.stat label="Klik Rute / Kontak" :nilai="\App\Support\Statistik::format($stat['rute']).' / '.\App\Support\Statistik::format($stat['kontak'])" ikon="navigation" warna="blue" catatan="6 bulan terakhir" />
     <x-ui.stat label="Rating Rata-rata" :nilai="$stat['ulasan'] ? number_format($stat['rating'], 1, ',', '') : '–'" ikon="star" warna="amber" :catatan="$stat['ulasan'].' ulasan'" />
 </div>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
     <section class="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-2">
-        <h2 class="mb-4 font-bold text-slate-900">Profil Dilihat per Bulan</h2>
-        @php $maks = max(1, $grafik->max('nilai')); @endphp
-        <div class="flex h-44 items-end gap-3">
-            @foreach ($grafik as $g)
-                <div class="flex flex-1 flex-col items-center gap-1">
-                    <span class="text-[11px] font-semibold text-slate-500">{{ $g['nilai'] }}</span>
-                    <div class="w-full rounded-t-lg bg-purple-800/85" style="height: {{ max(4, $g['nilai'] / $maks * 100) }}%"></div>
-                    <span class="text-[11px] text-slate-400">{{ $g['label'] }}</span>
-                </div>
-            @endforeach
-        </div>
+        <div class="mb-3 flex items-center justify-between gap-3"><h2 class="font-bold text-slate-900">Profil Dilihat per Bulan</h2><a href="{{ route('portal.statistik', ['rentang' => '6-bulan']) }}" class="shrink-0 text-xs font-semibold text-purple-800">Lihat statistik</a></div>
+        <x-grafik-batang judul="Kunjungan profil" :titik="$grafik['titik']" satuan="bulan" :dari="$periode['awal']->translatedFormat('j M Y')" :sampai="$periode['akhir']->subDay()->translatedFormat('j M Y')" />
     </section>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5">
         <h2 class="mb-3 font-bold text-slate-900">Ulasan Terbaru</h2>
         @forelse ($ulasanTerbaru as $u)
             <div class="border-t border-slate-100 py-3 first:border-0">
-                <p class="text-xs font-semibold text-slate-800">{{ $u->nama_pengulas }} <span class="text-amber-500">{{ str_repeat('★', (int) $u->rating) }}</span></p>
+                <p class="text-xs font-semibold text-slate-800">{{ $u->nama_pengulas }} <span class="text-amber-700">{{ str_repeat('★', (int) $u->rating) }}</span></p>
                 <p class="line-clamp-2 text-xs text-slate-500">{{ $u->komentar }}</p>
-                <p class="text-[11px] text-slate-400">{{ $u->business?->nama_usaha }}</p>
+                <p class="text-[11px] text-slate-500">{{ $u->business?->nama_usaha }}</p>
             </div>
         @empty
-            <p class="py-6 text-center text-sm text-slate-400">Belum ada ulasan.</p>
+            <p class="py-6 text-center text-sm text-slate-500">Belum ada ulasan.</p>
         @endforelse
     </section>
 </div>
@@ -71,7 +62,7 @@
             <div class="flex items-center gap-3"><x-ui.status :status="$b->status_verifikasi" /><a href="{{ route('portal.usaha.edit', $b) }}" class="text-xs font-bold text-purple-800">Ubah</a></div>
         </div>
     @empty
-        <p class="py-6 text-center text-sm text-slate-400">Belum ada usaha terdaftar.</p>
+        <p class="py-6 text-center text-sm text-slate-500">Belum ada usaha terdaftar.</p>
     @endforelse
 </section>
 @endsection

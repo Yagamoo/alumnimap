@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Rules\NomorWhatsapp;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -64,6 +65,8 @@ class Business extends Model
         'suspended' => 'Disuspend',
     ];
 
+    public const MAKS_GALERI = 4;
+
     protected function casts(): array
     {
         return [
@@ -99,9 +102,14 @@ class Business extends Model
         return "https://www.google.com/maps/dir/?api=1&destination={$this->latitude},{$this->longitude}";
     }
 
-    public function whatsappLink(): ?string
+    /** Tautan ke WhatsApp kontak bisnis, dengan $pesan yang sudah terisi jika diberikan. */
+    public function whatsappLink(?string $pesan = null): ?string
     {
-        return $this->kontak_bisnis ? 'https://wa.me/'.preg_replace('/\D+/', '', $this->kontak_bisnis) : null;
+        if (! $this->kontak_bisnis) {
+            return null;
+        }
+
+        return 'https://wa.me/'.preg_replace('/\D+/', '', $this->kontak_bisnis).($pesan === null ? '' : '?text='.rawurlencode($pesan));
     }
 
     public static function urlFile(?string $path): ?string
@@ -225,13 +233,58 @@ class Business extends Model
             'Titik koordinat peta' => filled($this->latitude) && filled($this->longitude),
             'Nomor WhatsApp bisnis' => filled($this->kontak_bisnis),
             'Email bisnis' => filled($this->email_bisnis),
-            'Nomor NIB' => filled($this->nomor_nib),
-            'Berkas NIB' => filled($this->file_nib),
         ];
 
         $kurang = array_keys(array_filter($cek, fn ($ok) => ! $ok));
 
         return ['persen' => (int) round((count($cek) - count($kurang)) / count($cek) * 100), 'kurang' => $kurang];
+    }
+
+    /**
+     * Syarat pengajuan yang belum terpenuhi. Harus sejalan dengan UsahaRequest::rules().
+     *
+     * @return string[]
+     */
+    public function kurangUntukDiajukan(): array
+    {
+        $cek = [
+            'klaster industri' => filled($this->category_id),
+            'bentuk usaha' => filled($this->bentuk_usaha),
+            'deskripsi (minimal 30 karakter)' => Str::length((string) $this->deskripsi) >= 30,
+            'provinsi' => filled($this->provinsi),
+            'kota/kabupaten' => filled($this->kota_kabupaten),
+            'alamat lengkap (minimal 10 karakter)' => Str::length((string) $this->alamat_lengkap) >= 10,
+            'titik peta' => filled($this->latitude) && filled($this->longitude),
+            'nomor WhatsApp yang sah' => NomorWhatsapp::sahTersimpan($this->kontak_bisnis),
+            'NIB (nomor dan berkas harus lengkap)' => filled($this->nomor_nib) === filled($this->file_nib),
+        ];
+
+        return array_keys(array_filter($cek, fn ($ok) => ! $ok));
+    }
+
+    /** Akun pemilik disuspend atau sudah dihapus, sehingga usahanya tidak boleh ditampilkan. */
+    public function pemilikTidakAktif(): bool
+    {
+        $pemilik = $this->alumniProfile?->user;
+
+        return ! $pemilik || $pemilik->isSuspended();
+    }
+
+    public function bisaMenerimaPesanan(): bool
+    {
+        return $this->status_verifikasi === 'approved' && ! $this->pemilikTidakAktif();
+    }
+
+    /** Alasan produk dan voucher usaha ini hanya bisa dilihat, atau null jika boleh dikelola. */
+    public function alasanKatalogTerkunci(): ?string
+    {
+        return match ($this->status_verifikasi) {
+            'approved' => null,
+            'pending' => 'Usaha ini sedang menunggu verifikasi admin DAK. Produk dan voucher bisa dikelola setelah usaha disetujui.',
+            'rejected' => 'Usaha ini ditolak'.($this->alasan_penolakan ? ": {$this->alasan_penolakan}" : '').'. Perbaiki data usaha, lalu ajukan ulang.',
+            'suspended' => 'Usaha ini disuspend'.($this->alasan_suspend ? ": {$this->alasan_suspend}" : '').'. Hubungi admin DAK.',
+            default => 'Usaha ini masih draft. Lengkapi datanya, lalu ajukan verifikasi.',
+        };
     }
 
     // ---------------------------------------------------------------- Relasi
@@ -248,7 +301,7 @@ class Business extends Model
 
     public function verifier(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'verified_by');
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
     }
 
     public function products(): HasMany

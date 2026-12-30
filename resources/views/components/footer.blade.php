@@ -4,19 +4,15 @@
         <div class="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
             <div>
                 <x-logo />
-                <p class="mt-4 max-w-sm text-sm leading-relaxed text-neutral-500">Platform direktori geospasial terpadu bagi ekosistem wirausaha alumni Universitas AMIKOM Yogyakarta. Mendorong kolaborasi lintas bidang dan penguatan jejaring bisnis berdaya saing global.</p>
-                <span class="mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-                    <x-icon name="check-circle" class="size-3.5" /> Terverifikasi Resmi
-                </span>
+                <p class="mt-4 max-w-sm text-sm leading-relaxed text-neutral-500">Direktori dan peta digital usaha milik alumni Universitas AMIKOM Yogyakarta di Indonesia.</p>
             </div>
             <div>
                 <h3 class="text-sm font-bold">Layanan &amp; Fitur</h3>
                 <ul class="mt-4 space-y-3 text-sm text-neutral-500">
                     <li><a class="hover:text-brand" href="{{ route('peta') }}">Peta Digital Interaktif</a></li>
                     <li><a class="hover:text-brand" href="{{ route('peta') }}">Katalog &amp; Direktori Bisnis</a></li>
-                    <li><a class="hover:text-brand" href="{{ route('forum') }}">Forum Kolaborasi B2B</a></li>
+                    <li><a class="hover:text-brand" href="{{ route('forum.index') }}">Forum B2B</a></li>
                     <li><a class="hover:text-brand" href="{{ route('register.alumni') }}">Pendaftaran Usaha Baru</a></li>
-                    <li><a class="hover:text-brand" href="{{ route('peta') }}">Indeks Pertumbuhan Alumni</a></li>
                 </ul>
             </div>
             <div>

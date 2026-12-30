@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Table('alumni_profiles')]
 #[Fillable([
@@ -33,6 +36,7 @@ class AlumniProfile extends Model
     {
         return Attribute::get(function () {
             $kode = config('amikom.singkatan.'.$this->prodi, strtoupper(substr($this->prodi, 0, 2)));
+
             return $kode." '".substr((string) $this->tahun_masuk, -2);
         });
     }
@@ -49,8 +53,37 @@ class AlumniProfile extends Model
         return strtolower(pathinfo((string) $this->file_ijazah, PATHINFO_EXTENSION)) === 'pdf' ? 'pdf' : 'image';
     }
 
-    public function user(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }
-    public function verifier(): BelongsTo { return $this->belongsTo(User::class, 'verified_by'); }
-    public function businesses(): HasMany { return $this->hasMany(Business::class, 'alumni_id'); }
-    public function b2bForums(): HasMany { return $this->hasMany(B2bForum::class, 'alumni_id'); }
+    /** Hanya profil yang akunnya belum dihapus. */
+    #[Scope]
+    protected function akunAda(Builder $query): void
+    {
+        $query->whereHas('user');
+    }
+
+    /** Null jika akunnya sudah dihapus. */
+    /** Dua huruf untuk avatar. Gelar setelah koma tidak dihitung. */
+    public function inisial(): string
+    {
+        return Str::of($this->nama_lengkap)->before(',')->explode(' ')->filter()->take(2)->map(fn ($k) => Str::upper(Str::substr($k, 0, 1)))->implode('');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
+    }
+
+    public function businesses(): HasMany
+    {
+        return $this->hasMany(Business::class, 'alumni_id');
+    }
+
+    public function b2bForums(): HasMany
+    {
+        return $this->hasMany(B2bForum::class, 'alumni_id');
+    }
 }

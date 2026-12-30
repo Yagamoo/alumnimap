@@ -2,12 +2,13 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Support\Phone;
+use App\Http\Requests\MengubahNomor;
+use App\Rules\NomorWhatsapp;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterMasyarakatRequest extends FormRequest
 {
-    use PesanValidasi;
+    use MengubahNomor, PesanValidasi;
 
     public function authorize(): bool
     {
@@ -17,18 +18,22 @@ class RegisterMasyarakatRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'no_telp' => Phone::normalize($this->input('no_telp')),
-            'email' => strtolower(trim((string) $this->input('email'))),
+            'email' => $this->emailRapi(),
         ]);
+    }
+
+    protected function kolomNomor(): string
+    {
+        return 'no_telp';
     }
 
     /** Kolom mengikuti tabel masyarakat: nama, no_telp, gender (L/P). */
     public function rules(): array
     {
         return [
-            'nama' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'no_telp' => ['required', 'regex:/^62\d{8,13}$/', 'max:20'],
+            'nama' => $this->aturanNama(),
+            'email' => [...$this->aturanEmail(), 'unique:users,email'],
+            'no_telp' => ['required', new NomorWhatsapp],
             'gender' => ['required', 'in:L,P'],
             'password' => $this->aturanPassword(),
             'setuju' => ['accepted'],
@@ -38,8 +43,8 @@ class RegisterMasyarakatRequest extends FormRequest
     public function messages(): array
     {
         return array_merge($this->pesanUmum(), [
-            'no_telp.regex' => 'Nomor telepon tidak valid. Contoh: 0812 3456 7890.',
-            'email.unique' => 'Email ini sudah terdaftar. Silakan masuk.',
+            'nama.regex' => $this->pesanNama(),
+            'email.unique' => $this->pesanEmailTerpakai(),
             'gender.required' => 'Pilih jenis kelamin.',
         ]);
     }

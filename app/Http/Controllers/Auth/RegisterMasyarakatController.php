@@ -32,7 +32,7 @@ class RegisterMasyarakatController extends Controller
 
             $user->masyarakat()->create([
                 'nama' => $request->nama,
-                'no_telp' => $request->no_telp,
+                'no_telp' => $request->validated('no_telp'),
                 'gender' => $request->gender,
             ]);
 
@@ -42,6 +42,6 @@ class RegisterMasyarakatController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('home')->with('success', 'Akun berhasil dibuat. Selamat datang di AlumniMap, '.$request->nama.'!');
+        return redirect()->route('peta')->with('success', 'Akun berhasil dibuat. Selamat datang di AlumniMap, '.$request->nama.'!');
     }
 }
